@@ -1,6 +1,6 @@
 # TURNIR
 
-[Română](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Magyar](README.hu.md)
+[Română](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Magyar](README.hu.md) · [Українська](README.uk.md) · [Romani čhib](README.rmy.md) · [Türkçe](README.tr.md) · [Qırımtatarca](README.crh.md) · [Русский](README.ru.md) · [Српски](README.sr.md) · [Slovenčina](README.sk.md) · [Български](README.bg.md) · [Hrvatski](README.hr.md) · [Ελληνικά](README.el.md) · [ייִדיש](README.yi.md) · [Čeština](README.cs.md) · [Polski](README.pl.md) · [Հայերեն](README.hy.md) · [Русиньскый язык](README.rue.md) · [Shqip](README.sq.md) · [Македонски](README.mk.md) · [Esperanto](README.eo.md) · [Latina](README.la.md)
 
 **[Pagina de prezentare](https://turnir.chiuta.ro/)** · [Ghidul organizatorului](docs/GHID.md) · [DUEL](docs/DUEL.md) · [Ce poți verifica singur](docs/VERIFICARE.md) · [Jurnalul versiunilor](CHANGELOG.md)
 
@@ -8,7 +8,7 @@
 
 Organizator de turnee e-sports pentru **jocuri existente**: înscrieri, tablouri, raportare de scoruri cu confirmare din ambele părți, clasamente, ratinguri și export într-o pagină HTML statică. Implementare clean-room în Rust, fără servere și fără conturi. Licență Apache-2.0.
 
-> TURNIR este un nume de lucru. Starea: v0.10.0 — platforma de turnee (motor, linie de comandă, server web, overlay-uri, grupe, program, loturi) și DUEL, un joc propriu cu netcode rollback și replay-uri verificabile.
+> TURNIR este un nume de lucru. Starea: v0.10.1 — platforma de turnee (motor, linie de comandă, server web, overlay-uri, grupe, program, loturi) și DUEL, un joc propriu cu netcode rollback și replay-uri verificabile.
 
 ## Ce face
 
@@ -116,6 +116,15 @@ turnir replay cupa.json 1 meci.tdr                           # scorul meciului M
 Pagina se reconstruiește cu `scripts/build-web.sh` (cere `rustup target add wasm32-unknown-unknown`).
 
 Limite: binarul nativ `duel` nu are fereastră grafică — acolo jucătorii sunt boți, iar redarea este ASCII; jocul cu tastatura este în browser. Comenzile tactile sunt verificate doar ca așezare în pagină, nu pe un telefon real. UDP-ul nativ nu este criptat și nu autentifică adversarul. Un replay dovedește ce rezultat dau intrările, nu cine le-a produs: numele sunt declarate de jucători, deci arbitrul ar trebui să ceară replay-ul de la ambele părți (sunt identice bit cu bit).
+
+## Limbi
+
+Interfața paginilor (arbitru, participant, pronosticuri, overlay-uri, meniul jocului), pagina de prezentare, README-ul și documentația (`docs/<cod>/`) sunt în cele 27 de limbi ale portofoliului „fără frontiere”: cele 8 de bază (română, engleză, franceză, italiană, spaniolă, portugheză, germană, maghiară), limbile minorităților naționale din România (ucraineană, romani, turcă, tătară crimeeană, rusă, sârbă, slovacă, bulgară, croată, greacă, idiș, cehă, poloneză, armeană, ruteană, albaneză, macedoneană), plus esperanto și latină.
+
+- Toate traducerile, în afara românei, sunt făcute cu inteligență artificială și **nu au fost revăzute de vorbitori nativi**. Cele mai nesigure sunt romani, tătara crimeeană, ruteana, idiș și latina, limbi fără vocabular tehnic așezat.
+- `scripts/check-translations.py` verifică doar forma (numărul de texte, locurile variabile, blocurile de cod, tabelele), nu limba.
+- Textele care nu sunt în tabelul de traduceri rămân în română: mesajele de eroare ale serverului, câteva etichete adăugate în 0.10 și linia de comandă. Crainicul vorbește doar română, engleză și maghiară.
+- Traducerile stau în `i18n/app/<cod>.json` (interfața) și `i18n/site/<cod>.json` (pagina de prezentare); o corectură se face acolo, apoi `scripts/build-web.sh`.
 
 ## Ce aduce versiunea 0.10
 
@@ -339,7 +348,7 @@ Meciuri prin internet: `turnir serve --stun stun:gazdă:port` dă paginii un ser
 - Șansele de titlu sunt o estimare din ratinguri calculate pe puține meciuri; la începutul turneului spun foarte puțin.
 - Refacerea tabloului din operații se verifică în linia de comandă, nu și în pagina arhivei.
 - Turneul de buzunar este un prototip: doar fiecare-cu-fiecare, schimb prin cod copiat sau QR arătat (fără citire cu camera), cheia stă în memoria browserului.
-- Traducerile textelor noi acoperă butoanele și titlurile, nu și propozițiile care conțin nume.
+- Traducerile în 26 de limbi sunt asistate de inteligență artificială și nerevăzute de vorbitori nativi; textele noi din 0.10 sunt acoperite doar la butoane și titluri, nu și la propozițiile care conțin nume.
 
 ## Mărci
 

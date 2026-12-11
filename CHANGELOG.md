@@ -2,6 +2,10 @@
 
 Detaliile și măsurătorile fiecărei versiuni sunt în README.
 
+## 0.10.1 — 2026-12-11
+- Interfața, pagina de prezentare, README-ul și documentația în 27 de limbi (traduceri asistate de inteligență artificială, nerevăzute de vorbitori nativi). Traducerile interfeței stau acum în `i18n/app/<cod>.json`, iar `i18n.js` este generat.
+- Pagina de prezentare este `index.html` din rădăcină, servită la turnir.chiuta.ro.
+
 ## 0.10.0 — 2026-12-11
 - Turneul ca replay al operațiilor; tragere la sorți cu toți participanții; absent reprezentat de fantomă; licitație de handicap; pronosticuri angajate cu scor Brier; șanse de titlu și meciul care contează; program echitabil; tronul; turneul de buzunar (prototip).
 - DUEL: preia controlul dintr-un replay, crainic, joc tactil, imn MIDI, amprentă de stil, ligă reproductibilă, dificultate prin buget pentru boții WebAssembly.

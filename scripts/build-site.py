@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Construiește index.html (rădăcina depozitului, servită de GitHub Pages la turnir.chiuta.ro) din site/strings.py (textele în 8 limbi) și șablonul de mai jos.
+"""Construiește index.html (rădăcina depozitului, servită de GitHub Pages la turnir.chiuta.ro) din i18n/site/<limbă>.json (textele paginii) și șablonul de mai jos.
 Rulează din rădăcina proiectului: python3 scripts/build-site.py"""
 import json, os, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-sys.path.insert(0, os.path.join(ROOT, "site"))
-from strings import S
-
-LANGS = ["ro", "en", "fr", "it", "es", "pt", "de", "hu"]
-NAMES = ["Română", "English", "Français", "Italiano", "Español", "Português", "Deutsch", "Magyar"]
+J = lambda *p: json.load(open(os.path.join(ROOT, *p), encoding="utf-8"))
+_langs = J("i18n", "langs.json")
+LANGS = [c for c in _langs["order"] if os.path.exists(os.path.join(ROOT, "i18n", "site", c + ".json"))]
+NAMES = [_langs["names"][c] for c in LANGS]
+_tr = {c: J("i18n", "site", c + ".json") for c in LANGS}
+for c in LANGS:
+    assert set(_tr[c]) == set(_tr["ro"]), (c, set(_tr[c]) ^ set(_tr["ro"]))
+# S[cheie] = lista traducerilor, în ordinea LANGS (româna prima).
+S = {k: [_tr[c][k] for c in LANGS] for k in _tr["ro"]}
 REPO = "https://github.com/chiuta/TURNIR"
 t = lambda k: f'data-t="{k}">{S[k][0]}'
 
@@ -118,7 +122,7 @@ dialog button{{font:inherit;font-weight:700;padding:.55rem 1rem;border-radius:.4
 <header class="top">
   <a class="mark" href="./"><i></i>TURNIR</a>
   <a class="nav" href="site/demo/duel.html" {t("nav_play")}</a>
-  <a class="nav" href="{REPO}/blob/main/docs/GHID.md" {t("nav_docs")}</a>
+  <a class="nav" href="{REPO}/blob/main/docs/GHID.md" data-doc="GHID.md" {t("nav_docs")}</a>
   <a class="nav" href="{REPO}" {t("nav_src")}</a>
   <select id="lang" aria-label="Limba / Language">{"".join(f'<option value="{c}">{n}</option>' for c, n in zip(LANGS, NAMES))}</select>
 </header>
@@ -183,7 +187,7 @@ turnir add cupa.json "Ana"      # … și ceilalți
 turnir serve cupa.json --bind 0.0.0.0 --token &lt;cod-de-arbitru&gt;
 turnir verify cupa.json</code></pre>
     <div><p {t("start_p")}</p>
-      <div class="links"><a href="{REPO}/blob/main/docs/GHID.md" {t("guide")}</a><a href="{REPO}/blob/main/docs/DUEL.md">DUEL</a><a href="{REPO}/blob/main/docs/BOT-WASM.md">WebAssembly</a><a href="{REPO}/releases" {t("cta_get")}</a></div></div>
+      <div class="links"><a href="{REPO}/blob/main/docs/GHID.md" data-doc="GHID.md" {t("guide")}</a><a href="{REPO}/blob/main/docs/DUEL.md" data-doc="DUEL.md">DUEL</a><a href="{REPO}/blob/main/docs/BOT-WASM.md">WebAssembly</a><a href="{REPO}/releases" {t("cta_get")}</a></div></div>
   </div>
 </section>
 
@@ -204,18 +208,20 @@ turnir verify cupa.json</code></pre>
 <script>
 "use strict";
 const LANGS = {json.dumps(LANGS)};
+const RTL = {json.dumps(_langs["rtl"])};
+const REPO = {json.dumps(REPO)};
 const S = {json.dumps(S, ensure_ascii=False)};
 let lang = "ro";
-try {{ lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("turnir-site-lang") || (navigator.language || "ro").slice(0, 2); }} catch (e) {{}}
+try {{ lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("turnir-site-lang") || (navigator.language || "ro").split("-")[0].toLowerCase(); }} catch (e) {{}}
 if (!LANGS.includes(lang)) lang = "ro";
 function apply() {{
   const i = LANGS.indexOf(lang);
-  document.documentElement.lang = lang; document.title = S.title[i];
+  document.documentElement.lang = lang; document.documentElement.dir = RTL.includes(lang) ? "rtl" : "ltr"; document.title = S.title[i];
   for (const n of document.querySelectorAll("[data-t]")) n.textContent = S[n.dataset.t][i];
+  for (const n of document.querySelectorAll("[data-doc]")) n.href = REPO + "/blob/main/docs/" + (lang === "ro" ? "" : lang + "/") + n.dataset.doc;
   for (const n of document.querySelectorAll("[data-ta]")) n.setAttribute("aria-label", S[n.dataset.ta][i]);
   for (const n of document.querySelectorAll(".shot img")) n.alt = n.nextElementSibling.textContent;
   document.querySelector('meta[name="description"]').content = S.lead[i];
-  const f = document.querySelector(".stage iframe");
 }}
 const pick = document.getElementById("lang"); pick.value = lang;
 pick.onchange = () => {{ lang = pick.value; try {{ localStorage.setItem("turnir-site-lang", lang); }} catch (e) {{}} apply(); }};

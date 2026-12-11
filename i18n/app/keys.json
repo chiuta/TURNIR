@@ -1,0 +1,351 @@
+{
+ "d": [
+  "Pauză",
+  "Continuă",
+  "Crainic (comentariu vorbit al meciului)",
+  "Tactil (pericolul și loviturile se simt prin vibrații)",
+  "Adversarul lipsește",
+  "Meciuri deschise",
+  "Numele tău",
+  "Depune pronosticul",
+  "Clasamentul pronosticurilor",
+  "Scor Brier",
+  "Apare după primul meci încheiat.",
+  "Niciun meci deschis acum.",
+  "Cât de sigur ești: ",
+  "Șanse de titlu",
+  "Tragere la sorți",
+  "Închide depunerile",
+  "Aplică tragerea",
+  "Aplică fără cei care lipsesc",
+  "Anulează licitația",
+  "Arată meciul care contează cel mai mult",
+  "Nu cedez nimic",
+  "Cedez o viață",
+  "Cedez două vieți",
+  "Propune o licitație de handicap pentru acest meci",
+  "Adversarul lipsește: joacă meciul contra fantomei lui",
+  "Estimare din continuări simulate ale turneului, după ratingurile de până acum; nu este o certitudine.",
+  "Codul tău personal",
+  "Intră",
+  "Cod necunoscut. Verifică-l cu arbitrul.",
+  "Completează ambele scoruri.",
+  "De jucat",
+  "Jucate",
+  "Juriu",
+  "Turneul nu a început încă.",
+  "Turneul s-a încheiat.",
+  "Niciun meci deocamdată. Pagina se actualizează singură.",
+  "Trimite din nou",
+  "Raportează scorul",
+  "Resimulează pe telefonul tău și atestă rezultatul",
+  "în așteptare",
+  "raportat de o parte",
+  "DISPUTĂ",
+  "confirmat",
+  "liber",
+  "nu se joacă",
+  "Finală",
+  "Semifinale",
+  "Sferturi",
+  "Finala mare",
+  "Finala mare — meci decisiv",
+  "Finala mică (locul 3)",
+  "Eliminare simplă",
+  "Eliminare dublă",
+  "Grupă (fiecare cu fiecare)",
+  "Sistem elvețian",
+  "Grupe + eliminatorii",
+  " — replay-ul se trimite singur la turneu. Pe ecranul mare: ",
+  "Manetă",
+  "manșa ta este depusă",
+  "poți juca manșa",
+  "aștepți banda adversarului",
+  "înregistrează-ți banda",
+  "Se încarcă…",
+  "Eschivă",
+  "Foc",
+  "Conectat. Joci!",
+  "Deconectat.",
+  "mă conectez…",
+  "Aștept să-ți vină rândul pe ecranul mare…",
+  "Replay din cod QR",
+  "Se citește codul…",
+  "Pentru a trimite replay-ul la turneu, introdu codul tău personal de participant.",
+  "Trimite",
+  "Rezultatul nu se ia din cod: serverul turneului resimulează meciul din intrările înregistrate.",
+  "Replay complet. Mai e nevoie de codul tău.",
+  "Trimit replay-ul la turneu…",
+  "Replay primit și resimulat de turneu. Scorul meciului a fost înregistrat.",
+  "Acesta nu este un cod de replay DUEL.",
+  "Cod invalid.",
+  "Scanează cu camera",
+  "Oprește camera",
+  "Îndreaptă camera spre codul QR de pe ecranul de joc și ține telefonul drept.",
+  "Camera nu este disponibilă în acest browser.",
+  "Deschide această pagină scanând codul QR de după meci sau folosește camera de mai jos.",
+  "Jurnalul este semnat de organizator.",
+  "Clasament",
+  "Loc",
+  "Meci",
+  "Niciun meci programat.",
+  "Ora",
+  "Participant",
+  "Program",
+  "Rezultate",
+  "Stație",
+  "În direct",
+  "Momentul meciului",
+  "meci fără momente deosebite",
+  "eschivă prin proiectil",
+  "revenire de la un punct de viață",
+  "rundă perfectă",
+  "rundă fulger",
+  "lovitură în ultimele secunde",
+  "runda decisivă",
+  "Ești în mod doar-citire. Deschide linkul de arbitru afișat în terminal la pornirea serverului pentru a modifica turneul.",
+  "Meciuri",
+  "Participanți",
+  "Regie",
+  "Jurnal",
+  "Adaugă",
+  "Afișează scorul în direct",
+  "Alege automat următorul meci",
+  "Alege ora de început.",
+  "Alegere automată.",
+  "Arhivă",
+  "Bandă cu rezultate",
+  "Cap de serie",
+  "Serie",
+  "Cod personal",
+  "Deschide adresa și salvează pagina la finalul turneului: conține tabloul, jocul, replay-urile și jurnalul.",
+  "Eliminatorii",
+  "Etapă generată.",
+  "Jucători, separați prin virgulă",
+  "Jurnal de arbitraj",
+  "Loturi",
+  "Meci redeschis.",
+  "Meci trimis în direct.",
+  "Meciul din transmisie",
+  "Meciuri programate.",
+  "Minute pe meci",
+  "Stații",
+  "Pauză între etape (min)",
+  "Nu pot contacta serverul.",
+  "Nume",
+  "Nume participant",
+  "Nume participant sau echipă",
+  "Pornește turneul",
+  "Program salvat.",
+  "Programare automată",
+  "Programează meciurile nejucate",
+  "Programul se face după pornirea turneului.",
+  "Meciurile se așază etapă cu etapă; niciunul nu ajunge înaintea meciurilor din care îi vin adversarii. Orele sunt în ora locală a organizatorului.",
+  "Redeschide",
+  "Salvează",
+  "Scor recalculat din replay",
+  "Scor stabilit.",
+  "Scor în direct actualizat.",
+  "Spectator pentru meciul din transmisie",
+  "Stabilește scorul",
+  "Surse de browser pentru OBS",
+  "Tabelă de scor",
+  "Tablou",
+  "Turneul a început.",
+  "Turneul-fișier",
+  "Început",
+  "Înscriere",
+  "în joc",
+  "Momentul meciului (DUEL)",
+  "Generează eliminatoriile (sau barajele, la egalitate perfectă)",
+  "Părăsește meciul",
+  "Descarcă replay (.tdr)",
+  "Arată codul QR",
+  "Momente-cheie",
+  "Înapoi la meniu",
+  "Închide",
+  "Duelul cu umbra",
+  "Actualizează",
+  "Înregistrezi o bandă contra botului, pe o hartă impusă. Apoi joci o singură manșă contra benzii adversarului, care își repetă mișcările în oglindă; el face același lucru contra benzii tale. Scorul meciului este suma rundelor din cele două manșe.",
+  "Jucător A",
+  "Jucător B",
+  "o rundă",
+  "Handicap",
+  "fără",
+  "Draft de reguli (învinsul rundei alege o mutație cu o direcție, în pauză)",
+  "proiectile rapide",
+  "eschivă rapidă",
+  "arenă schimbată",
+  "foc rapid",
+  "Sunet (adversarul și proiectilele se aud în stereo)",
+  "La orb (fără imagine, doar după auz)",
+  "Pe acest dispozitiv",
+  "Contra botului",
+  "Doi jucători, o tastatură",
+  "Bot contra bot",
+  "Deschide un replay…",
+  "Contra unei fantome…",
+  "Scrie-ți propriul bot",
+  "Joacă contra botului meu",
+  "Botul meu contra botului standard",
+  "Joacă contra unui bot .wasm…",
+  "Bot .wasm contra botului standard…",
+  "Un bot WebAssembly poate fi scris în orice limbaj. Rulează izolat: fără acces la pagină, la rețea sau la fișiere, cu memorie limitată, și este oprit dacă nu răspunde. Vede starea cu un cadru întârziere.",
+  "În rețea",
+  "Găzduiește un meci",
+  "Codul gazdei",
+  "Lasă botul să joace în locul meu (test de conexiune)",
+  "Gazda este jucătorul A și alege regulile. Sămânța meciului se stabilește prin angajament dublu, deci niciuna dintre părți nu o poate alege. Legătura este directă între cele două browsere (WebRTC); dacă nu se poate, meciul trece prin serverul turneului. Ține fila în prim-plan pe durata meciului.",
+  "Comenzi",
+  "Codul meciului:",
+  "Spune-i adversarului codul. Aștept să intre…",
+  "Renunță",
+  "Legătură prin serverul turneului (releu)."
+ ],
+ "r": [
+  [
+   "^Runda (\\d+)$",
+   ""
+  ],
+  [
+   "^Grupa (\\w+) — Runda (\\d+)$",
+   ""
+  ],
+  [
+   "^Grupa (\\w+) — Baraj$",
+   ""
+  ],
+  [
+   "^Tablou principal — (.+)$",
+   ""
+  ],
+  [
+   "^Tablou secundar — Runda (\\d+)$",
+   ""
+  ],
+  [
+   "^Salut, (.+)$",
+   ""
+  ],
+  [
+   "^(.*) \\(tu\\)$",
+   ""
+  ],
+  [
+   "^Rapoartele diferă: tu (.+), adversarul (.+)\\. Corectează raportul sau cheamă arbitrul\\.$",
+   ""
+  ],
+  [
+   "^Ai raportat (.+)\\. Se așteaptă confirmarea adversarului\\.$",
+   ""
+  ],
+  [
+   "^Adversarul a raportat (.+)\\. Introdu același scor pentru a confirma\\.$",
+   ""
+  ],
+  [
+   "^Confirmă (.+)$",
+   ""
+  ],
+  [
+   "^(\\d+) din (\\d+) atestări$",
+   ""
+  ],
+  [
+   "^Scorul se scrie în dreptul fiecărui nume \\(cel mai bun din (\\d+)\\)\\.$",
+   ""
+  ],
+  [
+   "^Scorul se scrie în dreptul fiecărui nume\\.$",
+   ""
+  ],
+  [
+   "^Joacă meciul M(\\d+) în DUEL$",
+   ""
+  ],
+  [
+   "^Duelul cu umbra, M(\\d+)$",
+   ""
+  ],
+  [
+   "^ — (.+)\\. Nu trebuie să fiți conectați în același timp\\.$",
+   ""
+  ],
+  [
+   "^ATENȚIE: jurnalul turneului a fost rescris față de ce a văzut acest telefon \\(intrarea (\\d+)\\)\\. Anunță arbitrul și ceilalți participanți\\.$",
+   ""
+  ],
+  [
+   "^ATENȚIE: cheia cu care organizatorul semnează jurnalul s-a schimbat față de cea văzută de acest telefon\\. Anunță arbitrul și ceilalți participanți\\.$",
+   ""
+  ],
+  [
+   "^Ești (A|B)$",
+   ""
+  ],
+  [
+   "^Meciul M(\\d+)$",
+   ""
+  ],
+  [
+   "^Am (\\d+) din (\\d+) coduri\\. Scanează-le și pe celelalte: (.+)\\.$",
+   ""
+  ],
+  [
+   "^Scor (.+)$",
+   ""
+  ],
+  [
+   "^minutul (\\S+)$",
+   ""
+  ],
+  [
+   "^precizie (.+)$",
+   ""
+  ],
+  [
+   "^eschive (.+)$",
+   ""
+  ],
+  [
+   "^Nepotriviri în program \\((\\d+)\\)$",
+   ""
+  ],
+  [
+   "^Participanți \\((\\d+)\\)$",
+   ""
+  ],
+  [
+   "^Generează runda (\\d+) din (\\d+)$",
+   ""
+  ],
+  [
+   "^Viteză ×(\\d+)$",
+   ""
+  ],
+  [
+   "^Joacă contra benzii lui (.+)$",
+   ""
+  ],
+  [
+   "^Fantoma lui (.+) \\(\\.ghost\\)$",
+   ""
+  ],
+  [
+   "^Fantoma neurală a lui (.+)$",
+   ""
+  ],
+  [
+   "^cel mai bun din (\\d+)$",
+   ""
+  ],
+  [
+   "^(A|B) pornește cu (\\d) vieți$",
+   ""
+  ],
+  [
+   "^(A|B) pornește cu 1 viață$",
+   ""
+  ]
+ ]
+}

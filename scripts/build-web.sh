@@ -13,6 +13,8 @@ src = open("crates/duel-web/web/duel.src.html", encoding="utf-8").read()
 assert src.count("/*WASM_B64*/") == 1
 html = src.replace("/*WASM_B64*/", b64)
 # Traducerile se pun chiar în pagină, ca jocul să rămână un singur fișier care merge și fără server.
+import subprocess, sys
+subprocess.run([sys.executable, "scripts/build-i18n.py"], check=True)
 i18n = open("crates/turnir-cli/web/i18n.js", encoding="utf-8").read()
 assert html.count("/*I18N*/") == 1 and "</script" not in i18n
 html = html.replace("/*I18N*/", i18n)

@@ -1,6 +1,6 @@
 # TURNIR
 
-[Română](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Magyar](README.hu.md)
+[Română](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Magyar](README.hu.md) · [Українська](README.uk.md) · [Romani čhib](README.rmy.md) · [Türkçe](README.tr.md) · [Qırımtatarca](README.crh.md) · [Русский](README.ru.md) · [Српски](README.sr.md) · [Slovenčina](README.sk.md) · [Български](README.bg.md) · [Hrvatski](README.hr.md) · [Ελληνικά](README.el.md) · [ייִדיש](README.yi.md) · [Čeština](README.cs.md) · [Polski](README.pl.md) · [Հայերեն](README.hy.md) · [Русиньскый язык](README.rue.md) · [Shqip](README.sq.md) · [Македонски](README.mk.md) · [Esperanto](README.eo.md) · [Latina](README.la.md)
 
 **Des tournois e-sport où rien n'est cru sur parole.**
 
@@ -32,5 +32,7 @@ turnir verify cup.json
 Il n'a pas encore servi lors d'un tournoi avec de vraies personnes et de vrais téléphones. Le serveur n'a pas de HTTPS et est pensé pour un réseau local. La documentation complète, les mesures et les limites connues sont en roumain dans le README principal.
 
 - [Page de présentation](https://turnir.chiuta.ro/)
-- [Guide de l'organisateur](docs/GHID.md)
+- [Guide de l'organisateur](docs/fr/GHID.md)
 - [README complet (roumain)](README.md)
+
+<!-- traducere: fr=automat -->

@@ -1,0 +1,5 @@
+{
+ "order": ["ro", "en", "fr", "it", "es", "pt", "de", "hu", "uk", "rmy", "tr", "crh", "ru", "sr", "sk", "bg", "hr", "el", "yi", "cs", "pl", "hy", "rue", "sq", "mk", "eo", "la"],
+ "names": {"ro": "Română", "en": "English", "fr": "Français", "it": "Italiano", "es": "Español", "pt": "Português", "de": "Deutsch", "hu": "Magyar", "uk": "Українська", "rmy": "Romani čhib", "tr": "Türkçe", "crh": "Qırımtatarca", "ru": "Русский", "sr": "Српски", "sk": "Slovenčina", "bg": "Български", "hr": "Hrvatski", "el": "Ελληνικά", "yi": "ייִדיש", "cs": "Čeština", "pl": "Polski", "hy": "Հայերեն", "rue": "Русиньскый язык", "sq": "Shqip", "mk": "Македонски", "eo": "Esperanto", "la": "Latina"},
+ "rtl": ["yi"]
+}

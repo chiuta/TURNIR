@@ -12,5 +12,6 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
       - run: rustup target add wasm32-unknown-unknown
+      - run: python3 scripts/check-translations.py
       - run: scripts/build-web.sh
       - run: scripts/build-bot.sh

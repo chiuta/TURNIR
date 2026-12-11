@@ -1,0 +1,954 @@
+{
+ "d": [
+  {
+   "ro": "Pauză",
+   "en": "Pause"
+  },
+  {
+   "ro": "Continuă",
+   "en": "Resume"
+  },
+  {
+   "ro": "Crainic (comentariu vorbit al meciului)",
+   "en": "Announcer (spoken match commentary)"
+  },
+  {
+   "ro": "Tactil (pericolul și loviturile se simt prin vibrații)",
+   "en": "Haptic (danger and hits are felt as vibrations)"
+  },
+  {
+   "ro": "Adversarul lipsește",
+   "en": "Your opponent is absent"
+  },
+  {
+   "ro": "Meciuri deschise",
+   "en": "Open matches"
+  },
+  {
+   "ro": "Numele tău",
+   "en": "Your name"
+  },
+  {
+   "ro": "Depune pronosticul",
+   "en": "Submit prediction"
+  },
+  {
+   "ro": "Clasamentul pronosticurilor",
+   "en": "Prediction leaderboard"
+  },
+  {
+   "ro": "Scor Brier",
+   "en": "Brier score"
+  },
+  {
+   "ro": "Apare după primul meci încheiat.",
+   "en": "Appears after the first finished match."
+  },
+  {
+   "ro": "Niciun meci deschis acum.",
+   "en": "No open match right now."
+  },
+  {
+   "ro": "Cât de sigur ești: ",
+   "en": "How sure are you: "
+  },
+  {
+   "ro": "Șanse de titlu",
+   "en": "Title odds"
+  },
+  {
+   "ro": "Tragere la sorți",
+   "en": "Draw"
+  },
+  {
+   "ro": "Închide depunerile",
+   "en": "Close submissions"
+  },
+  {
+   "ro": "Aplică tragerea",
+   "en": "Apply the draw"
+  },
+  {
+   "ro": "Aplică fără cei care lipsesc",
+   "en": "Apply without the missing ones"
+  },
+  {
+   "ro": "Anulează licitația",
+   "en": "Cancel the auction"
+  },
+  {
+   "ro": "Arată meciul care contează cel mai mult",
+   "en": "Show the match that matters most"
+  },
+  {
+   "ro": "Nu cedez nimic",
+   "en": "I give up nothing"
+  },
+  {
+   "ro": "Cedez o viață",
+   "en": "I give up one life"
+  },
+  {
+   "ro": "Cedez două vieți",
+   "en": "I give up two lives"
+  },
+  {
+   "ro": "Propune o licitație de handicap pentru acest meci",
+   "en": "Propose a handicap auction for this match"
+  },
+  {
+   "ro": "Adversarul lipsește: joacă meciul contra fantomei lui",
+   "en": "Your opponent is absent: play the match against their ghost"
+  },
+  {
+   "ro": "Estimare din continuări simulate ale turneului, după ratingurile de până acum; nu este o certitudine.",
+   "en": "An estimate from simulated continuations of the tournament, based on ratings so far; not a certainty."
+  },
+  {
+   "ro": "Codul tău personal",
+   "en": "Your personal code"
+  },
+  {
+   "ro": "Intră",
+   "en": "Enter"
+  },
+  {
+   "ro": "Cod necunoscut. Verifică-l cu arbitrul.",
+   "en": "Unknown code. Check it with the referee."
+  },
+  {
+   "ro": "Completează ambele scoruri.",
+   "en": "Fill in both scores."
+  },
+  {
+   "ro": "De jucat",
+   "en": "To play"
+  },
+  {
+   "ro": "Jucate",
+   "en": "Played"
+  },
+  {
+   "ro": "Juriu",
+   "en": "Jury"
+  },
+  {
+   "ro": "Turneul nu a început încă.",
+   "en": "The tournament has not started yet."
+  },
+  {
+   "ro": "Turneul s-a încheiat.",
+   "en": "The tournament is over."
+  },
+  {
+   "ro": "Niciun meci deocamdată. Pagina se actualizează singură.",
+   "en": "No match yet. This page updates by itself."
+  },
+  {
+   "ro": "Trimite din nou",
+   "en": "Send again"
+  },
+  {
+   "ro": "Raportează scorul",
+   "en": "Report score"
+  },
+  {
+   "ro": "Resimulează pe telefonul tău și atestă rezultatul",
+   "en": "Re-simulate on your phone and attest the result"
+  },
+  {
+   "ro": "în așteptare",
+   "en": "pending"
+  },
+  {
+   "ro": "raportat de o parte",
+   "en": "reported by one side"
+  },
+  {
+   "ro": "DISPUTĂ",
+   "en": "DISPUTE"
+  },
+  {
+   "ro": "confirmat",
+   "en": "confirmed"
+  },
+  {
+   "ro": "liber",
+   "en": "bye"
+  },
+  {
+   "ro": "nu se joacă",
+   "en": "not played"
+  },
+  {
+   "ro": "Finală",
+   "en": "Final"
+  },
+  {
+   "ro": "Semifinale",
+   "en": "Semifinals"
+  },
+  {
+   "ro": "Sferturi",
+   "en": "Quarterfinals"
+  },
+  {
+   "ro": "Finala mare",
+   "en": "Grand final"
+  },
+  {
+   "ro": "Finala mare — meci decisiv",
+   "en": "Grand final — decider"
+  },
+  {
+   "ro": "Finala mică (locul 3)",
+   "en": "Third-place match"
+  },
+  {
+   "ro": "Eliminare simplă",
+   "en": "Single elimination"
+  },
+  {
+   "ro": "Eliminare dublă",
+   "en": "Double elimination"
+  },
+  {
+   "ro": "Grupă (fiecare cu fiecare)",
+   "en": "Round robin"
+  },
+  {
+   "ro": "Sistem elvețian",
+   "en": "Swiss system"
+  },
+  {
+   "ro": "Grupe + eliminatorii",
+   "en": "Groups + play-offs"
+  },
+  {
+   "ro": " — replay-ul se trimite singur la turneu. Pe ecranul mare: ",
+   "en": " — the replay is sent to the tournament automatically. On the big screen: "
+  },
+  {
+   "ro": "Manetă",
+   "en": "Controller"
+  },
+  {
+   "ro": "manșa ta este depusă",
+   "en": "your leg is submitted"
+  },
+  {
+   "ro": "poți juca manșa",
+   "en": "you can play your leg"
+  },
+  {
+   "ro": "aștepți banda adversarului",
+   "en": "waiting for your opponent's tape"
+  },
+  {
+   "ro": "înregistrează-ți banda",
+   "en": "record your tape"
+  },
+  {
+   "ro": "Se încarcă…",
+   "en": "Loading…"
+  },
+  {
+   "ro": "Eschivă",
+   "en": "Dash"
+  },
+  {
+   "ro": "Foc",
+   "en": "Fire"
+  },
+  {
+   "ro": "Conectat. Joci!",
+   "en": "Connected. You're playing!"
+  },
+  {
+   "ro": "Deconectat.",
+   "en": "Disconnected."
+  },
+  {
+   "ro": "mă conectez…",
+   "en": "connecting…"
+  },
+  {
+   "ro": "Aștept să-ți vină rândul pe ecranul mare…",
+   "en": "Waiting for your turn on the big screen…"
+  },
+  {
+   "ro": "Replay din cod QR",
+   "en": "Replay from QR code"
+  },
+  {
+   "ro": "Se citește codul…",
+   "en": "Reading the code…"
+  },
+  {
+   "ro": "Pentru a trimite replay-ul la turneu, introdu codul tău personal de participant.",
+   "en": "To send the replay to the tournament, enter your personal participant code."
+  },
+  {
+   "ro": "Trimite",
+   "en": "Send"
+  },
+  {
+   "ro": "Rezultatul nu se ia din cod: serverul turneului resimulează meciul din intrările înregistrate.",
+   "en": "The result is not taken from the code: the tournament server re-simulates the match from the recorded inputs."
+  },
+  {
+   "ro": "Replay complet. Mai e nevoie de codul tău.",
+   "en": "Replay complete. Your code is still needed."
+  },
+  {
+   "ro": "Trimit replay-ul la turneu…",
+   "en": "Sending the replay to the tournament…"
+  },
+  {
+   "ro": "Replay primit și resimulat de turneu. Scorul meciului a fost înregistrat.",
+   "en": "Replay received and re-simulated by the tournament. The match score has been recorded."
+  },
+  {
+   "ro": "Acesta nu este un cod de replay DUEL.",
+   "en": "This is not a DUEL replay code."
+  },
+  {
+   "ro": "Cod invalid.",
+   "en": "Invalid code."
+  },
+  {
+   "ro": "Scanează cu camera",
+   "en": "Scan with the camera"
+  },
+  {
+   "ro": "Oprește camera",
+   "en": "Stop the camera"
+  },
+  {
+   "ro": "Îndreaptă camera spre codul QR de pe ecranul de joc și ține telefonul drept.",
+   "en": "Point the camera at the QR code on the game screen and hold the phone straight."
+  },
+  {
+   "ro": "Camera nu este disponibilă în acest browser.",
+   "en": "The camera is not available in this browser."
+  },
+  {
+   "ro": "Deschide această pagină scanând codul QR de după meci sau folosește camera de mai jos.",
+   "en": "Open this page by scanning the QR code shown after the match, or use the camera below."
+  },
+  {
+   "ro": "Jurnalul este semnat de organizator.",
+   "en": "The log is signed by the organiser."
+  },
+  {
+   "ro": "Clasament",
+   "en": "Standings"
+  },
+  {
+   "ro": "Loc",
+   "en": "Place"
+  },
+  {
+   "ro": "Meci",
+   "en": "Match"
+  },
+  {
+   "ro": "Niciun meci programat.",
+   "en": "No match scheduled."
+  },
+  {
+   "ro": "Ora",
+   "en": "Time"
+  },
+  {
+   "ro": "Participant",
+   "en": "Participant"
+  },
+  {
+   "ro": "Program",
+   "en": "Schedule"
+  },
+  {
+   "ro": "Rezultate",
+   "en": "Results"
+  },
+  {
+   "ro": "Stație",
+   "en": "Station"
+  },
+  {
+   "ro": "În direct",
+   "en": "Live"
+  },
+  {
+   "ro": "Momentul meciului",
+   "en": "Moment of the match"
+  },
+  {
+   "ro": "meci fără momente deosebite",
+   "en": "a match without notable moments"
+  },
+  {
+   "ro": "eschivă prin proiectil",
+   "en": "dash through a projectile"
+  },
+  {
+   "ro": "revenire de la un punct de viață",
+   "en": "comeback from one hit point"
+  },
+  {
+   "ro": "rundă perfectă",
+   "en": "perfect round"
+  },
+  {
+   "ro": "rundă fulger",
+   "en": "lightning round"
+  },
+  {
+   "ro": "lovitură în ultimele secunde",
+   "en": "hit in the final seconds"
+  },
+  {
+   "ro": "runda decisivă",
+   "en": "deciding round"
+  },
+  {
+   "ro": "Ești în mod doar-citire. Deschide linkul de arbitru afișat în terminal la pornirea serverului pentru a modifica turneul.",
+   "en": "You are in read-only mode. Open the referee link shown in the terminal when the server started to change the tournament."
+  },
+  {
+   "ro": "Meciuri",
+   "en": "Matches"
+  },
+  {
+   "ro": "Participanți",
+   "en": "Participants"
+  },
+  {
+   "ro": "Regie",
+   "en": "Broadcast"
+  },
+  {
+   "ro": "Jurnal",
+   "en": "Log"
+  },
+  {
+   "ro": "Adaugă",
+   "en": "Add"
+  },
+  {
+   "ro": "Afișează scorul în direct",
+   "en": "Show live score"
+  },
+  {
+   "ro": "Alege automat următorul meci",
+   "en": "Pick the next match automatically"
+  },
+  {
+   "ro": "Alege ora de început.",
+   "en": "Choose the start time."
+  },
+  {
+   "ro": "Alegere automată.",
+   "en": "Automatic choice."
+  },
+  {
+   "ro": "Arhivă",
+   "en": "Archive"
+  },
+  {
+   "ro": "Bandă cu rezultate",
+   "en": "Results ticker"
+  },
+  {
+   "ro": "Cap de serie",
+   "en": "Seed"
+  },
+  {
+   "ro": "Serie",
+   "en": "Seed"
+  },
+  {
+   "ro": "Cod personal",
+   "en": "Personal code"
+  },
+  {
+   "ro": "Deschide adresa și salvează pagina la finalul turneului: conține tabloul, jocul, replay-urile și jurnalul.",
+   "en": "Open the address and save the page at the end of the tournament: it contains the bracket, the game, the replays and the log."
+  },
+  {
+   "ro": "Eliminatorii",
+   "en": "Play-offs"
+  },
+  {
+   "ro": "Etapă generată.",
+   "en": "Stage generated."
+  },
+  {
+   "ro": "Jucători, separați prin virgulă",
+   "en": "Players, separated by commas"
+  },
+  {
+   "ro": "Jurnal de arbitraj",
+   "en": "Referee log"
+  },
+  {
+   "ro": "Loturi",
+   "en": "Rosters"
+  },
+  {
+   "ro": "Meci redeschis.",
+   "en": "Match reopened."
+  },
+  {
+   "ro": "Meci trimis în direct.",
+   "en": "Match sent live."
+  },
+  {
+   "ro": "Meciul din transmisie",
+   "en": "Broadcast match"
+  },
+  {
+   "ro": "Meciuri programate.",
+   "en": "Matches scheduled."
+  },
+  {
+   "ro": "Minute pe meci",
+   "en": "Minutes per match"
+  },
+  {
+   "ro": "Stații",
+   "en": "Stations"
+  },
+  {
+   "ro": "Pauză între etape (min)",
+   "en": "Break between stages (min)"
+  },
+  {
+   "ro": "Nu pot contacta serverul.",
+   "en": "Cannot reach the server."
+  },
+  {
+   "ro": "Nume",
+   "en": "Name"
+  },
+  {
+   "ro": "Nume participant",
+   "en": "Participant name"
+  },
+  {
+   "ro": "Nume participant sau echipă",
+   "en": "Participant or team name"
+  },
+  {
+   "ro": "Pornește turneul",
+   "en": "Start the tournament"
+  },
+  {
+   "ro": "Program salvat.",
+   "en": "Schedule saved."
+  },
+  {
+   "ro": "Programare automată",
+   "en": "Automatic scheduling"
+  },
+  {
+   "ro": "Programează meciurile nejucate",
+   "en": "Schedule the unplayed matches"
+  },
+  {
+   "ro": "Programul se face după pornirea turneului.",
+   "en": "The schedule is made after the tournament starts."
+  },
+  {
+   "ro": "Meciurile se așază etapă cu etapă; niciunul nu ajunge înaintea meciurilor din care îi vin adversarii. Orele sunt în ora locală a organizatorului.",
+   "en": "Matches are placed stage by stage; none comes before the matches its opponents come from. Times are in the organiser's local time."
+  },
+  {
+   "ro": "Redeschide",
+   "en": "Reopen"
+  },
+  {
+   "ro": "Salvează",
+   "en": "Save"
+  },
+  {
+   "ro": "Scor recalculat din replay",
+   "en": "Score recomputed from the replay"
+  },
+  {
+   "ro": "Scor stabilit.",
+   "en": "Score set."
+  },
+  {
+   "ro": "Scor în direct actualizat.",
+   "en": "Live score updated."
+  },
+  {
+   "ro": "Spectator pentru meciul din transmisie",
+   "en": "Spectator view of the broadcast match"
+  },
+  {
+   "ro": "Stabilește scorul",
+   "en": "Set the score"
+  },
+  {
+   "ro": "Surse de browser pentru OBS",
+   "en": "Browser sources for OBS"
+  },
+  {
+   "ro": "Tabelă de scor",
+   "en": "Scoreboard"
+  },
+  {
+   "ro": "Tablou",
+   "en": "Bracket"
+  },
+  {
+   "ro": "Turneul a început.",
+   "en": "The tournament has started."
+  },
+  {
+   "ro": "Turneul-fișier",
+   "en": "Tournament file"
+  },
+  {
+   "ro": "Început",
+   "en": "Start"
+  },
+  {
+   "ro": "Înscriere",
+   "en": "Registration"
+  },
+  {
+   "ro": "în joc",
+   "en": "still in"
+  },
+  {
+   "ro": "Momentul meciului (DUEL)",
+   "en": "Moment of the match (DUEL)"
+  },
+  {
+   "ro": "Generează eliminatoriile (sau barajele, la egalitate perfectă)",
+   "en": "Generate the play-offs (or tie-break matches, on a perfect tie)"
+  },
+  {
+   "ro": "Părăsește meciul",
+   "en": "Leave the match"
+  },
+  {
+   "ro": "Descarcă replay (.tdr)",
+   "en": "Download replay (.tdr)"
+  },
+  {
+   "ro": "Arată codul QR",
+   "en": "Show the QR code"
+  },
+  {
+   "ro": "Momente-cheie",
+   "en": "Key moments"
+  },
+  {
+   "ro": "Înapoi la meniu",
+   "en": "Back to menu"
+  },
+  {
+   "ro": "Închide",
+   "en": "Close"
+  },
+  {
+   "ro": "Duelul cu umbra",
+   "en": "Shadow duel"
+  },
+  {
+   "ro": "Actualizează",
+   "en": "Refresh"
+  },
+  {
+   "ro": "Înregistrezi o bandă contra botului, pe o hartă impusă. Apoi joci o singură manșă contra benzii adversarului, care își repetă mișcările în oglindă; el face același lucru contra benzii tale. Scorul meciului este suma rundelor din cele două manșe.",
+   "en": "You record a tape against the bot, on a set map. Then you play a single leg against your opponent's tape, which repeats its moves mirrored; they do the same against yours. The match score is the sum of the rounds from the two legs."
+  },
+  {
+   "ro": "Jucător A",
+   "en": "Player A"
+  },
+  {
+   "ro": "Jucător B",
+   "en": "Player B"
+  },
+  {
+   "ro": "o rundă",
+   "en": "one round"
+  },
+  {
+   "ro": "Handicap",
+   "en": "Handicap"
+  },
+  {
+   "ro": "fără",
+   "en": "none"
+  },
+  {
+   "ro": "Draft de reguli (învinsul rundei alege o mutație cu o direcție, în pauză)",
+   "en": "Rule draft (the round's loser picks a mutation with a direction key, during the break)"
+  },
+  {
+   "ro": "proiectile rapide",
+   "en": "fast projectiles"
+  },
+  {
+   "ro": "eschivă rapidă",
+   "en": "quick dash"
+  },
+  {
+   "ro": "arenă schimbată",
+   "en": "changed arena"
+  },
+  {
+   "ro": "foc rapid",
+   "en": "rapid fire"
+  },
+  {
+   "ro": "Sunet (adversarul și proiectilele se aud în stereo)",
+   "en": "Sound (the opponent and projectiles are heard in stereo)"
+  },
+  {
+   "ro": "La orb (fără imagine, doar după auz)",
+   "en": "Blind (no picture, by ear only)"
+  },
+  {
+   "ro": "Pe acest dispozitiv",
+   "en": "On this device"
+  },
+  {
+   "ro": "Contra botului",
+   "en": "Against the bot"
+  },
+  {
+   "ro": "Doi jucători, o tastatură",
+   "en": "Two players, one keyboard"
+  },
+  {
+   "ro": "Bot contra bot",
+   "en": "Bot against bot"
+  },
+  {
+   "ro": "Deschide un replay…",
+   "en": "Open a replay…"
+  },
+  {
+   "ro": "Contra unei fantome…",
+   "en": "Against a ghost…"
+  },
+  {
+   "ro": "Scrie-ți propriul bot",
+   "en": "Write your own bot"
+  },
+  {
+   "ro": "Joacă contra botului meu",
+   "en": "Play against my bot"
+  },
+  {
+   "ro": "Botul meu contra botului standard",
+   "en": "My bot against the standard bot"
+  },
+  {
+   "ro": "Joacă contra unui bot .wasm…",
+   "en": "Play against a .wasm bot…"
+  },
+  {
+   "ro": "Bot .wasm contra botului standard…",
+   "en": ".wasm bot against the standard bot…"
+  },
+  {
+   "ro": "Un bot WebAssembly poate fi scris în orice limbaj. Rulează izolat: fără acces la pagină, la rețea sau la fișiere, cu memorie limitată, și este oprit dacă nu răspunde. Vede starea cu un cadru întârziere.",
+   "en": "A WebAssembly bot can be written in any language. It runs isolated: no access to the page, the network or files, with limited memory, and it is stopped if it does not answer. It sees the state one frame late."
+  },
+  {
+   "ro": "În rețea",
+   "en": "Over the network"
+  },
+  {
+   "ro": "Găzduiește un meci",
+   "en": "Host a match"
+  },
+  {
+   "ro": "Codul gazdei",
+   "en": "Host's code"
+  },
+  {
+   "ro": "Lasă botul să joace în locul meu (test de conexiune)",
+   "en": "Let the bot play for me (connection test)"
+  },
+  {
+   "ro": "Gazda este jucătorul A și alege regulile. Sămânța meciului se stabilește prin angajament dublu, deci niciuna dintre părți nu o poate alege. Legătura este directă între cele două browsere (WebRTC); dacă nu se poate, meciul trece prin serverul turneului. Ține fila în prim-plan pe durata meciului.",
+   "en": "The host is player A and chooses the rules. The match seed is set by a two-sided commitment, so neither side can choose it. The connection is direct between the two browsers (WebRTC); if that is not possible, the match goes through the tournament server. Keep the tab in the foreground during the match."
+  },
+  {
+   "ro": "Comenzi",
+   "en": "Controls"
+  },
+  {
+   "ro": "Codul meciului:",
+   "en": "Match code:"
+  },
+  {
+   "ro": "Spune-i adversarului codul. Aștept să intre…",
+   "en": "Tell your opponent the code. Waiting for them to join…"
+  },
+  {
+   "ro": "Renunță",
+   "en": "Cancel"
+  },
+  {
+   "ro": "Legătură prin serverul turneului (releu).",
+   "en": "Connected through the tournament server (relay)."
+  }
+ ],
+ "r": [
+  {
+   "ro_pattern": "^Runda (\\d+)$",
+   "en": "Round $1"
+  },
+  {
+   "ro_pattern": "^Grupa (\\w+) — Runda (\\d+)$",
+   "en": "Group $1 — Round $2"
+  },
+  {
+   "ro_pattern": "^Grupa (\\w+) — Baraj$",
+   "en": "Group $1 — Play-off"
+  },
+  {
+   "ro_pattern": "^Tablou principal — (.+)$",
+   "en": "Winners bracket — T($1)"
+  },
+  {
+   "ro_pattern": "^Tablou secundar — Runda (\\d+)$",
+   "en": "Losers bracket — Round $1"
+  },
+  {
+   "ro_pattern": "^Salut, (.+)$",
+   "en": "Hello, $1"
+  },
+  {
+   "ro_pattern": "^(.*) \\(tu\\)$",
+   "en": "$1 (you)"
+  },
+  {
+   "ro_pattern": "^Rapoartele diferă: tu (.+), adversarul (.+)\\. Corectează raportul sau cheamă arbitrul\\.$",
+   "en": "The reports differ: you $1, your opponent $2. Correct your report or call the referee."
+  },
+  {
+   "ro_pattern": "^Ai raportat (.+)\\. Se așteaptă confirmarea adversarului\\.$",
+   "en": "You reported $1. Waiting for your opponent to confirm."
+  },
+  {
+   "ro_pattern": "^Adversarul a raportat (.+)\\. Introdu același scor pentru a confirma\\.$",
+   "en": "Your opponent reported $1. Enter the same score to confirm."
+  },
+  {
+   "ro_pattern": "^Confirmă (.+)$",
+   "en": "Confirm $1"
+  },
+  {
+   "ro_pattern": "^(\\d+) din (\\d+) atestări$",
+   "en": "$1 of $2 attestations"
+  },
+  {
+   "ro_pattern": "^Scorul se scrie în dreptul fiecărui nume \\(cel mai bun din (\\d+)\\)\\.$",
+   "en": "Write the score next to each name (best of $1)."
+  },
+  {
+   "ro_pattern": "^Scorul se scrie în dreptul fiecărui nume\\.$",
+   "en": "Write the score next to each name."
+  },
+  {
+   "ro_pattern": "^Joacă meciul M(\\d+) în DUEL$",
+   "en": "Play match M$1 in DUEL"
+  },
+  {
+   "ro_pattern": "^Duelul cu umbra, M(\\d+)$",
+   "en": "Shadow duel, M$1"
+  },
+  {
+   "ro_pattern": "^ — (.+)\\. Nu trebuie să fiți conectați în același timp\\.$",
+   "en": " — T($1). You do not need to be online at the same time."
+  },
+  {
+   "ro_pattern": "^ATENȚIE: jurnalul turneului a fost rescris față de ce a văzut acest telefon \\(intrarea (\\d+)\\)\\. Anunță arbitrul și ceilalți participanți\\.$",
+   "en": "WARNING: the tournament log has been rewritten compared with what this phone saw (entry $1). Tell the referee and the other participants."
+  },
+  {
+   "ro_pattern": "^ATENȚIE: cheia cu care organizatorul semnează jurnalul s-a schimbat față de cea văzută de acest telefon\\. Anunță arbitrul și ceilalți participanți\\.$",
+   "en": "WARNING: the key the organiser signs the log with has changed from the one this phone saw. Tell the referee and the other participants."
+  },
+  {
+   "ro_pattern": "^Ești (A|B)$",
+   "en": "You are $1"
+  },
+  {
+   "ro_pattern": "^Meciul M(\\d+)$",
+   "en": "Match M$1"
+  },
+  {
+   "ro_pattern": "^Am (\\d+) din (\\d+) coduri\\. Scanează-le și pe celelalte: (.+)\\.$",
+   "en": "I have $1 of $2 codes. Scan the others too: $3."
+  },
+  {
+   "ro_pattern": "^Scor (.+)$",
+   "en": "Score $1"
+  },
+  {
+   "ro_pattern": "^minutul (\\S+)$",
+   "en": "minute $1"
+  },
+  {
+   "ro_pattern": "^precizie (.+)$",
+   "en": "accuracy $1"
+  },
+  {
+   "ro_pattern": "^eschive (.+)$",
+   "en": "dashes $1"
+  },
+  {
+   "ro_pattern": "^Nepotriviri în program \\((\\d+)\\)$",
+   "en": "Schedule conflicts ($1)"
+  },
+  {
+   "ro_pattern": "^Participanți \\((\\d+)\\)$",
+   "en": "Participants ($1)"
+  },
+  {
+   "ro_pattern": "^Generează runda (\\d+) din (\\d+)$",
+   "en": "Generate round $1 of $2"
+  },
+  {
+   "ro_pattern": "^Viteză ×(\\d+)$",
+   "en": "Speed ×$1"
+  },
+  {
+   "ro_pattern": "^Joacă contra benzii lui (.+)$",
+   "en": "Play against $1's tape"
+  },
+  {
+   "ro_pattern": "^Fantoma lui (.+) \\(\\.ghost\\)$",
+   "en": "$1's ghost (.ghost)"
+  },
+  {
+   "ro_pattern": "^Fantoma neurală a lui (.+)$",
+   "en": "$1's neural ghost"
+  },
+  {
+   "ro_pattern": "^cel mai bun din (\\d+)$",
+   "en": "best of $1"
+  },
+  {
+   "ro_pattern": "^(A|B) pornește cu (\\d) vieți$",
+   "en": "$1 starts with $2 lives"
+  },
+  {
+   "ro_pattern": "^(A|B) pornește cu 1 viață$",
+   "en": "$1 starts with 1 life"
+  }
+ ]
+}

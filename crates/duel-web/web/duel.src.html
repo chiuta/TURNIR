@@ -719,7 +719,8 @@ function crainicLines(v, L) {
 }
 function crainicFrame(v) {
   if (!v || !cr || !$("voice").checked) return;
-  const lang = window.turnirI18n ? turnirI18n.lang() : "ro", lines = crainicLines(v, SAY[lang] || SAY.ro);
+  // Crainicul vorbește română, engleză sau maghiară; în celelalte limbi ale interfeței rămâne pe engleză.
+  const ui = window.turnirI18n ? turnirI18n.lang() : "ro", lang = SAY[ui] ? ui : "en", lines = crainicLines(v, SAY[lang]);
   for (const [prio, text] of lines) {
     said.push(text); if (said.length > 200) said.shift();
     const synth = window.speechSynthesis;

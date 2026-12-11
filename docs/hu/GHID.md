@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 Az archívum egyetlen HTML-fájl a táblázattal, a naplóval, a játékkal és az összes visszajátszással; bárki megnyithatja, és újraszimulálhat minden mérkőzést. Lásd még: [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Visszalépések, jelzések és szezonok
+
+- **Az esemény előtt:** a `turnir doctor` ellenőrzi a portot, a helyi hálózati címet (azt, amelyet a telefonok beírnak), az órát, a lemezre írást, és hogy van-e aláíró kulcsod. A `turnir serve` mostantól a számítógép valódi címét is kiírja.
+- **Egy játékos távozik vagy kizárják:** `turnir withdraw turneu.turnir „Nume”` (vagy **Visszalép** a neve mellett, a Résztvevők fülön). A hátralévő mérkőzései játék nélkül elvesznek: az ellenfél a minimális győztes eredményt kapja, a visszalépett játékos pedig addigi eredményeivel marad a tabellán. A visszalépés bekerül a naplóba, és a `turnir verify` újraépíti. A programból nem vonható vissza; ha tévedés volt, használd az előtte készített másolatot (minden visszalépés előtt készíts egyet). Ha egy mérkőzés mindkét ellenfele visszalépett, az eredményt a bíró adja meg.
+- **Feladás vagy bundázott mérkőzés jelzései:** a `turnir audit turneu.turnir` beolvassa a megőrzött visszajátszásokat, és megmutatja azokat a mérkőzéseket, ahol egy játékos semmit sem nyom meg, egyáltalán nem lő, ugyanazt a gombot tartja, vagy ahol a kettejük bemenete azonos. Ezek jelzések, nem ítéletek: a visszajátszás nélküli mérkőzések (emberek jelentette eredmény) nem vizsgálhatók.
+- **Mi változott két fájl között:** a `turnir diff a.turnir b.turnir` megmutatja, hogy az egyik állapot folytatja-e a másikat, vagy hol válnak szét a történetek, majd a különböző résztvevőket és mérkőzéseket.
+- **Szezon:** a `turnir season --registry sezon.json t1.turnir t2.turnir …` minden versenyt a műveletek újrajátszásával ellenőriz, és a Glicko-2 értékelést egyik versenyről a következőre viszi; a nyilvántartó fájl megőrzi az értékeléseket a következő szezonra.
+
 ## Ha valami nem működik
 
 - **Egy telefon nem éri el a szervert:** ellenőrizd a `--bind 0.0.0.0` kapcsolót, és hogy a telefon ugyanazon a hálózaton van-e; a cím a laptop IP-címe a porttal.

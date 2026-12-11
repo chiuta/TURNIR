@@ -99,6 +99,13 @@ impl Tournament {
         Ok(())
     }
 
+    /// Retrage sau descalifică un participant: meciurile lui nejucate se pierd la masa verde.
+    pub fn withdraw(&mut self, pid: Pid) -> Result<(), String> {
+        self.withdraw_inner(pid)?;
+        self.ops.push(Op::Withdraw { pid });
+        Ok(())
+    }
+
     pub fn reopen(&mut self, mid: Mid) -> Result<(), String> {
         self.reopen_inner(mid)?;
         if let Some(m) = self.matches.get_mut(mid as usize - 1) {
@@ -123,6 +130,7 @@ impl Tournament {
             Op::Reopen { mid } => format!("reopen|{mid}"),
             Op::Next => "next".into(),
             Op::Ghost { mid, side } => format!("ghost|{mid}|{side}"),
+            Op::Withdraw { pid } => format!("withdraw|{pid}"),
         }
     }
 
@@ -142,6 +150,7 @@ impl Tournament {
         t.log.clear();
         t.ops.clear();
         t.predictions.clear();
+        t.withdrawn.clear();
         t.featured = None;
         t.live = None;
         t.draw.seed = None;
@@ -155,6 +164,7 @@ impl Tournament {
                 Op::Reopen { mid } => t.reopen(*mid),
                 Op::Next => t.next_round().map(|_| ()),
                 Op::Ghost { mid, side } => t.set_ghost(*mid, *side),
+                Op::Withdraw { pid } => t.withdraw(*pid),
             };
             done.map_err(|e| {
                 format!(

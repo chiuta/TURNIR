@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 El archivo es un único archivo HTML con el cuadro, el registro, el juego y todas las repeticiones; cualquiera que lo abra puede volver a simular cada partida. Consulta también [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Retiradas, indicios y temporadas
+
+- **Antes del evento:** `turnir doctor` comprueba el puerto, la dirección en la red local (la que escriben los teléfonos), el reloj, la escritura en disco y si tienes una clave de firma. `turnir serve` ahora muestra también la dirección real del ordenador.
+- **Un jugador se va o es descalificado:** `turnir withdraw turneu.turnir „Nume”` (o **Retirar** junto a su nombre, en la pestaña Participantes). Sus partidas restantes se pierden por incomparecencia: el rival recibe el marcador ganador mínimo y el jugador retirado se queda en la clasificación con lo que haya jugado hasta entonces. La retirada entra en el registro y se reconstruye con `turnir verify`. No se puede deshacer desde el programa; si fue un error, usa la copia del archivo hecha antes (haz una antes de cada retirada). Si los dos rivales de una partida están retirados, el marcador lo pone el árbitro.
+- **Indicios de abandono o de partida amañada:** `turnir audit turneu.turnir` lee las repeticiones guardadas y muestra las partidas en las que un jugador no pulsa nada, no dispara en absoluto, mantiene la misma pulsación o en las que los dos tienen entradas idénticas. Son indicios, no veredictos: las partidas sin repetición (marcador comunicado por personas) no se pueden examinar.
+- **Qué ha cambiado entre dos archivos:** `turnir diff a.turnir b.turnir` muestra si un estado continúa al otro o dónde se separan las historias, y después los participantes y las partidas que difieren.
+- **Temporada:** `turnir season --registry sezon.json t1.turnir t2.turnir …` verifica cada torneo reproduciendo las operaciones y lleva la valoración Glicko-2 de un torneo al siguiente; el archivo de registro guarda las valoraciones para la temporada siguiente.
+
 ## Cuando algo no funciona
 
 - **Un teléfono no llega al servidor:** comprueba `--bind 0.0.0.0` y que el teléfono esté en la misma red; la dirección es la IP del portátil, con el puerto.

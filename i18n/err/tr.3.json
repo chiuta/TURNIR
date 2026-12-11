@@ -1,0 +1,15 @@
+{
+"d": [
+"Çekilme",
+"Çekildi",
+"Çekil",
+"Katılımcı çekildi.",
+"Çekilme turnuva başladıktan sonra yapılır; başlamadan önce katılımcı listeden çıkarılır.",
+"Bilinmeyen katılımcı."
+],
+"r": [
+"“$1” zaten çekilmiş.",
+"Bilinmeyen katılımcı: “$1”.",
+"çekilme “$1”"
+]
+}

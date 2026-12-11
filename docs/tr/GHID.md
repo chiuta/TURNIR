@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 Arşiv; tabloyu, kayıt defterini, oyunu ve tüm tekrarları içeren tek bir HTML dosyasıdır; açan herkes her maçı yeniden simüle edebilir. Bkz. [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Çekilmeler, ipuçları ve sezonlar
+
+- **Etkinlikten önce:** `turnir doctor` portu, yerel ağdaki adresi (telefonların yazdığı adres), saati, diske yazmayı ve bir imza anahtarın olup olmadığını kontrol eder. `turnir serve` artık bilgisayarın gerçek adresini de gösterir.
+- **Bir oyuncu ayrılıyor veya diskalifiye ediliyor:** `turnir withdraw turneu.turnir „Nume”` (veya Katılımcılar sekmesinde adının yanındaki **Çekil**). Kalan maçları hükmen kaybedilir: rakip kazanmak için gereken en düşük skoru alır, çekilen oyuncu o ana kadar oynadıklarıyla sıralamada kalır. Çekilme kayda girer ve `turnir verify` sırasında yeniden kurulur. Programdan geri alınamaz; yanlışlık olduysa öncesinde aldığın dosya kopyasını kullan (her çekilmeden önce bir kopya al). Bir maçın iki rakibi de çekilmişse skoru hakem girer.
+- **Terk veya anlaşmalı maç ipuçları:** `turnir audit turneu.turnir` saklanan tekrarları okur ve bir oyuncunun hiçbir tuşa basmadığı, hiç ateş etmediği, aynı tuşu basılı tuttuğu veya ikisinin girdilerinin aynı olduğu maçları gösterir. Bunlar ipucudur, hüküm değil: tekrarı olmayan maçlar (skoru insanların bildirdiği) incelenemez.
+- **İki dosya arasında ne değişti:** `turnir diff a.turnir b.turnir` iki durumdan birinin diğerinin devamı olup olmadığını ya da geçmişlerin nerede ayrıldığını, ardından farklı olan katılımcıları ve maçları gösterir.
+- **Sezon:** `turnir season --registry sezon.json t1.turnir t2.turnir …` her turnuvayı işlemleri yeniden oynatarak doğrular ve Glicko-2 reytingini bir turnuvadan sonrakine taşır; kayıt dosyası reytingleri gelecek sezon için saklar.
+
 ## Bir şey yolunda gitmediğinde
 
 - **Bir telefon sunucuya ulaşamıyor:** `--bind 0.0.0.0` değerini ve telefonun aynı ağda olduğunu kontrol et; adres, dizüstü bilgisayarın IP'si ve port numarasıdır.

@@ -1,0 +1,15 @@
+{
+"d": [
+"Visszalépés",
+"Visszalépett",
+"Visszalép",
+"A résztvevő visszalépett.",
+"A visszalépés a verseny kezdete után történik; a kezdet előtt a résztvevőt egyszerűen kivesszük a listából.",
+"Ismeretlen résztvevő."
+],
+"r": [
+"„$1” már visszalépett.",
+"Ismeretlen résztvevő: „$1”.",
+"visszalépés „$1”"
+]
+}

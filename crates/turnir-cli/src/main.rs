@@ -1,7 +1,11 @@
 //! TURNIR — linie de comandă. Starea turneului stă într-un fișier JSON.
 
 mod archive;
+mod audit;
+mod diff;
+mod doctor;
 mod gate;
+mod season;
 mod server;
 mod study;
 mod throne;
@@ -55,6 +59,11 @@ Utilizare:
   turnir archive <fișier> <turneu.html>               turneul-fișier: tablou, joc, replay-uri și jurnal într-un HTML
   turnir trophy <fișier> <trofeu.json>                trofeul verificabil al campionului
   turnir reopen <fișier> <meci>                       redeschide un scor confirmat
+  turnir doctor [--port 7878]                         verifică înainte de turneu: port, rețea, ceas, cheie
+  turnir diff <fișierA> <fișierB>                     ce diferă între două stări ale turneului
+  turnir season [--registry reg.json] <fișier>...     clasamentul unui sezon: turnee verificate, rating Glicko-2 care trece mai departe
+  turnir audit <fișier>                               indicii de abandon sau meci aranjat, din replay-urile păstrate
+  turnir withdraw <fișier> <nume>                     retrage/descalifică un participant: meciurile lui rămase se pierd la masa verde
   turnir standings <fișier>
   turnir rating <fișier> [--save jucători.json]       ratinguri; --save le păstrează între turnee
   turnir export <fișier> <pagină.html>
@@ -1215,6 +1224,70 @@ fn run(mut args: Vec<String>) -> Result<(), String> {
             t.log_event(server::now(), "arbitru", &format!("redeschidere M{mid}"));
             save(path, &mut t)?;
             println!("M{mid}: redeschis.");
+        }
+        "doctor" => {
+            let port: u16 = flag(&mut args, "--port")
+                .map(|p| p.parse().unwrap_or(7878))
+                .unwrap_or(7878);
+            let key = std::env::var("TURNIR_KEY")
+                .map(|v| !v.is_empty())
+                .unwrap_or(false)
+                || std::env::args().any(|a| a == "--key");
+            let all = doctor::print(&doctor::run(port, key));
+            if !all {
+                println!("Sunt lucruri de rezolvat înainte de turneu.");
+            }
+        }
+        "diff" => {
+            let a = load(arg(&args, 0, "primul fișier")?)?;
+            let b = load(arg(&args, 1, "al doilea fișier")?)?;
+            for l in diff::diff(&a, &b) {
+                println!("{l}");
+            }
+        }
+        "season" => {
+            let reg_path = flag(&mut args, "--registry");
+            if args.is_empty() {
+                return Err("Dă cel puțin un fișier de turneu.".into());
+            }
+            let start = match &reg_path {
+                Some(p) => load_registry(p)?,
+                None => Registry::new(),
+            };
+            let s = season::run(&args, start)?;
+            season::print(&s);
+            if let Some(p) = reg_path {
+                let txt = serde_json::to_string_pretty(&s.registry).map_err(|e| e.to_string())?;
+                fs::write(&p, txt).map_err(|e| format!("Nu pot scrie „{p}”: {e}"))?;
+                println!("Ratingurile au fost salvate în {p}.");
+            }
+        }
+        "audit" => {
+            let t = load(arg(&args, 0, "fișierul turneului")?)?;
+            let r = audit::audit_tournament(&t);
+            audit::print(&t, &r);
+        }
+        "withdraw" => {
+            let path = arg(&args, 0, "fișierul turneului")?;
+            let name = arg(&args, 1, "numele participantului")?;
+            let mut t = load(path)?;
+            let pid = t
+                .find(name)
+                .ok_or_else(|| format!("Participant necunoscut: „{name}”."))?;
+            let before = t.matches.iter().filter(|m| m.status.is_closed()).count();
+            t.withdraw(pid)?;
+            let after = t.matches.iter().filter(|m| m.status.is_closed()).count();
+            t.log_event(
+                server::now(),
+                "arbitru",
+                &format!("retragere „{}”", t.name_of(pid)),
+            );
+            save(path, &mut t)?;
+            println!(
+                "„{}” este retras; {} meciuri s-au pierdut la masa verde.",
+                t.name_of(pid),
+                after - before
+            );
         }
         "rating" => {
             let save_to = flag(&mut args, "--save");

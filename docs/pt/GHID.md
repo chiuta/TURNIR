@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 O arquivo é um único ficheiro HTML com o quadro, o registo, o jogo e todos os replays; qualquer pessoa o pode abrir e voltar a simular cada partida. Vê também [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Desistências, indícios e épocas
+
+- **Antes do evento:** `turnir doctor` verifica a porta, o endereço na rede local (o que os telemóveis escrevem), o relógio, a escrita no disco e se tens uma chave de assinatura. O `turnir serve` mostra agora também o endereço real do computador.
+- **Um jogador sai ou é desqualificado:** `turnir withdraw turneu.turnir „Nume”` (ou **Desistir** ao lado do nome dele, no separador Participantes). Os jogos que lhe restam perdem-se por falta de comparência: o adversário recebe o resultado vencedor mínimo e o jogador que desistiu fica na classificação com o que jogou até então. A desistência entra no registo e é refeita com `turnir verify`. Não se pode anular a partir do programa; se foi um erro, usa a cópia do ficheiro feita antes (faz uma antes de cada desistência). Se os dois adversários de uma partida desistiram, o resultado é lançado pelo árbitro.
+- **Indícios de abandono ou de partida combinada:** `turnir audit turneu.turnir` lê os replays guardados e mostra as partidas em que um jogador não carrega em nada, não dispara de todo, mantém o mesmo toque ou em que os dois têm entradas idênticas. São indícios, não veredictos: as partidas sem replay (resultado comunicado por pessoas) não podem ser examinadas.
+- **O que mudou entre dois ficheiros:** `turnir diff a.turnir b.turnir` mostra se um estado continua o outro ou onde os históricos se separam, e depois os participantes e as partidas que diferem.
+- **Época:** `turnir season --registry sezon.json t1.turnir t2.turnir …` verifica cada torneio repetindo as operações e leva a classificação Glicko-2 de um torneio para o seguinte; o ficheiro de registo guarda as classificações para a época seguinte.
+
 ## Quando algo não funciona
 
 - **Um telemóvel não chega ao servidor:** verifica `--bind 0.0.0.0` e se o telemóvel está na mesma rede; o endereço é o IP do portátil, com a porta.

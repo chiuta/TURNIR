@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 Archív je jediný súbor HTML s pavúkom, denníkom, hrou a všetkými záznamami; ktokoľvek ho otvorí, môže znova simulovať každý zápas. Pozri aj [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Odstúpenia, indície a sezóny
+
+- **Pred podujatím:** `turnir doctor` skontroluje port, adresu v miestnej sieti (tú, ktorú zadávajú telefóny), hodiny, zápis na disk a či máš podpisový kľúč. `turnir serve` teraz vypisuje aj skutočnú adresu počítača.
+- **Hráč odchádza alebo je diskvalifikovaný:** `turnir withdraw turneu.turnir „Nume”` (alebo **Odstúpiť** vedľa jeho mena, na karte Účastníci). Jeho zostávajúce zápasy sa kontumujú: súper dostane minimálne víťazné skóre a odstúpivší hráč zostane v tabuľke s tým, čo dovtedy odohral. Odstúpenie sa zapíše do denníka a pri `turnir verify` sa znova odvodí. Z programu sa nedá vrátiť; ak išlo o omyl, použi kópiu súboru urobenú vopred (kópiu rob pred každým odstúpením). Ak odstúpili obaja súperi zápasu, skóre zadá rozhodca.
+- **Indície vzdania sa alebo dohodnutého zápasu:** `turnir audit turneu.turnir` prejde uložené záznamy a ukáže zápasy, v ktorých hráč nič nestláča, vôbec nestrieľa, drží stále ten istý stisk alebo v ktorých majú obaja zhodné vstupy. Sú to indície, nie verdikty: zápasy bez záznamu (skóre nahlásené ľuďmi) sa preveriť nedajú.
+- **Čo sa zmenilo medzi dvoma súbormi:** `turnir diff a.turnir b.turnir` ukáže, či jeden stav nadväzuje na druhý, alebo kde sa histórie rozchádzajú, a potom účastníkov a zápasy, ktoré sa líšia.
+- **Sezóna:** `turnir season --registry sezon.json t1.turnir t2.turnir …` overí každý turnaj opätovným prehraním operácií a prenáša rating Glicko-2 z jedného turnaja na ďalší; súbor registra uchováva ratingy pre budúcu sezónu.
+
 ## Keď niečo nefunguje
 
 - **Telefón sa nedostane k serveru:** skontroluj `--bind 0.0.0.0` a že telefón je v rovnakej sieti; adresa je IP notebooku s portom.

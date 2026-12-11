@@ -35,6 +35,14 @@ const RELAY_QUEUE: usize = 2_000;
 const MAX_BODY: usize = 1024 * 1024;
 const MAX_CLIENTS: usize = 200;
 
+/// Adresa acestui calculator în rețeaua locală (nu trimite nimic: doar alege interfața de ieșire).
+pub fn lan_ip() -> Option<String> {
+    let sock = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    sock.connect("192.0.2.1:9").ok()?;
+    let ip = sock.local_addr().ok()?.ip();
+    (!ip.is_loopback() && !ip.is_unspecified()).then(|| ip.to_string())
+}
+
 pub fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -196,7 +204,7 @@ pub fn view(t: &Tournament) -> Value {
         "draws": t.draws,
         "started": t.started,
         "complete": t.is_complete(),
-        "participants": t.participants.iter().map(|p| json!({"id": p.id, "name": p.name, "seed": p.seed, "group": p.group, "roster": p.roster})).collect::<Vec<_>>(),
+        "participants": t.participants.iter().map(|p| json!({"id": p.id, "name": p.name, "seed": p.seed, "group": p.group, "roster": p.roster, "withdrawn": t.withdrawn.contains(&p.id)})).collect::<Vec<_>>(),
         "matches": matches,
         "standings": st,
         "featured": f,
@@ -577,6 +585,18 @@ fn action(
             let mid = mid_of(v).map_err(bad)?;
             t.reopen(mid).map_err(bad)?;
             Ok(("arbitru".into(), format!("redeschidere M{mid}")))
+        }
+        "/api/withdraw" => {
+            need_admin()?;
+            let name = v
+                .get("name")
+                .and_then(|x| x.as_str())
+                .ok_or_else(|| bad("Lipsește numele.".into()))?;
+            let pid = t
+                .find(name)
+                .ok_or_else(|| bad(format!("Participant necunoscut: „{name}”.")))?;
+            t.withdraw(pid).map_err(bad)?;
+            Ok(("arbitru".into(), format!("retragere „{}”", t.name_of(pid))))
         }
         "/api/next-round" => {
             need_admin()?;
@@ -1469,8 +1489,9 @@ pub fn serve(
     let token = token.unwrap_or_else(|| random_string(20, b"abcdefghijkmnpqrstuvwxyz23456789"));
     let listener = TcpListener::bind((bind, port))
         .map_err(|e| format!("Nu pot asculta pe {bind}:{port}: {e}"))?;
+    let lan = lan_ip();
     let shown = if bind == "0.0.0.0" {
-        "<adresa-acestui-calculator>"
+        lan.as_deref().unwrap_or("<adresa-acestui-calculator>")
     } else {
         bind
     };

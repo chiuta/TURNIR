@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 Arhiva je jedna HTML datoteka s turnirskom tablicom, dnevnikom, igrom i svim snimkama; svatko tko je otvori može ponovno simulirati svaki meč. Vidi i [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Povlačenja, naznake i sezone
+
+- **Prije događaja:** `turnir doctor` provjerava port, adresu u lokalnoj mreži (onu koju telefoni upisuju), sat, pisanje na disk i imaš li ključ za potpisivanje. `turnir serve` sada ispisuje i stvarnu adresu računala.
+- **Igrač odlazi ili je diskvalificiran:** `turnir withdraw turneu.turnir „Nume”` (ili **Povuci** pored njegova imena, u kartici Sudionici). Njegovi preostali mečevi gube se službeno: protivnik dobiva najmanji pobjednički rezultat, a povučeni igrač ostaje na ljestvici s onim što je do tada odigrao. Povlačenje ulazi u dnevnik i ponovno se izgrađuje pri `turnir verify`. Ne može se poništiti iz programa; ako je bila greška, upotrijebi kopiju datoteke napravljenu prije (napravi je prije svakog povlačenja). Ako su oba protivnika u meču povučena, rezultat upisuje sudac.
+- **Naznake odustajanja ili namještenog meča:** `turnir audit turneu.turnir` čita sačuvane snimke i pokazuje mečeve u kojima igrač ne pritišće ništa, uopće ne puca, drži isti pritisak ili u kojima oba igrača imaju identične unose. To su naznake, a ne presude: mečevi bez snimke (rezultat koji su javili ljudi) ne mogu se pregledati.
+- **Što se promijenilo između dviju datoteka:** `turnir diff a.turnir b.turnir` pokazuje nastavlja li jedno stanje drugo ili gdje se povijesti razilaze, zatim sudionike i mečeve koji se razlikuju.
+- **Sezona:** `turnir season --registry sezon.json t1.turnir t2.turnir …` provjerava svaki turnir ponovnim izvođenjem operacija i prenosi Glicko-2 rejting s jednog turnira na sljedeći; datoteka registra čuva rejtinge za sljedeću sezonu.
+
 ## Kad nešto ne radi
 
 - **Telefon ne dolazi do poslužitelja:** provjeri `--bind 0.0.0.0` i je li telefon u istoj mreži; adresa je IP laptopa, s portom.

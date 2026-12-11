@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 I arhiva si jek HTML fišijo e tabloua, e žurnalosa, le khelibesa the sare e replayenca; sako šaj putrel la the šaj pale simulil sako meči. Dikh the [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Retragerya, indikiji the sezonurya
+
+- **Angle o eveniment:** `turnir doctor` verifikil o port, i adresa ando lokalo rrjeta (okola so tipinen o telefonurya), o ceasi, o ramosaripe ando disko the dali si ti jek ključo vaš semnaripe. `turnir serve` akana sikavel the i čačuni adresa le kompjuteroski.
+- **Jek khelutno džal ê vaj si diskvalifikime:** `turnir withdraw turneu.turnir „Nume”` (vaj **Retrage** paš lesko nav, ando tabo Participantura). Leske meča save ačhile našen pe zeleno astalo: o protivniko lel o minimum skor vaš te jitel, o retragimo khelutno ačhol ando klasamento sa so ćhelja dži akana. I retragere ružel ando žurnalo the pale kerel pe sar kerel pe `turnir verify`. Ni šaj te anulil pe andar o program; te sas greša, ker ledo e kopia le fišijoski kerdi anglal (ker jek angle sako retragere). Te ambala protivnikurya jekhe mečoske si retragime, o skor ćhuvel les o arbitro.
+- **Indikiji vaš abandono vaj aranžime meči:** `turnir audit turneu.turnir` genel le replayen so si ažutime the sikavel le meča kaj jek khelutno ni dabil khanči, ni xarcil khanikana, ažutil o ilo dabipe vaj kaj le duj si jek ilo intrarija. Si indikiji, na verdikturya: le meča bi replay (skor phendo le manušendar) ni šaj te dikhen pe.
+- **So ćhinđilo maškar duj fišije:** `turnir diff a.turnir b.turnir` sikavel dali jek stari mekhel i aver vaj kaj čhinden pe e istoriji, pale le participanten the le meča save si aver.
+- **Sezono:** `turnir season --registry sezon.json t1.turnir t2.turnir …` verifikil sako turneo pale kerindoj le operaciji the lel o rating Glicko-2 katar jek turneo ko aver; i fišija e registroski ažutil le ratingi vaš o sezono so avel.
+
 ## Kana ništo na kerel buti
 
 - **Jek telefon na ankalel ko server:** verifikis `--bind 0.0.0.0` the kaj o telefon si ando jek rrjeta; i adresa si o IP le laptoposko, o portosa.

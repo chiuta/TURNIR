@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 Archivum est unus fasciculus HTML cum tabula, commentario, ludo et omnibus repetitionibus; quivis qui eum aperit omne certamen resimulare potest. Vide etiam [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Recessus, indicia et tempora
+
+- **Ante eventum:** `turnir doctor` portam, inscriptionem in rete locali (eam quam telephona scribunt), horologium, scripturam in discum et num clavem subsignandi habeas inspicit. `turnir serve` nunc etiam veram computatri inscriptionem ostendit.
+- **Lusor abit vel excluditur:** `turnir withdraw turneu.turnir „Nume”` (vel **Recede** iuxta nomen eius, in tabula Participantium). Certamina eius reliqua ex officio amittuntur: adversarius minimum punctum victoriae accipit, lusor recessus in indice manet cum eo quod ad id tempus lusit. Recessus in commentarium intrat et per `turnir verify` reficitur. In programmate revocari non potest; si error fuit, exemplar fasciculi ante factum adhibe (fac unum ante omnem recessum). Si ambo adversarii certaminis recesserunt, punctum arbiter ponit.
+- **Indicia desertionis vel certaminis compositi:** `turnir audit turneu.turnir` repetitiones servatas legit et certamina ostendit in quibus lusor nihil premit, omnino non iacit, eundem pressum tenet, aut in quibus ambo introitus identicos habent. Indicia sunt, non sententiae: certamina sine repetitione (punctum ab hominibus relatum) examinari non possunt.
+- **Quid inter duos fasciculos mutatum sit:** `turnir diff a.turnir b.turnir` ostendit utrum alter status alterum continuet an ubi historiae divergant, deinde participantes et certamina quae differunt.
+- **Tempus (season):** `turnir season --registry sezon.json t1.turnir t2.turnir …` unumquodque certamen operationibus repetitis verificat et aestimationem Glicko-2 ab uno certamine ad proximum transfert; fasciculus tabularii aestimationes in tempus futurum servat.
+
 ## Cum quid non operatur
 
 - **Telephonum servatorem non attingit:** `--bind 0.0.0.0` inspice et telephonum in eodem rete esse; inscriptio est IP computatri portabilis, cum porta.

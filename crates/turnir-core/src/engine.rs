@@ -52,6 +52,7 @@ impl Tournament {
             draw: Draw::default(),
             ops: Vec::new(),
             predictions: Vec::new(),
+            withdrawn: Vec::new(),
         }
     }
 
@@ -701,6 +702,49 @@ impl Tournament {
                 None => break,
             }
         }
+        self.forfeit_sweep();
+    }
+
+    /// Meciurile cu un participant retras și un adversar cunoscut se pierd la masa verde:
+    /// adversarul primește scorul minim câștigător (cel mai bun din n → n/2+1 la 0).
+    fn forfeit_sweep(&mut self) {
+        if self.withdrawn.is_empty() {
+            return;
+        }
+        let need = self.best_of.map(|n| n / 2 + 1).unwrap_or(1);
+        let mut todo = None;
+        for m in &self.matches {
+            if matches!(m.status, Status::Confirmed | Status::Auto | Status::Skipped) {
+                continue;
+            }
+            if let (Some(Entrant::P(a)), Some(Entrant::P(b))) =
+                (self.entrant(&m.a), self.entrant(&m.b))
+            {
+                let (wa, wb) = (self.withdrawn.contains(&a), self.withdrawn.contains(&b));
+                if wa != wb {
+                    todo = Some((m.id, (a, b), if wb { (need, 0) } else { (0, need) }));
+                    break;
+                }
+            }
+        }
+        if let Some((mid, players, score)) = todo {
+            self.confirm(mid, players, score);
+        }
+    }
+
+    pub(crate) fn withdraw_inner(&mut self, pid: Pid) -> Result<(), String> {
+        if !self.started {
+            return Err("Retragerea se face după startul turneului; înainte de start participantul se scoate din listă.".into());
+        }
+        if self.participant(pid).is_none() {
+            return Err("Participant necunoscut.".into());
+        }
+        if self.withdrawn.contains(&pid) {
+            return Err(format!("„{}” este deja retras.", self.name_of(pid)));
+        }
+        self.withdrawn.push(pid);
+        self.propagate();
+        Ok(())
     }
 
     pub fn validate_score(&self, s: Score, elimination: bool) -> Result<(), String> {

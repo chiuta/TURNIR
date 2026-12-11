@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 Arhiv cedvel, jurnal, oyun ve bütün replaylarnen bir tek HTML faylıdır; kim açsa er oyunnı yañıdan simulâ ete bile. [VERIFICARE.md](VERIFICARE.md) de baq.
 
+## 9. Çekilmeler, işaretler ve mevsimler
+
+- **Tedbirden evel:** `turnir doctor` portnı, yerli tarmaqtaki adresni (telefonlar yazğanını), saatni, diskke yazuvnı ve imzalama açarıñ barmı-yoqmı tekşere. `turnir serve` endi kompyuterniñ aqiqiy adresini de kösterir.
+- **Bir oyuncı kete yaki diskvalifikasiya ola:** `turnir withdraw turneu.turnir „Nume”` (yaki İştirakçiler sekmesinde onıñ adı yanındaki **Çekil**). Qalğan oyunları qaraman yutqızıla: reqip eñ az yeñüv hesabını ala, çekilgen oyuncı şu vaqıtqa qadar oynağanı ile cedvelde qala. Çekilme jurnalğa kire ve `turnir verify` vaqtında yañıdan quruła. Programdan keri alına bilmey; yañlışlıq olsa, evelden alğan fayl nusqañnı qullan (er çekilmeden evel bir nusqa al). Oyunnıñ eki reqibi de çekilgen olsa, hesabnı hakem yaza.
+- **Terk yaki kelişilgen oyun işaretleri:** `turnir audit turneu.turnir` saqlanğan replaylarnı oquy ve oyuncınıñ hiç bir tuşqa basmağanı, hiç atmağanı, bir tuşnı basılı tutqanı yaki ekisiniñ kirişleri bir-birinen ayırılmağan oyunlarnı köstere. Bular işaretlerdir, hükümler degil: replaysız oyunlar (hesabnı insanlar bildirgen) tekşerilip olmay.
+- **Eki fayl arasında ne deñişti:** `turnir diff a.turnir b.turnir` eki alnıñ biri digerniñ devamı olğanını yaki tarihlerniñ qayda ayırılğanını, soñra farqlı iştirakçilerni ve oyunlarnı köstere.
+- **Mevsim:** `turnir season --registry sezon.json t1.turnir t2.turnir …` er turnirni amellerni yañıdan oynap tekşere ve Glicko-2 reytingini bir turnirden soñrakine alıp bara; registr fayl reytinglerni kelecek mevsim içün saqlay.
+
 ## Bir şey işlemegende
 
 - **Telefon serverge irişmey:** `--bind 0.0.0.0` ve telefonnıñ aynı tarmaqta olğanını tekşer; adres laptopnıñ IP'sidir, portu ile.

@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 Das Archiv ist eine einzige HTML-Datei mit dem Turnierbaum, dem Protokoll, dem Spiel und allen Replays; jeder, der sie öffnet, kann jedes Match neu simulieren. Siehe auch [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Rückzüge, Hinweise und Saisons
+
+- **Vor der Veranstaltung:** `turnir doctor` prüft den Port, die Adresse im lokalen Netzwerk (die, die die Telefone eintippen), die Uhr, das Schreiben auf die Platte und ob du einen Signierschlüssel hast. `turnir serve` zeigt jetzt auch die echte Adresse des Rechners an.
+- **Ein Spieler geht oder wird disqualifiziert:** `turnir withdraw turneu.turnir „Nume”` (oder **Zurückziehen** neben seinem Namen, im Tab Teilnehmer). Seine übrigen Matches gehen am grünen Tisch verloren: Der Gegner bekommt das knappste Siegergebnis, und der zurückgezogene Spieler bleibt mit dem bisher Gespielten in der Rangliste. Der Rückzug kommt ins Protokoll und wird bei `turnir verify` neu aufgebaut. Er lässt sich im Programm nicht rückgängig machen; war es ein Fehler, nimm die vorher gemachte Kopie der Datei (mach vor jedem Rückzug eine). Sind beide Gegner eines Matches zurückgezogen, trägt der Schiedsrichter das Ergebnis ein.
+- **Hinweise auf Aufgabe oder abgesprochenes Match:** `turnir audit turneu.turnir` liest die gespeicherten Replays und zeigt Matches, in denen ein Spieler nichts drückt, gar nicht schießt, dieselbe Taste gedrückt hält oder in denen beide identische Eingaben haben. Das sind Hinweise, keine Urteile: Matches ohne Replay (von Menschen gemeldetes Ergebnis) lassen sich nicht prüfen.
+- **Was sich zwischen zwei Dateien geändert hat:** `turnir diff a.turnir b.turnir` zeigt, ob der eine Stand den anderen fortsetzt oder wo die Verläufe auseinandergehen, danach die Teilnehmer und Matches, die sich unterscheiden.
+- **Saison:** `turnir season --registry sezon.json t1.turnir t2.turnir …` prüft jedes Turnier durch erneutes Abspielen der Operationen und trägt die Glicko-2-Wertung von einem Turnier ins nächste; die Registerdatei bewahrt die Wertungen für die nächste Saison auf.
+
 ## Wenn etwas nicht klappt
 
 - **Ein Telefon erreicht den Server nicht:** Prüfe `--bind 0.0.0.0` und ob das Telefon im selben Netzwerk ist; die Adresse ist die IP des Laptops, mit dem Port.

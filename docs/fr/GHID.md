@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 L'archive est un seul fichier HTML avec le tableau, le journal, le jeu et tous les replays ; n'importe qui peut l'ouvrir et resimuler chaque match. Voir aussi [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Retraits, indices et saisons
+
+- **Avant l'événement :** `turnir doctor` vérifie le port, l'adresse sur le réseau local (celle que les téléphones saisissent), l'horloge, l'écriture sur le disque et si tu as une clé de signature. `turnir serve` affiche maintenant aussi l'adresse réelle de l'ordinateur.
+- **Un joueur part ou est disqualifié :** `turnir withdraw turneu.turnir „Nume”` (ou **Retirer** à côté de son nom, dans l'onglet Participants). Ses matchs restants sont perdus sur tapis vert : l'adversaire reçoit le score gagnant minimal, et le joueur retiré reste au classement avec ce qu'il a joué jusque-là. Le retrait entre dans le journal et se reconstruit avec `turnir verify`. Il ne peut pas être annulé depuis le programme ; si c'était une erreur, utilise la copie du fichier faite avant (fais-en une avant chaque retrait). Si les deux adversaires d'un match sont retirés, c'est l'arbitre qui saisit le score.
+- **Indices d'abandon ou de match arrangé :** `turnir audit turneu.turnir` lit les replays conservés et montre les matchs où un joueur n'appuie sur rien, ne tire pas du tout, maintient la même pression ou où les deux ont des entrées identiques. Ce sont des indices, pas des verdicts : les matchs sans replay (score déclaré par des humains) ne peuvent pas être examinés.
+- **Ce qui a changé entre deux fichiers :** `turnir diff a.turnir b.turnir` montre si l'un des états prolonge l'autre ou à quel endroit les historiques se séparent, puis les participants et les matchs qui diffèrent.
+- **Saison :** `turnir season --registry sezon.json t1.turnir t2.turnir …` vérifie chaque tournoi en rejouant les opérations et reporte le classement Glicko-2 d'un tournoi au suivant ; le fichier de registre conserve les classements pour la saison suivante.
+
 ## Quand quelque chose ne marche pas
 
 - **Un téléphone n'atteint pas le serveur :** vérifie `--bind 0.0.0.0` et que le téléphone est sur le même réseau ; l'adresse est l'IP du portable, avec le port.

@@ -2,6 +2,13 @@
 
 Detaliile și măsurătorile fiecărei versiuni sunt în README.
 
+## 0.11.0 — 2026-12-11
+- Retragere și descalificare după start (`turnir withdraw`, butonul **Retrage** în fila Participanți, `/api/withdraw`): meciurile rămase se pierd la masa verde, operația intră în jurnal și se reface la verificare.
+- `turnir audit`: indicii de abandon sau meci aranjat, citite din replay-urile păstrate (pasiv, fără trageri, apăsare ținută, intrări identice, meci foarte scurt).
+- `turnir season`: clasament de sezon cu turnee verificate și rating Glicko-2 care trece de la un turneu la altul.
+- `turnir diff`: ce diferă între două stări ale turneului. `turnir doctor`: verificare înainte de eveniment. `turnir serve` afișează adresa reală din rețeaua locală.
+- `docs/RECENZIE.md`: recenzia și ce nu s-a încercat. Ghidul actualizat doar în română.
+
 ## 0.10.3 — 2026-12-11
 - Liniile din jurnalul organizatorului (tragere, licitație, replay depus, manșe, program) sunt traduse în 27 de limbi; textele de stare încorporate în ele rămân deocamdată în română.
 

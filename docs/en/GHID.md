@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 The archive is a single HTML file with the bracket, the log, the game and all the replays; anyone who opens it can re-simulate every match. See also [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Withdrawals, hints and seasons
+
+- **Before the event:** `turnir doctor` checks the port, the address on the local network (the one phones type in), the clock, writing to disk, and whether you have a signing key. `turnir serve` now also prints the computer's real address.
+- **A player leaves or is disqualified:** `turnir withdraw turneu.turnir „Nume”` (or **Withdraw** next to their name, in the Participants tab). Their remaining matches are forfeited: the opponent gets the minimum winning score, and the withdrawn player stays in the standings with what they played until then. The withdrawal goes into the log and is rebuilt at `turnir verify`. It cannot be undone from the app; if it was a mistake, use the copy of the file made beforehand (make one before every withdrawal). If both opponents in a match have withdrawn, the referee enters the score.
+- **Hints of abandonment or a fixed match:** `turnir audit turneu.turnir` reads the stored replays and shows the matches where a player presses nothing, never fires, holds the same press, or where the two have identical inputs. These are hints, not verdicts: matches without a replay (score reported by people) cannot be examined.
+- **What changed between two files:** `turnir diff a.turnir b.turnir` shows whether one state continues the other or where the histories split, then the participants and matches that differ.
+- **Season:** `turnir season --registry sezon.json t1.turnir t2.turnir …` verifies each tournament by replaying its operations and carries the Glicko-2 rating from one tournament to the next; the registry file keeps the ratings for the coming season.
+
 ## When something goes wrong
 
 - **A phone cannot reach the server:** check `--bind 0.0.0.0` and that the phone is on the same network; the address is the laptop's IP, with the port.

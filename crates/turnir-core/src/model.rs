@@ -255,6 +255,9 @@ pub struct Tournament {
     /// Predicțiile spectatorilor, depuse ca amprente.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub predictions: Vec<Prediction>,
+    /// Participanții retrași sau descalificați după start.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub withdrawn: Vec<Pid>,
 }
 
 /// Tragerea la sorți: fiecare participant depune amprenta unui cuvânt secret,
@@ -302,6 +305,10 @@ pub enum Op {
     Ghost {
         mid: Mid,
         side: u8,
+    },
+    /// Un participant se retrage sau este descalificat: meciurile lui rămase se pierd la masa verde.
+    Withdraw {
+        pid: Pid,
     },
 }
 

@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 Archiwum to jeden plik HTML z drabinką, dziennikiem, grą i wszystkimi powtórkami; każdy, kto je otworzy, może ponownie zasymulować każdy mecz. Zobacz też [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Wycofania, wskazówki i sezony
+
+- **Przed wydarzeniem:** `turnir doctor` sprawdza port, adres w sieci lokalnej (ten, który wpisują telefony), zegar, zapis na dysk i to, czy masz klucz podpisu. `turnir serve` wyświetla teraz także prawdziwy adres komputera.
+- **Gracz odchodzi lub zostaje zdyskwalifikowany:** `turnir withdraw turneu.turnir „Nume”` (albo **Wycofaj** obok jego nazwiska, w zakładce Uczestnicy). Jego pozostałe mecze kończą się walkowerem: przeciwnik dostaje minimalny zwycięski wynik, a wycofany gracz zostaje w tabeli z tym, co do tej pory rozegrał. Wycofanie trafia do dziennika i jest odtwarzane przy `turnir verify`. Nie można go cofnąć z poziomu programu; jeśli to pomyłka, użyj kopii pliku zrobionej wcześniej (rób kopię przed każdym wycofaniem). Jeśli wycofani są obaj przeciwnicy meczu, wynik wpisuje sędzia.
+- **Wskazówki o poddaniu lub ustawionym meczu:** `turnir audit turneu.turnir` czyta zachowane powtórki i pokazuje mecze, w których gracz niczego nie naciska, w ogóle nie strzela, trzyma to samo wciśnięcie albo w których obaj mają identyczne wejścia. To wskazówki, nie wyroki: meczów bez powtórki (wynik zgłoszony przez ludzi) nie da się zbadać.
+- **Co zmieniło się między dwoma plikami:** `turnir diff a.turnir b.turnir` pokazuje, czy jeden stan jest kontynuacją drugiego, czy gdzie historie się rozchodzą, a potem uczestników i mecze, które się różnią.
+- **Sezon:** `turnir season --registry sezon.json t1.turnir t2.turnir …` weryfikuje każdy turniej przez ponowne odtworzenie operacji i przenosi ranking Glicko-2 z jednego turnieju na następny; plik rejestru przechowuje rankingi na przyszły sezon.
+
 ## Gdy coś nie działa
 
 - **Telefon nie łączy się z serwerem:** sprawdź `--bind 0.0.0.0` i czy telefon jest w tej samej sieci; adres to IP laptopa, razem z portem.

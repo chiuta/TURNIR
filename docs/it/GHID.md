@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 L'archivio è un unico file HTML con il tabellone, il registro, il gioco e tutti i replay; chiunque lo apra può risimulare ogni partita. Vedi anche [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Ritiri, indizi e stagioni
+
+- **Prima dell'evento:** `turnir doctor` controlla la porta, l'indirizzo nella rete locale (quello che digitano i telefoni), l'orologio, la scrittura su disco e se hai una chiave di firma. `turnir serve` ora mostra anche l'indirizzo reale del computer.
+- **Un giocatore se ne va o viene squalificato:** `turnir withdraw turneu.turnir „Nume”` (oppure **Ritira** accanto al suo nome, nella scheda Partecipanti). Le sue partite rimaste si perdono a tavolino: l'avversario riceve il punteggio vincente minimo, mentre il giocatore ritirato resta in classifica con quanto ha giocato fino a quel momento. Il ritiro entra nel registro e si ricostruisce con `turnir verify`. Non si può annullare dal programma; se era un errore, usa la copia del file fatta prima (falla prima di ogni ritiro). Se entrambi gli avversari di una partita sono ritirati, il punteggio lo inserisce l'arbitro.
+- **Indizi di abbandono o di partita truccata:** `turnir audit turneu.turnir` legge i replay conservati e mostra le partite in cui un giocatore non preme nulla, non spara affatto, tiene la stessa pressione o in cui i due hanno input identici. Sono indizi, non verdetti: le partite senza replay (punteggio riferito da persone) non si possono esaminare.
+- **Cosa è cambiato tra due file:** `turnir diff a.turnir b.turnir` mostra se uno stato continua l'altro o dove le storie si separano, poi i partecipanti e le partite che differiscono.
+- **Stagione:** `turnir season --registry sezon.json t1.turnir t2.turnir …` verifica ogni torneo rieseguendo le operazioni e porta il rating Glicko-2 da un torneo al successivo; il file di registro conserva i rating per la stagione seguente.
+
 ## Quando qualcosa non va
 
 - **Un telefono non raggiunge il server:** controlla `--bind 0.0.0.0` e che il telefono sia nella stessa rete; l'indirizzo è l'IP del portatile, con la porta.

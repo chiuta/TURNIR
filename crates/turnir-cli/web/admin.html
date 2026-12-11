@@ -189,9 +189,9 @@ function renderPeople() {
   }
   v.append(el("h2", null, "Participanți (" + state.participants.length + ")"));
   const byName = Object.fromEntries(codes.map(c => [c.name, c.code]));
-  const head = ["Serie", "Nume"].concat(admin ? ["Cod personal"] : []);
+  const head = ["Serie", "Nume"].concat(admin ? ["Cod personal"] : []).concat(state.started && admin ? ["Retragere"] : []);
   v.append(el("table", null, el("tr", null, head.map(h => el("th", null, h))),
-    state.participants.slice().sort((a, b) => a.seed - b.seed || a.id - b.id).map(p => el("tr", null, el("td", null, p.seed > 100000 ? "—" : p.seed), el("td", null, p.name), admin ? el("td", null, el("code", null, byName[p.name] || "…")) : null))));
+    state.participants.slice().sort((a, b) => a.seed - b.seed || a.id - b.id).map(p => el("tr", null, el("td", null, p.seed > 100000 ? "—" : p.seed), el("td", null, p.name), admin ? el("td", null, el("code", null, byName[p.name] || "…")) : null, state.started && admin ? el("td", null, p.withdrawn ? "Retras" : el("button", { onclick: () => { if (confirm("Retragi „" + p.name + "”? Meciurile lui rămase se pierd la masa verde; nu se poate anula.")) post("/api/withdraw", { name: p.name }, "Participant retras."); } }, "Retrage")) : null))));
   const withRoster = state.participants.filter(p => admin || p.roster.length);
   if (withRoster.length) v.append(el("h2", null, "Loturi"));
   for (const p of withRoster) {

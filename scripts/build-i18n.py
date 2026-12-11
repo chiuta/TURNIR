@@ -30,7 +30,7 @@ for code in langs["order"]:
             problems.append(f"{code}: textul {i} nu păstrează spațiul de la margine: {b!r}")
     TR[code] = t
 # Mesajele de eroare ale serverului (i18n/err) și replicile crainicului (i18n/say) se adaugă la cele ale interfeței.
-ek = J("i18n", "err", "keys.json"); ek2 = J("i18n", "err", "keys2.json")
+ek = J("i18n", "err", "keys.json"); ek2 = J("i18n", "err", "keys2.json"); ek3 = J("i18n", "err", "keys3.json")
 SAYD, slot = {}, lambda s: sorted(re.findall(r"\$\d", s))
 for code in list(TR):
     ep = os.path.join(ROOT, "i18n", "err", code + ".json")
@@ -40,15 +40,19 @@ for code in list(TR):
             problems.append(f"{code}: erori {len(e['d'])}/{len(ek['d'])} texte, {len(e['r'])}/{len(ek['r_ro'])} tipare"); continue
         for i, (a, b) in enumerate(zip(ek["r_ro"], e["r"])):
             if slot(a) != slot(b): problems.append(f"{code}: eroarea-tipar {i} are alte locuri variabile: {b!r}")
-    e2p = os.path.join(ROOT, "i18n", "err", code + ".2.json")
-    e2 = json.load(open(e2p, encoding="utf-8")) if os.path.exists(e2p) else None
-    if e2 is not None:
-        if len(e2["d"]) != len(ek2["d"]) or len(e2["r"]) != len(ek2["r"]):
-            problems.append(f"{code}: jurnal {len(e2['d'])}/{len(ek2['d'])} texte, {len(e2['r'])}/{len(ek2['r'])} tipare"); continue
-        for i, (a, b) in enumerate(zip(ek2["r"], e2["r"])):
-            if slot(a) != slot(b): problems.append(f"{code}: jurnal-tipar {i} are alte locuri variabile: {b!r}")
-    TR[code]["d"] = TR[code]["d"] + (e["d"] if e else [""] * len(ek["d"])) + (e2["d"] if e2 else [""] * len(ek2["d"]))
-    TR[code]["r"] = TR[code]["r"] + (e["r"] if e else [""] * len(ek["r_ro"])) + (e2["r"] if e2 else [""] * len(ek2["r"]))
+    extra_d, extra_r = [], []
+    for part, kx in (("2", ek2), ("3", ek3)):
+        xp = os.path.join(ROOT, "i18n", "err", code + "." + part + ".json")
+        x = json.load(open(xp, encoding="utf-8")) if os.path.exists(xp) else None
+        if x is not None:
+            if len(x["d"]) != len(kx["d"]) or len(x["r"]) != len(kx["r"]):
+                problems.append(f"{code}: partea {part}: {len(x['d'])}/{len(kx['d'])} texte, {len(x['r'])}/{len(kx['r'])} tipare"); continue
+            for i, (a_, b_) in enumerate(zip(kx["r"], x["r"])):
+                if slot(a_) != slot(b_): problems.append(f"{code}: partea {part}, tiparul {i} are alte locuri variabile: {b_!r}")
+        extra_d += x["d"] if x else [""] * len(kx["d"])
+        extra_r += x["r"] if x else [""] * len(kx["r"])
+    TR[code]["d"] = TR[code]["d"] + (e["d"] if e else [""] * len(ek["d"])) + extra_d
+    TR[code]["r"] = TR[code]["r"] + (e["r"] if e else [""] * len(ek["r_ro"])) + extra_r
 for code in langs["order"]:
     sp = os.path.join(ROOT, "i18n", "say", code + ".json")
     if os.path.exists(sp):
@@ -58,8 +62,8 @@ for code in langs["order"]:
 if problems:
     print("\n".join(problems)); sys.exit(1)
 names = {c: langs["names"][c] for c in langs["order"] if c == "ro" or c in TR}
-data = ("const LANGS = " + json.dumps(names, ensure_ascii=False) + ";\n  const RTL = " + json.dumps(langs["rtl"]) + ";\n  const K = " + json.dumps(keys["d"] + ek["d"] + ek2["d"], ensure_ascii=False)
-        + ";\n  const RX = [" + ", ".join("/" + src + "/" + fl for src, fl in keys["r"] + ek["r"] + ek2["rx"]) + "];\n  const SAYD = " + json.dumps(SAYD, ensure_ascii=False, separators=(",", ":")) + ";\n  const TR = " + json.dumps(TR, ensure_ascii=False, separators=(",", ":")) + ";")
+data = ("const LANGS = " + json.dumps(names, ensure_ascii=False) + ";\n  const RTL = " + json.dumps(langs["rtl"]) + ";\n  const K = " + json.dumps(keys["d"] + ek["d"] + ek2["d"] + ek3["d"], ensure_ascii=False)
+        + ";\n  const RX = [" + ", ".join("/" + src + "/" + fl for src, fl in keys["r"] + ek["r"] + ek2["rx"] + ek3["rx"]) + "];\n  const SAYD = " + json.dumps(SAYD, ensure_ascii=False, separators=(",", ":")) + ";\n  const TR = " + json.dumps(TR, ensure_ascii=False, separators=(",", ":")) + ";")
 src = open(os.path.join(ROOT, "crates", "turnir-cli", "web", "i18n.src.js"), encoding="utf-8").read()
 assert src.count("/*I18N_DATA*/") == 1 and "</script" not in data
 out = src.replace("/*I18N_DATA*/", data)

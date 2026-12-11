@@ -1,0 +1,15 @@
+{
+"d": [
+"Retirada",
+"Retirado",
+"Retirar",
+"Participante retirado.",
+"La retirada se hace después del inicio del torneo; antes del inicio, el participante se quita de la lista.",
+"Participante desconocido."
+],
+"r": [
+"«$1» ya está retirado.",
+"Participante desconocido: «$1».",
+"retirada «$1»"
+]
+}

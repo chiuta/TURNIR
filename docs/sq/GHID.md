@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 Arkivi është një skedar i vetëm HTML me tabelën, regjistrin, lojën dhe të gjitha riprodhimet; kushdo që e hap mund ta risimulojë çdo ndeshje. Shih edhe [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Tërheqje, sinjale dhe sezone
+
+- **Para ngjarjes:** `turnir doctor` kontrollon portën, adresën në rrjetin lokal (atë që e shkruajnë telefonat), orën, shkrimin në disk dhe nëse ke çelës nënshkrimi. `turnir serve` tani shfaq edhe adresën e vërtetë të kompjuterit.
+- **Një lojtar largohet ose skualifikohet:** `turnir withdraw turneu.turnir „Nume”` (ose **Tërhiq** pranë emrit të tij, te skeda Pjesëmarrësit). Ndeshjet e tij të mbetura humbasin në tavolinë: kundërshtari merr rezultatin minimal fitues, ndërsa lojtari i tërhequr mbetet në klasifikim me atë që ka luajtur deri atëherë. Tërheqja hyn në regjistër dhe rindërtohet me `turnir verify`. Nuk mund të anulohet nga programi; nëse ka qenë gabim, përdor kopjen e skedarit të bërë më parë (bëje para çdo tërheqjeje). Nëse të dy kundërshtarët e një ndeshjeje janë tërhequr, rezultatin e vendos gjyqtari.
+- **Sinjale braktisjeje ose ndeshjeje të rregulluar:** `turnir audit turneu.turnir` lexon riprodhimet e ruajtura dhe tregon ndeshjet ku një lojtar nuk shtyp asgjë, nuk gjuan fare, mban të njëjtën shtypje ose ku të dy kanë hyrje identike. Janë sinjale, jo vendime: ndeshjet pa riprodhim (rezultat i raportuar nga njerëzit) nuk mund të shqyrtohen.
+- **Çfarë ka ndryshuar mes dy skedarëve:** `turnir diff a.turnir b.turnir` tregon nëse njëra gjendje e vazhdon tjetrën ose ku ndahen historitë, pastaj pjesëmarrësit dhe ndeshjet që ndryshojnë.
+- **Sezoni:** `turnir season --registry sezon.json t1.turnir t2.turnir …` verifikon çdo turne duke i riluajtur operacionet dhe e çon vlerësimin Glicko-2 nga një turne te tjetri; skedari i regjistrit ruan vlerësimet për sezonin e ardhshëm.
+
 ## Kur diçka nuk punon
 
 - **Një telefon nuk arrin te serveri:** kontrollo `--bind 0.0.0.0` dhe që telefoni është në të njëjtin rrjet; adresa është IP-ja e laptopit, me portën.

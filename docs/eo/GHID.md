@@ -88,6 +88,14 @@ turnir rating cupa.json            # ratinguri Elo și Glicko-2
 
 La arkivo estas unu HTML-dosiero kun la tabelo, la protokolo, la ludo kaj ĉiuj reludoj; ĉiu, kiu malfermas ĝin, povas resimuli ĉiun matĉon. Vidu ankaŭ [VERIFICARE.md](VERIFICARE.md).
 
+## 9. Retiriĝoj, indikoj kaj sezonoj
+
+- **Antaŭ la evento:** `turnir doctor` kontrolas la pordon, la adreson en la loka reto (tiun, kiun la telefonoj tajpas), la horloĝon, skribadon al disko kaj ĉu vi havas subskriban ŝlosilon. `turnir serve` nun montras ankaŭ la veran adreson de la komputilo.
+- **Ludanto foriras aŭ estas malkvalifikita:** `turnir withdraw turneu.turnir „Nume”` (aŭ **Retiriĝi** apud lia nomo, en la langeto Partoprenantoj). Liaj restantaj matĉoj perdiĝas per decido de la tablo: la kontraŭulo ricevas la minimuman venkan poentaron, kaj la retiriĝinta ludanto restas en la klasifiko kun tio, kion li ĝis tiam ludis. La retiriĝo eniras la protokolon kaj refariĝas ĉe `turnir verify`. Oni ne povas malfari ĝin el la programo; se temis pri eraro, uzu la kopion de la dosiero faritan antaŭe (faru unu antaŭ ĉiu retiriĝo). Se ambaŭ kontraŭuloj de matĉo retiriĝis, la poentaron metas la arbitraciisto.
+- **Indikoj pri forlaso aŭ aranĝita matĉo:** `turnir audit turneu.turnir` legas la konservitajn reludojn kaj montras la matĉojn, en kiuj ludanto premas nenion, tute ne pafas, tenas la saman premon aŭ en kiuj ambaŭ havas identajn enigojn. Temas pri indikoj, ne verdiktoj: matĉoj sen reludo (poentaro raportita de homoj) ne povas esti ekzamenataj.
+- **Kio ŝanĝiĝis inter du dosieroj:** `turnir diff a.turnir b.turnir` montras ĉu unu stato daŭrigas la alian aŭ kie la historioj disiĝas, poste la partoprenantojn kaj matĉojn, kiuj diferencas.
+- **Sezono:** `turnir season --registry sezon.json t1.turnir t2.turnir …` kontrolas ĉiun turniron per reludo de la operacioj kaj transportas la takson Glicko-2 de unu turniro al la sekva; la registro-dosiero konservas la taksojn por la venonta sezono.
+
 ## Kiam io ne funkcias
 
 - **Telefono ne atingas la servilon:** kontrolu `--bind 0.0.0.0` kaj ke la telefono estas en la sama reto; la adreso estas la IP de la tekkomputilo, kun la pordo.

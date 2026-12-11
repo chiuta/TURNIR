@@ -1,0 +1,15 @@
+{
+"d": [
+"Withdrawal",
+"Withdrawn",
+"Withdraw",
+"Participant withdrawn.",
+"Withdrawal happens after the tournament has started; before the start, the participant is removed from the list.",
+"Unknown participant."
+],
+"r": [
+"“$1” has already withdrawn.",
+"Unknown participant: “$1”.",
+"withdrawal “$1”"
+]
+}

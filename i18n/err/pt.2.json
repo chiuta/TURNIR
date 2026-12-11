@@ -1,0 +1,27 @@
+{
+"d": [
+"partidas de desempate geradas (empate perfeito no limite da qualificação)",
+"sorteio: palavra revelada",
+"árbitro"
+],
+"r": [
+"ronda $1 gerada",
+"lote «$1»: $2 jogadores",
+"inscrição «$1»",
+"sorteio: impressão submetida $1",
+"sorteio: submissões fechadas, $1 impressões",
+"sorteio aplicado: semente $1",
+"leilão M$1: anulado",
+"leilão M$1: oferta revelada ($2)",
+"leilão M$1: impressão submetida $2",
+"fita $1 M$2, $3 fotogramas",
+"manga iniciada M$1",
+"decisão M$1 $2-$3 a partir do replay, $4",
+"replay submetido M$1 $2-$3, $4; aguarda $5 jurados",
+"manga submetida M$1, $2 fotogramas, após $3 s",
+"manga A $1-$2 em $3 fotogramas, manga B $4-$5 em $6 fotogramas",
+"programa automático: $1 partidas a partir de $2, $3 min, $4 postos, pausa $5 min",
+"M$1: «$2» é representado pelo seu fantasma (de $3 replays, $4 situações conhecidas)",
+"$1 fotogramas, soma de verificação $2, $3"
+]
+}

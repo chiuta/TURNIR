@@ -1,0 +1,27 @@
+{
+"d": [
+"Stichkampf-Matches erzeugt (perfektes Unentschieden an der Qualifikationsgrenze)",
+"Auslosung: Wort aufgedeckt",
+"Schiedsrichter"
+],
+"r": [
+"Runde $1 erzeugt",
+"Stapel „$1“: $2 Spieler",
+"Anmeldung „$1“",
+"Auslosung: Fingerabdruck abgegeben $1",
+"Auslosung: Abgaben geschlossen, $1 Fingerabdrücke",
+"Auslosung angewendet: Seed $1",
+"Auktion M$1: abgebrochen",
+"Auktion M$1: Gebot aufgedeckt ($2)",
+"Auktion M$1: Fingerabdruck abgegeben $2",
+"Aufnahme $1 M$2, $3 Frames",
+"Durchgang gestartet M$1",
+"Entscheidung M$1 $2-$3 aus dem Replay, $4",
+"Replay abgegeben M$1 $2-$3, $4; wartet auf $5 Juroren",
+"Durchgang abgegeben M$1, $2 Frames, nach $3 s",
+"Durchgang A $1-$2 in $3 Frames, Durchgang B $4-$5 in $6 Frames",
+"Automatischer Zeitplan: $1 Matches ab $2, $3 Min., $4 Stationen, Pause $5 Min.",
+"M$1: „$2“ wird von seinem Geist vertreten (aus $3 Replays, $4 bekannten Situationen)",
+"$1 Frames, Prüfsumme $2, $3"
+]
+}

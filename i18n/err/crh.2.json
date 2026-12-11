@@ -1,0 +1,27 @@
+{
+"d": [
+"baraj oyunları yaratıldı (çıqış sınırında tam beraberlik)",
+"jereb: söz açıldı",
+"hakem"
+],
+"r": [
+"$1 tur yaratıldı",
+"komanda tizimi “$1”: $2 oyunçı",
+"yazılma “$1”",
+"jereb: parmaq izi yollandı $1",
+"jereb: yollamalar qapandı, $1 parmaq izi",
+"jereb tatbiq etildi: tohum $1",
+"müzayede M$1: ibtal etildi",
+"müzayede M$1: teklif açıldı ($2)",
+"müzayede M$1: parmaq izi yollandı $2",
+"lenta $1 M$2, $3 kadr",
+"tur başlandı M$1",
+"qarar M$1 $2-$3 replaydan, $4",
+"replay yollandı M$1 $2-$3, $4; $5 jüri küte",
+"tur yollandı M$1, $2 kadr, $3 san soñ",
+"A turu $1-$2, $3 kadrde; B turu $4-$5, $6 kadrde",
+"avtomatik program: $2 tarafından $1 oyun, $3 daq, $4 stansiya, $5 daq ara",
+"M$1: “$2” öz hayaleti ile temsil etile ($3 replaydan, $4 belli vaziyet)",
+"$1 kadr, kontrol suma $2, $3"
+]
+}

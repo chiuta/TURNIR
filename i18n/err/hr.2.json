@@ -1,0 +1,27 @@
+{
+"d": [
+"stvoreni mečevi za razigravanje (savršeno izjednačenje na granici prolaska)",
+"ždrijeb: riječ otkrivena",
+"sudac"
+],
+"r": [
+"kolo $1 stvoreno",
+"serija „$1”: $2 igrača",
+"prijava „$1”",
+"ždrijeb: predan otisak $1",
+"ždrijeb: predaje zatvorene, $1 otisaka",
+"ždrijeb primijenjen: sjeme $1",
+"dražba M$1: otkazana",
+"dražba M$1: ponuda otkrivena ($2)",
+"dražba M$1: predan otisak $2",
+"vrpca $1 M$2, $3 okvira",
+"dio započet M$1",
+"odluka M$1 $2-$3 iz snimke, $4",
+"snimka predana M$1 $2-$3, $4; čeka $5 članova žirija",
+"dio predan M$1, $2 okvira, nakon $3 s",
+"dio A $1-$2 u $3 okvira, dio B $4-$5 u $6 okvira",
+"automatski raspored: $1 mečeva od $2, $3 min, $4 postaja, stanka $5 min",
+"M$1: „$2” zastupa njegov duh (iz $3 snimaka, $4 poznatih situacija)",
+"$1 okvira, kontrolni zbroj $2, $3"
+]
+}

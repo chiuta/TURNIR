@@ -2,6 +2,9 @@
 
 Detaliile și măsurătorile fiecărei versiuni sunt în README.
 
+## 0.10.3 — 2026-12-11
+- Liniile din jurnalul organizatorului (tragere, licitație, replay depus, manșe, program) sunt traduse în 27 de limbi; textele de stare încorporate în ele rămân deocamdată în română.
+
 ## 0.10.2 — 2026-12-11
 - Mesajele de eroare ale serverului (103 texte) sunt traduse în cele 27 de limbi.
 - Crainicul vorbește în limba interfeței (27 de limbi) când browserul are o voce pentru ea; altfel rămâne pe engleză.

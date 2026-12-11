@@ -1,0 +1,27 @@
+{
+"d": [
+"u krijuan ndeshje shtesë vendimtare (barazim i përsosur në kufirin e kualifikimit)",
+"shortimi: fjala u zbulua",
+"gjyqtar"
+],
+"r": [
+"raundi $1 u krijua",
+"grupi „$1”: $2 lojtarë",
+"regjistrim „$1”",
+"shortimi: u dorëzua gjurma $1",
+"shortimi: dorëzimet u mbyllën, $1 gjurmë",
+"shortimi u zbatua: fara $1",
+"ankand M$1: anuluar",
+"ankand M$1: oferta u zbulua ($2)",
+"ankand M$1: u dorëzua gjurma $2",
+"regjistrim $1 M$2, $3 kuadro",
+"pjesa filloi M$1",
+"vendim M$1 $2-$3 nga riprodhimi, $4",
+"riprodhimi u dorëzua M$1 $2-$3, $4; pret $5 jurorë",
+"pjesa u dorëzua M$1, $2 kuadro, pas $3 s",
+"pjesa A $1-$2 në $3 kuadro, pjesa B $4-$5 në $6 kuadro",
+"orar automatik: $1 ndeshje nga $2, $3 min, $4 stacione, pushim $5 min",
+"M$1: „$2” përfaqësohet nga hija e tij (nga $3 riprodhime, $4 situata të njohura)",
+"$1 kuadro, shuma e kontrollit $2, $3"
+]
+}

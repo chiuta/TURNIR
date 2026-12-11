@@ -1,0 +1,27 @@
+{
+"d": [
+"decidaj matĉoj kreitaj (perfekta egaleco ĉe la kvalifika limo)",
+"lotumo: vorto malkaŝita",
+"arbitro"
+],
+"r": [
+"rondo $1 kreita",
+"aro “$1”: $2 ludantoj",
+"aliĝo “$1”",
+"lotumo: spuro sendita $1",
+"lotumo: sendoj fermitaj, $1 spuroj",
+"lotumo aplikita: semo $1",
+"aŭkcio M$1: nuligita",
+"aŭkcio M$1: propono malkaŝita ($2)",
+"aŭkcio M$1: spuro sendita $2",
+"bendo $1 M$2, $3 kadroj",
+"parto komencita M$1",
+"decido M$1 $2-$3 el reludo, $4",
+"reludo sendita M$1 $2-$3, $4; atendas $5 ĵurianojn",
+"parto sendita M$1, $2 kadroj, post $3 s",
+"parto A $1-$2 en $3 kadroj, parto B $4-$5 en $6 kadroj",
+"aŭtomata programo: $1 matĉoj ekde $2, $3 min, $4 stacioj, paŭzo $5 min",
+"M$1: “$2” estas reprezentata de sia fantomo (el $3 reludoj, $4 konataj situacioj)",
+"$1 kadroj, kontrolsumo $2, $3"
+]
+}

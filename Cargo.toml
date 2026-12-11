@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/turnir-core", "crates/turnir-cli", "crates/duel-core", "crates/duel-cli", "crates/duel-web", "crates/semn"]
 
 [workspace.package]
-version = "0.10.2"
+version = "0.10.3"
 edition = "2021"
 license = "Apache-2.0"
 authors = ["Alexio <alexio@trom.tf>"]

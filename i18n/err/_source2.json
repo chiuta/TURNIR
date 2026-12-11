@@ -1,0 +1,27 @@
+{
+"d": [
+"meciuri de baraj generate (egalitate perfectă la limita calificării)",
+"tragere: cuvânt dezvăluit",
+"arbitru"
+],
+"r": [
+"runda $1 generată",
+"lot „$1”: $2 jucători",
+"înscriere „$1”",
+"tragere: amprentă depusă $1",
+"tragere: depuneri închise, $1 amprente",
+"tragere aplicată: sămânța $1",
+"licitație M$1: anulată",
+"licitație M$1: ofertă dezvăluită ($2)",
+"licitație M$1: amprentă depusă $2",
+"bandă $1 M$2, $3 cadre",
+"manșă începută M$1",
+"decizie M$1 $2-$3 din replay, $4",
+"replay depus M$1 $2-$3, $4; așteaptă $5 jurați",
+"manșă depusă M$1, $2 cadre, după $3 s",
+"manșa A $1-$2 în $3 cadre, manșa B $4-$5 în $6 cadre",
+"program automat: $1 meciuri de la $2, $3 min, $4 stații, pauză $5 min",
+"M$1: „$2” este reprezentat de fantoma lui (din $3 replay-uri, $4 situații cunoscute)",
+"$1 cadre, sumă $2, $3"
+]
+}

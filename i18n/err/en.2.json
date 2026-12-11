@@ -1,0 +1,27 @@
+{
+"d": [
+"tiebreak matches generated (perfect tie at the qualification cutoff)",
+"draw: word revealed",
+"referee"
+],
+"r": [
+"round $1 generated",
+"batch „$1”: $2 players",
+"sign-up „$1”",
+"draw: fingerprint submitted $1",
+"draw: submissions closed, $1 fingerprints",
+"draw applied: seed $1",
+"auction M$1: cancelled",
+"auction M$1: bid revealed ($2)",
+"auction M$1: fingerprint submitted $2",
+"tape $1 M$2, $3 frames",
+"leg started M$1",
+"decision M$1 $2-$3 from replay, $4",
+"replay submitted M$1 $2-$3, $4; waiting for $5 jurors",
+"leg submitted M$1, $2 frames, after $3 s",
+"leg A $1-$2 in $3 frames, leg B $4-$5 in $6 frames",
+"auto schedule: $1 matches from $2, $3 min, $4 stations, $5 min break",
+"M$1: „$2” is represented by their ghost (from $3 replays, $4 known situations)",
+"$1 frames, checksum $2, $3"
+]
+}

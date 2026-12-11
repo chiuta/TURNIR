@@ -1,0 +1,27 @@
+{
+"d": [
+"wygenerowano mecze dogrywkowe (idealny remis na granicy awansu)",
+"losowanie: słowo ujawnione",
+"sędzia"
+],
+"r": [
+"wygenerowano rundę $1",
+"partia „$1”: $2 graczy",
+"zgłoszenie „$1”",
+"losowanie: złożono odcisk $1",
+"losowanie: zgłoszenia zamknięte, $1 odcisków",
+"losowanie zastosowane: ziarno $1",
+"licytacja M$1: anulowana",
+"licytacja M$1: oferta ujawniona ($2)",
+"licytacja M$1: złożono odcisk $2",
+"nagranie $1 M$2, $3 klatek",
+"część rozpoczęta M$1",
+"decyzja M$1 $2-$3 z powtórki, $4",
+"powtórka złożona M$1 $2-$3, $4; czeka na $5 jurorów",
+"część złożona M$1, $2 klatek, po $3 s",
+"część A $1-$2 w $3 klatkach, część B $4-$5 w $6 klatkach",
+"harmonogram automatyczny: $1 meczów od $2, $3 min, $4 stanowisk, przerwa $5 min",
+"M$1: „$2” reprezentuje jego duch (z $3 powtórek, $4 znanych sytuacji)",
+"$1 klatek, suma kontrolna $2, $3"
+]
+}

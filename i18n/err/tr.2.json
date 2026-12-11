@@ -1,0 +1,27 @@
+{
+"d": [
+"baraj maçları oluşturuldu (üst tura çıkma sınırında tam eşitlik)",
+"kura: kelime açıldı",
+"hakem"
+],
+"r": [
+"$1. tur oluşturuldu",
+"takım listesi “$1”: $2 oyuncu",
+"kayıt “$1”",
+"kura: parmak izi gönderildi $1",
+"kura: gönderimler kapandı, $1 parmak izi",
+"kura uygulandı: tohum $1",
+"müzayede M$1: iptal edildi",
+"müzayede M$1: teklif açıldı ($2)",
+"müzayede M$1: parmak izi gönderildi $2",
+"bant $1 M$2, $3 kare",
+"manş başladı M$1",
+"karar M$1 $2-$3 tekrardan, $4",
+"tekrar gönderildi M$1 $2-$3, $4; $5 jüri bekleniyor",
+"manş gönderildi M$1, $2 kare, $3 sn sonra",
+"A manşı $1-$2, $3 karede; B manşı $4-$5, $6 karede",
+"otomatik program: $2 itibaren $1 maç, $3 dk, $4 istasyon, $5 dk ara",
+"M$1: “$2” hayaletiyle temsil ediliyor ($3 tekrardan, $4 bilinen durum)",
+"$1 kare, sağlama toplamı $2, $3"
+]
+}

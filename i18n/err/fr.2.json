@@ -1,0 +1,27 @@
+{
+"d": [
+"matchs de barrage générés (égalité parfaite à la limite de qualification)",
+"tirage : mot dévoilé",
+"arbitre"
+],
+"r": [
+"ronde $1 générée",
+"lot « $1 » : $2 joueurs",
+"inscription « $1 »",
+"tirage : empreinte déposée $1",
+"tirage : dépôts clos, $1 empreintes",
+"tirage appliqué : graine $1",
+"enchère M$1 : annulée",
+"enchère M$1 : offre dévoilée ($2)",
+"enchère M$1 : empreinte déposée $2",
+"bande $1 M$2, $3 images",
+"manche commencée M$1",
+"décision M$1 $2-$3 d'après le replay, $4",
+"replay déposé M$1 $2-$3, $4 ; attend $5 jurés",
+"manche déposée M$1, $2 images, après $3 s",
+"manche A $1-$2 en $3 images, manche B $4-$5 en $6 images",
+"programme automatique : $1 matchs à partir de $2, $3 min, $4 postes, pause $5 min",
+"M$1 : « $2 » est représenté par son fantôme (de $3 replays, $4 situations connues)",
+"$1 images, somme de contrôle $2, $3"
+]
+}

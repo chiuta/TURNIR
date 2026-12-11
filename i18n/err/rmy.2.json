@@ -1,0 +1,27 @@
+{
+"d": [
+"meča de baraj kerde (egalitate perfekto ko limit le kvalifikimaskiro)",
+"žrebijo: alav sikado",
+"arbitro"
+],
+"r": [
+"i runda $1 kerdi",
+"lota „$1”: $2 khelnaskere",
+"ineskriso „$1”",
+"žrebijo: amprenta bičhaldi $1",
+"žrebijo: bičhaipen phandlo, $1 amprentur",
+"žrebijo kerdo: seme $1",
+"licitacija M$1: anulimi",
+"licitacija M$1: ponuda sikadi ($2)",
+"licitacija M$1: amprenta bičhaldi $2",
+"bandi $1 M$2, $3 kadri",
+"manša shtartisardi M$1",
+"decizija M$1 $2-$3 katar o replay, $4",
+"replay bičhaldo M$1 $2-$3, $4; užarel $5 žurija",
+"manša bičhaldi M$1, $2 kadri, pala $3 s",
+"manša A $1-$2 ande $3 kadri, manša B $4-$5 ande $6 kadri",
+"program automatiko: $1 meča katar $2, $3 min, $4 stacije, pauza $5 min",
+"M$1: „$2” si sikado katar leskoro fantomo (katar $3 replayuri, $4 situaciji džanle)",
+"$1 kadri, suma kontrolakiri $2, $3"
+]
+}

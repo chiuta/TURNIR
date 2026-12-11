@@ -1,0 +1,27 @@
+{
+"d": [
+"vygenerované rozstrelové zápasy (dokonalá zhoda na hranici postupu)",
+"žreb: slovo odhalené",
+"rozhodca"
+],
+"r": [
+"kolo $1 vygenerované",
+"dávka „$1“: $2 hráčov",
+"prihláška „$1“",
+"žreb: odoslaný odtlačok $1",
+"žreb: odosielanie uzavreté, $1 odtlačkov",
+"žreb použitý: seed $1",
+"aukcia M$1: zrušená",
+"aukcia M$1: ponuka odhalená ($2)",
+"aukcia M$1: odoslaný odtlačok $2",
+"záznam $1 M$2, $3 snímok",
+"polovica začatá M$1",
+"rozhodnutie M$1 $2-$3 zo záznamu, $4",
+"záznam odoslaný M$1 $2-$3, $4; čaká na $5 porotcov",
+"polovica odoslaná M$1, $2 snímok, po $3 s",
+"polovica A $1-$2 za $3 snímok, polovica B $4-$5 za $6 snímok",
+"automatický rozvrh: $1 zápasov od $2, $3 min, $4 staníc, prestávka $5 min",
+"M$1: „$2“ zastupuje jeho duch (z $3 záznamov, $4 známych situácií)",
+"$1 snímok, kontrolný súčet $2, $3"
+]
+}

@@ -1,0 +1,27 @@
+{
+"d": [
+"vygenerovány rozstřelové zápasy (dokonalá shoda na hranici postupu)",
+"losování: slovo odhaleno",
+"rozhodčí"
+],
+"r": [
+"kolo $1 vygenerováno",
+"dávka „$1“: $2 hráčů",
+"přihláška „$1“",
+"losování: odeslán otisk $1",
+"losování: odesílání uzavřeno, $1 otisků",
+"losování použito: seed $1",
+"aukce M$1: zrušena",
+"aukce M$1: nabídka odhalena ($2)",
+"aukce M$1: odeslán otisk $2",
+"páska $1 M$2, $3 snímků",
+"kolo zahájeno M$1",
+"rozhodnutí M$1 $2-$3 ze záznamu, $4",
+"záznam odeslán M$1 $2-$3, $4; čeká na $5 porotců",
+"kolo odesláno M$1, $2 snímků, po $3 s",
+"kolo A $1-$2 za $3 snímků, kolo B $4-$5 za $6 snímků",
+"automatický rozvrh: $1 zápasů od $2, $3 min, $4 stanovišť, pauza $5 min",
+"M$1: „$2“ zastupuje jeho duch (z $3 záznamů, $4 známých situací)",
+"$1 snímků, kontrolní součet $2, $3"
+]
+}

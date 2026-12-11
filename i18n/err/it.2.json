@@ -1,0 +1,27 @@
+{
+"d": [
+"partite di spareggio generate (parità perfetta al limite della qualificazione)",
+"sorteggio: parola rivelata",
+"arbitro"
+],
+"r": [
+"turno $1 generato",
+"lotto «$1»: $2 giocatori",
+"iscrizione «$1»",
+"sorteggio: impronta depositata $1",
+"sorteggio: depositi chiusi, $1 impronte",
+"sorteggio applicato: seme $1",
+"asta M$1: annullata",
+"asta M$1: offerta rivelata ($2)",
+"asta M$1: impronta depositata $2",
+"nastro $1 M$2, $3 frame",
+"manche iniziata M$1",
+"decisione M$1 $2-$3 dal replay, $4",
+"replay depositato M$1 $2-$3, $4; attende $5 giurati",
+"manche depositata M$1, $2 frame, dopo $3 s",
+"manche A $1-$2 in $3 frame, manche B $4-$5 in $6 frame",
+"programma automatico: $1 partite dalle $2, $3 min, $4 postazioni, pausa $5 min",
+"M$1: «$2» è rappresentato dal suo fantasma (da $3 replay, $4 situazioni note)",
+"$1 frame, checksum $2, $3"
+]
+}

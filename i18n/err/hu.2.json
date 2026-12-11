@@ -1,0 +1,27 @@
+{
+"d": [
+"pótmérkőzések létrehozva (tökéletes egyenlőség a továbbjutási határon)",
+"sorsolás: szó felfedve",
+"bíró"
+],
+"r": [
+"$1. forduló létrehozva",
+"csoport „$1”: $2 játékos",
+"nevezés „$1”",
+"sorsolás: ujjlenyomat leadva $1",
+"sorsolás: leadás lezárva, $1 ujjlenyomat",
+"sorsolás alkalmazva: mag $1",
+"licit M$1: visszavonva",
+"licit M$1: licit felfedve ($2)",
+"licit M$1: ujjlenyomat leadva $2",
+"szalag $1 M$2, $3 képkocka",
+"menet elkezdve M$1",
+"döntés M$1 $2-$3 visszajátszásból, $4",
+"visszajátszás leadva M$1 $2-$3, $4; vár $5 zsűritagra",
+"menet leadva M$1, $2 képkocka, $3 mp után",
+"A menet $1-$2, $3 képkockában; B menet $4-$5, $6 képkockában",
+"automata program: $1 mérkőzés $2-tól, $3 perc, $4 állomás, $5 perc szünet",
+"M$1: „$2” játékost a szelleme képviseli ($3 visszajátszásból, $4 ismert helyzet)",
+"$1 képkocka, ellenőrző összeg $2, $3"
+]
+}

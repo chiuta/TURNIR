@@ -31,6 +31,6 @@ turnir verify cup.json
 
 Il n'a pas encore servi lors d'un tournoi avec de vraies personnes et de vrais téléphones. Le serveur n'a pas de HTTPS et est pensé pour un réseau local. La documentation complète, les mesures et les limites connues sont en roumain dans le README principal.
 
-- [Page de présentation](https://chiuta.github.io/TURNIR/)
+- [Page de présentation](https://turnir.chiuta.ro/)
 - [Guide de l'organisateur](docs/GHID.md)
 - [README complet (roumain)](README.md)

@@ -31,6 +31,6 @@ turnir verify cup.json
 
 Még nem használták valódi emberekkel és telefonokkal rendezett tornán. A szerverben nincs HTTPS, helyi hálózatra készült. A teljes dokumentáció, a mérések és az ismert korlátok románul olvashatók a fő README-ben.
 
-- [Bemutató oldal](https://chiuta.github.io/TURNIR/)
+- [Bemutató oldal](https://turnir.chiuta.ro/)
 - [Szervezői útmutató](docs/GHID.md)
 - [Teljes README (román)](README.md)

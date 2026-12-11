@@ -31,6 +31,6 @@ turnir verify cup.json
 
 It has not yet been used at a tournament with real people and phones. The server has no HTTPS and is meant for a local network. The full documentation, measurements and known limits are in Romanian in the main README.
 
-- [Presentation page](https://chiuta.github.io/TURNIR/)
+- [Presentation page](https://turnir.chiuta.ro/)
 - [Organiser's guide](docs/GHID.md)
 - [Full README (Romanian)](README.md)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Construiește site/index.html din site/strings.py (textele în 8 limbi) și șablonul de mai jos.
+"""Construiește index.html (rădăcina depozitului, servită de GitHub Pages la turnir.chiuta.ro) din site/strings.py (textele în 8 limbi) și șablonul de mai jos.
 Rulează din rădăcina proiectului: python3 scripts/build-site.py"""
 import json, os, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -20,7 +20,7 @@ rows = "".join(f'''
 chips = "".join(f'<li {t(f"d{i}")}</li>' for i in range(1, 9))
 steps = "".join(f'<li><p {t(f"s{i}")}</p>{"<pre><code>turnir serve cupa.json --token &lt;cod-de-arbitru&gt;</code></pre>" if i == 1 else ""}</li>' for i in range(1, 6))
 shots = [("duel", "wide"), ("arbitru", "wide"), ("participant", "tall"), ("tabela", "wide"), ("sanse", "wide"), ("pronostic", "tall"), ("clasament", "wide"), ("buzunar", "tall"), ("arhiva", "wide")]
-gallery = "".join(f'<button class="shot {kind}" data-i="{i}"><img src="img/{name}.png" alt="" loading="lazy"><span {t("c_" + name)}</span></button>' for i, (name, kind) in enumerate(shots))
+gallery = "".join(f'<button class="shot {kind}" data-i="{i}"><img src="site/img/{name}.png" alt="" loading="lazy"><span {t("c_" + name)}</span></button>' for i, (name, kind) in enumerate(shots))
 
 HTML = f'''<!DOCTYPE html>
 <html lang="ro">
@@ -31,7 +31,7 @@ HTML = f'''<!DOCTYPE html>
 <meta name="description" content="{S["lead"][0]}">
 <meta property="og:title" content="{S["title"][0]}">
 <meta property="og:description" content="{S["lead"][0]}">
-<meta property="og:image" content="img/duel.png">
+<meta property="og:image" content="https://turnir.chiuta.ro/site/img/duel.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1116'/%3E%3Ccircle cx='10' cy='16' r='5' fill='%234fd1b0'/%3E%3Ccircle cx='22' cy='16' r='5' fill='%23ffb454'/%3E%3C/svg%3E">
 <style>
 :root{{--paper:#efede6;--sheet:#f8f7f2;--ink:#14171c;--mute:#5b6068;--rule:#cfccc2;--arena:#0e1116;--a:#0a6b55;--b:#9a5300;--a-lit:#4fd1b0;--b-lit:#ffb454;
@@ -117,7 +117,7 @@ dialog button{{font:inherit;font-weight:700;padding:.55rem 1rem;border-radius:.4
 <div class="wrap">
 <header class="top">
   <a class="mark" href="./"><i></i>TURNIR</a>
-  <a class="nav" href="demo/duel.html" {t("nav_play")}</a>
+  <a class="nav" href="site/demo/duel.html" {t("nav_play")}</a>
   <a class="nav" href="{REPO}/blob/main/docs/GHID.md" {t("nav_docs")}</a>
   <a class="nav" href="{REPO}" {t("nav_src")}</a>
   <select id="lang" aria-label="Limba / Language">{"".join(f'<option value="{c}">{n}</option>' for c, n in zip(LANGS, NAMES))}</select>
@@ -127,11 +127,11 @@ dialog button{{font:inherit;font-weight:700;padding:.55rem 1rem;border-radius:.4
   <div>
     <h1 {t("h1")}</h1>
     <p class="lead" {t("lead")}</p>
-    <div class="btns"><a class="btn go" href="demo/duel.html" {t("cta_play")}</a><a class="btn" href="{REPO}/releases" {t("cta_get")}</a></div>
+    <div class="btns"><a class="btn go" href="site/demo/duel.html" {t("cta_play")}</a><a class="btn" href="{REPO}/releases" {t("cta_get")}</a></div>
   </div>
   <div>
     <div class="stage">
-      <iframe src="demo/duel.html?embed=1" title="DUEL" loading="eager" tabindex="-1" aria-hidden="true"></iframe>
+      <iframe src="site/demo/duel.html?embed=1" title="DUEL" loading="eager" tabindex="-1" aria-hidden="true"></iframe>
       <div class="tick"><span class="sc"><span class="x" id="sx">0</span> – <span class="y" id="sy">0</span></span><span><span {t("frame")}</span> <b id="fr">0</b></span><span><span {t("sum")}</span> <b id="cs">················</b></span></div>
     </div>
     <p class="live"><span {t("live1")}</span> <span {t("live2")}</span></p>
@@ -161,9 +161,9 @@ dialog button{{font:inherit;font-weight:700;padding:.55rem 1rem;border-radius:.4
 <section id="incearca">
   <h2 {t("h_try")}</h2>
   <div class="try">
-    <div><h3>DUEL</h3><p {t("t1")}</p><a class="btn go" href="demo/duel.html" {t("t1b")}</a></div>
-    <div><h3 {t("r8t")}</h3><p {t("t2")}</p><a class="btn" href="demo/buzunar.html" {t("t2b")}</a></div>
-    <div><h3 {t("c_arhiva")}</h3><p {t("t3")}</p><a class="btn" href="demo/arhiva.html" {t("t3b")}</a></div>
+    <div><h3>DUEL</h3><p {t("t1")}</p><a class="btn go" href="site/demo/duel.html" {t("t1b")}</a></div>
+    <div><h3 {t("r8t")}</h3><p {t("t2")}</p><a class="btn" href="site/demo/buzunar.html" {t("t2b")}</a></div>
+    <div><h3 {t("c_arhiva")}</h3><p {t("t3")}</p><a class="btn" href="site/demo/arhiva.html" {t("t3b")}</a></div>
   </div>
 </section>
 
@@ -240,5 +240,7 @@ lb.addEventListener("keydown", e => {{ if (e.key === "ArrowLeft") showShot(cur -
 </body>
 </html>
 '''
-open(os.path.join(ROOT, "site", "index.html"), "w", encoding="utf-8").write(HTML)
-print("site/index.html:", len(HTML) // 1024, "KB,", len(S), "texte ×", len(LANGS), "limbi")
+open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(HTML)
+# Adresa veche a paginii trimite la rădăcină.
+open(os.path.join(ROOT, "site", "index.html"), "w", encoding="utf-8").write('<!DOCTYPE html><meta charset="utf-8"><title>TURNIR</title><link rel="canonical" href="../"><meta http-equiv="refresh" content="0;url=../"><a href="../">TURNIR</a>\n')
+print("index.html:", len(HTML) // 1024, "KB,", len(S), "texte ×", len(LANGS), "limbi")

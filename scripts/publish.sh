@@ -43,10 +43,7 @@ if [ "$(gh issue list -R "$REPO" --state all --limit 1 --json number --jq length
 else
   echo "Depozitul are deja probleme; nu creez altele."
 fi
-# Pagina de prezentare: GitHub Pages construit de fluxul „Site” (.github/workflows/pages.yml).
-gh api -X POST "repos/$REPO/pages" -f build_type=workflow >/dev/null 2>&1 || true
-gh workflow run pages.yml -R "$REPO" >/dev/null 2>&1 || true
-echo "Site: https://$(echo "$REPO" | cut -d/ -f1 | tr 'A-Z' 'a-z').github.io/$(echo "$REPO" | cut -d/ -f2)/ (apare după câteva minute)"
-echo "Pentru turnir.chiuta.ro: adaugă domeniul în Settings → Pages și un CNAME în DNS."
+# Pagina de prezentare este index.html din rădăcină; GitHub Pages o servește din ramura main (Settings → Pages → Deploy from a branch → main, /).
+echo "Site: https://turnir.chiuta.ro/"
 echo "Versiune cu binare: gh workflow run release.yml -R $REPO -f tag=v0.10.0-alpha.1"
 echo "Gata: https://github.com/$REPO"

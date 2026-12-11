@@ -2,7 +2,7 @@
 
 [Română](README.md) · [English](README.en.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Magyar](README.hu.md)
 
-**[Pagina de prezentare](https://chiuta.github.io/TURNIR/)** · [Ghidul organizatorului](docs/GHID.md) · [DUEL](docs/DUEL.md) · [Ce poți verifica singur](docs/VERIFICARE.md) · [Jurnalul versiunilor](CHANGELOG.md)
+**[Pagina de prezentare](https://turnir.chiuta.ro/)** · [Ghidul organizatorului](docs/GHID.md) · [DUEL](docs/DUEL.md) · [Ce poți verifica singur](docs/VERIFICARE.md) · [Jurnalul versiunilor](CHANGELOG.md)
 
 ![DUEL, în timpul unui meci](site/img/duel.png)
 
@@ -322,7 +322,7 @@ Meciuri prin internet: `turnir serve --stun stun:gazdă:port` dă paginii un ser
 - `crates/duel-web` — puntea WebAssembly și sursele paginilor (`web/duel.src.html`, `web/buzunar.src.html`).
 - `crates/turnir-cli` — pe lângă comenzi și server: `gate.rs` (replay → scor, juriu) și `archive.rs` (turneul-fișier, trofeul), `throne.rs` (tronul); paginile `predict.html` (pronosticuri), `pad.html` (manetă) și `scan.html` (cod QR).
 - `crates/semn` — SHA-512 și Ed25519, fără dependențe, pentru semnarea jurnalului.
-- `site/` — pagina de prezentare în 8 limbi (`scripts/build-site.py` o generează din `site/strings.py`), cu jocul, turneul de buzunar și o arhivă-exemplu.
+- `index.html` și `site/` — pagina de prezentare în 8 limbi, servită la turnir.chiuta.ro (`scripts/build-site.py` o generează din `site/strings.py`), cu jocul, turneul de buzunar și o arhivă-exemplu.
 - `examples/bot-wasm` — bot-exemplu în WebAssembly; `docs/BOT-WASM.md` descrie contractul.
 - `crates/turnir-cli` — binarul `turnir` (comenzi + `server.rs`); paginile web sunt în `web/` și se includ în binar. Starea turneului este un fișier JSON.
 

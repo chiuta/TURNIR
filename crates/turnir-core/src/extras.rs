@@ -99,6 +99,72 @@ impl Tournament {
         Ok(())
     }
 
+    /// Controlează că un fișier primit din afară are o structură coerentă, înainte ca motorul
+    /// să-l folosească: indici, trimiteri între meciuri, participanți, limite de mărime.
+    /// Un fișier fabricat altfel ar putea bloca sau prăbuși programul.
+    pub fn check_structure(&self) -> Result<(), String> {
+        const MAX_P: usize = 100_000;
+        const MAX_M: usize = 400_000;
+        const MAX_SCORE: u32 = 100_000;
+        if self.participants.len() > MAX_P || self.matches.len() > MAX_M {
+            return Err("Fișierul are prea mulți participanți sau meciuri.".into());
+        }
+        let known = |pid: Pid| self.participants.iter().any(|p| p.id == pid);
+        let mut ids = std::collections::HashSet::new();
+        for p in &self.participants {
+            if !ids.insert(p.id) {
+                return Err(format!("Participant dublat cu numărul {}.", p.id));
+            }
+        }
+        let n = self.matches.len();
+        for (i, m) in self.matches.iter().enumerate() {
+            if m.id as usize != i + 1 {
+                return Err(format!(
+                    "Meciul de pe locul {} are numărul {}.",
+                    i + 1,
+                    m.id
+                ));
+            }
+            if m.round as usize > n + 1 || m.stage as usize > n + 1 || m.group as usize > n + 1 {
+                return Err(format!(
+                    "M{}: runda, etapa sau grupa depășește numărul de meciuri.",
+                    m.id
+                ));
+            }
+            for s in [&m.a, &m.b] {
+                let ok = match s {
+                    Slot::P(pid) => known(*pid),
+                    Slot::Bye => true,
+                    Slot::WinnerOf(x) | Slot::LoserOf(x) => {
+                        *x >= 1 && (*x as usize) <= n && *x != m.id
+                    }
+                };
+                if !ok {
+                    return Err(format!(
+                        "M{}: un loc trimite la un participant sau meci inexistent.",
+                        m.id
+                    ));
+                }
+            }
+            for e in [&m.winner, &m.loser].into_iter().flatten() {
+                if let Entrant::P(pid) = e {
+                    if !known(*pid) {
+                        return Err(format!(
+                            "M{}: câștigătorul sau învinsul nu este participant.",
+                            m.id
+                        ));
+                    }
+                }
+            }
+            if let Some((x, y)) = m.score {
+                if x > MAX_SCORE || y > MAX_SCORE {
+                    return Err(format!("M{}: scor peste limită.", m.id));
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Retrage sau descalifică un participant: meciurile lui nejucate se pierd la masa verde.
     pub fn withdraw(&mut self, pid: Pid) -> Result<(), String> {
         self.withdraw_inner(pid)?;

@@ -84,3 +84,27 @@ fn withdrawal_replays_and_verifies() {
     assert_eq!(r.withdrawn, t.withdrawn);
     assert_eq!(r.matches.len(), t.matches.len());
 }
+
+#[test]
+fn nobody_withdraws_after_completion() {
+    let mut t = make(Format::SingleElim, 2);
+    let (mid, x, y) = open(&t)[0];
+    t.withdraw(x).unwrap();
+    assert!(t.is_complete());
+    assert!(t.withdraw(y).is_err());
+    let _ = mid;
+}
+
+#[test]
+fn crafted_structure_is_refused() {
+    let mut t = make(Format::SingleElim, 4);
+    assert!(t.check_structure().is_ok());
+    t.matches[0].round = u32::MAX;
+    assert!(t.check_structure().is_err());
+    let mut t = make(Format::SingleElim, 4);
+    t.matches[0].id = 999;
+    assert!(t.check_structure().is_err());
+    let mut t = make(Format::SingleElim, 4);
+    t.matches[0].group = u32::MAX;
+    assert!(t.check_structure().is_err());
+}

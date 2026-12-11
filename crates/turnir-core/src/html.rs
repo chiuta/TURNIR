@@ -189,8 +189,8 @@ pub fn export(t: &Tournament) -> String {
         }
         let section = ms[0].section;
         h.push_str(&format!("<h2>{}</h2><div class=\"bracket\">", esc(&title)));
-        let max_round = ms.iter().map(|m| m.round).max().unwrap_or(0);
-        for r in 1..=max_round {
+        let rounds: std::collections::BTreeSet<u32> = ms.iter().map(|m| m.round).collect();
+        for r in rounds {
             let col: Vec<&&Match> = ms.iter().filter(|m| m.round == r).collect();
             if col.is_empty() {
                 continue;

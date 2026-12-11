@@ -281,11 +281,88 @@ fn pct_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
+/// Citește dintr-o conexiune cu un termen total: un client care trimite câte un octet la câteva
+/// secunde nu poate ține conexiunea (și firul) deschisă mai mult de atât.
+struct Deadline {
+    s: TcpStream,
+    end: std::time::Instant,
+}
+
+impl Read for Deadline {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let left = self
+            .end
+            .saturating_duration_since(std::time::Instant::now());
+        if left.is_zero() {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        self.s.set_read_timeout(Some(left))?;
+        self.s.read(buf)
+    }
+}
+
+const REQ_DEADLINE: Duration = Duration::from_secs(15);
+/// Conexiuni simultane: în total și de la aceeași adresă.
+const MAX_CONNS: usize = 256;
+const MAX_CONNS_PER_IP: usize = 24;
+/// Răspunsuri 4xx la POST-uri /api de la aceeași adresă, într-un minut, după care adresa așteaptă.
+const MAX_FAILS: usize = 30;
+
+type Guard = Mutex<std::collections::HashMap<std::net::IpAddr, (usize, Vec<std::time::Instant>)>>;
+
+fn guard() -> &'static Guard {
+    static G: std::sync::OnceLock<Guard> = std::sync::OnceLock::new();
+    G.get_or_init(|| Mutex::new(std::collections::HashMap::new()))
+}
+
+struct ConnSlot(std::net::IpAddr);
+
+impl ConnSlot {
+    fn take(ip: std::net::IpAddr) -> Option<ConnSlot> {
+        let mut g = guard().lock().unwrap_or_else(|p| p.into_inner());
+        let total: usize = g.values().map(|v| v.0).sum();
+        let e = g.entry(ip).or_default();
+        if total >= MAX_CONNS || e.0 >= MAX_CONNS_PER_IP {
+            return None;
+        }
+        e.0 += 1;
+        Some(ConnSlot(ip))
+    }
+}
+
+impl Drop for ConnSlot {
+    fn drop(&mut self) {
+        let mut g = guard().lock().unwrap_or_else(|p| p.into_inner());
+        if let Some(e) = g.get_mut(&self.0) {
+            e.0 = e.0.saturating_sub(1);
+            let cutoff = std::time::Instant::now() - Duration::from_secs(60);
+            e.1.retain(|t| *t > cutoff);
+            if e.0 == 0 && e.1.is_empty() {
+                g.remove(&self.0);
+            }
+        }
+    }
+}
+
+fn blocked(ip: std::net::IpAddr) -> bool {
+    let g = guard().lock().unwrap_or_else(|p| p.into_inner());
+    let cutoff = std::time::Instant::now() - Duration::from_secs(60);
+    g.get(&ip)
+        .map(|e| e.1.iter().filter(|t| **t > cutoff).count() >= MAX_FAILS)
+        .unwrap_or(false)
+}
+
+fn note_fail(ip: std::net::IpAddr) {
+    let mut g = guard().lock().unwrap_or_else(|p| p.into_inner());
+    g.entry(ip).or_default().1.push(std::time::Instant::now());
+}
+
 fn read_req(stream: &TcpStream) -> Option<Req> {
-    stream
-        .set_read_timeout(Some(Duration::from_secs(10)))
-        .ok()?;
-    let mut r = BufReader::new(stream.try_clone().ok()?.take(MAX_BODY as u64 + 16 * 1024));
+    let reader = Deadline {
+        s: stream.try_clone().ok()?,
+        end: std::time::Instant::now() + REQ_DEADLINE,
+    };
+    let mut r = BufReader::new(reader.take(MAX_BODY as u64 + 16 * 1024));
     let mut line = String::new();
     r.read_line(&mut line).ok()?;
     let mut it = line.split_whitespace();
@@ -339,7 +416,7 @@ fn respond(mut stream: &TcpStream, status: &str, ctype: &str, body: &[u8]) {
 X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n",
         body.len()
     );
-    let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(3)));
     let _ = stream.write_all(head.as_bytes());
     let _ = stream.write_all(body);
 }
@@ -511,7 +588,8 @@ fn action(
                 0 => crate::gate::find_match(t, &bytes).map_err(bad)?,
                 m => m,
             };
-            // Îl poate depune arbitrul sau oricare participant cu cod: replay-ul se verifică singur.
+            // Îl poate depune arbitrul sau unul dintre cei doi jucători ai meciului (cu codul lui):
+            // un terț nu poate hotărî, nici bloca, un meci care nu e al lui.
             let who = v
                 .get("code")
                 .and_then(|c| c.as_str())
@@ -520,11 +598,25 @@ fn action(
                     t.participants
                         .iter()
                         .find(|p| !p.code.is_empty() && same(&p.code, &code))
-                        .map(|p| p.name.clone())
+                        .map(|p| p.id)
                 });
-            let actor = match (who, admin) {
-                (Some(n), _) => n,
-                (None, true) => "arbitru".to_string(),
+            let plays = who.is_some_and(|w| {
+                t.get(mid).is_some_and(|m| {
+                    [&m.a, &m.b]
+                        .iter()
+                        .any(|s| matches!(t.entrant(s), Some(Entrant::P(x)) if x == w))
+                })
+            });
+            let actor = match (who, plays, admin) {
+                (Some(w), true, _) => t.name_of(w).to_string(),
+                (_, _, true) => "arbitru".to_string(),
+                (Some(_), false, false) => {
+                    return Err((
+                        403,
+                        "Replay-ul îl poate depune doar un jucător al meciului sau arbitrul."
+                            .into(),
+                    ))
+                }
                 _ => {
                     return Err((
                         403,
@@ -824,6 +916,15 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
         return;
     };
     let html = "text/html; charset=utf-8";
+    let peer = stream.peer_addr().ok().map(|a| a.ip());
+    if req.method == "POST" && req.path.starts_with("/api/") && peer.map(blocked).unwrap_or(false) {
+        respond_json(
+            &stream,
+            "429 Too Many Requests",
+            &json!({"error": "Prea multe încercări greșite. Așteaptă un minut."}),
+        );
+        return;
+    }
     let mut sh = match shared.lock() {
         Ok(g) => g,
         Err(p) => p.into_inner(),
@@ -1416,7 +1517,7 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
                 return;
             }
             let mut s = stream;
-            let _ = s.set_write_timeout(Some(Duration::from_secs(2)));
+            let _ = s.set_write_timeout(Some(Duration::from_millis(300)));
             let head = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\nX-Accel-Buffering: no\r\nConnection: keep-alive\r\n\r\nretry: 2000\n\ndata: hello\n\n";
             if s.write_all(head.as_bytes()).and_then(|_| s.flush()).is_ok() {
                 sh.clients.push(s);
@@ -1457,6 +1558,9 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
                 }
                 Err((code, e)) => {
                     sh.t = backup;
+                    if let Some(ip) = peer {
+                        note_fail(ip);
+                    }
                     let status = match code {
                         403 => "403 Forbidden",
                         404 => "404 Not Found",
@@ -1530,8 +1634,24 @@ pub fn serve(
         notify(&mut sh, ": ping");
     });
     for stream in listener.incoming().flatten() {
+        let Some(ip) = stream.peer_addr().ok().map(|a| a.ip()) else {
+            continue;
+        };
+        let Some(slot) = ConnSlot::take(ip) else {
+            let _ = stream.set_write_timeout(Some(Duration::from_millis(200)));
+            respond(
+                &stream,
+                "503 Service Unavailable",
+                "text/plain; charset=utf-8",
+                "Prea multe conexiuni.".as_bytes(),
+            );
+            continue;
+        };
         let sh = Arc::clone(&shared);
-        std::thread::spawn(move || handle(stream, &sh));
+        std::thread::spawn(move || {
+            let _slot = slot;
+            handle(stream, &sh);
+        });
     }
     Ok(())
 }

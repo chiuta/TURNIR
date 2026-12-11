@@ -100,7 +100,11 @@ fn switch(args: &mut Vec<String>, name: &str) -> bool {
 
 pub(crate) fn load(path: &str) -> Result<Tournament, String> {
     let s = fs::read_to_string(path).map_err(|e| format!("Nu pot citi „{path}”: {e}"))?;
-    serde_json::from_str(&s).map_err(|e| format!("Fișier de turneu invalid: {e}"))
+    let t: Tournament =
+        serde_json::from_str(&s).map_err(|e| format!("Fișier de turneu invalid: {e}"))?;
+    t.check_structure()
+        .map_err(|e| format!("Fișier de turneu invalid: {e}"))?;
+    Ok(t)
 }
 
 /// Cheia de semnare a organizatorului, dată prin `--key` sau `TURNIR_KEY`.

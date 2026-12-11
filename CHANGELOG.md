@@ -2,6 +2,16 @@
 
 Detaliile și măsurătorile fiecărei versiuni sunt în README.
 
+## 0.11.1 — audit adversarial
+
+- **Reparat (grav):** orice participant cu cod putea depune un replay pentru meciul altora și îl decidea. Acum îl depun doar cei doi jucători ai meciului sau arbitrul.
+- **Reparat:** ghicirea codurilor de jucător nu mai e nelimitată (peste 30 de încercări greșite pe minut de la o adresă → 429).
+- **Reparat:** conexiunile lente (câte un octet la câteva secunde) sunt tăiate după 15 s; plafon de 256 de conexiuni (24 per adresă), peste care serverul răspunde 503.
+- **Reparat:** un client SSE blocat nu mai poate îngheța serverul (termen de scriere 300 ms).
+- **Reparat:** fișiere `.turnir` meșteșugite (runde/grupe uriașe, id-uri de meci greșite) blocau `export` sau făceau `withdraw` să cadă; la încărcare se verifică structura.
+- Retragerea nu mai e posibilă după încheierea turneului.
+- Limită cunoscută: un jucător care își controlează ambele părți ale unui replay îl poate fabrica; atenuare: juriul (`--jury`) sau arbitrul.
+
 ## 0.11.0 — 2026-12-11
 - Retragere și descalificare după start (`turnir withdraw`, butonul **Retrage** în fila Participanți, `/api/withdraw`): meciurile rămase se pierd la masa verde, operația intră în jurnal și se reface la verificare.
 - `turnir audit`: indicii de abandon sau meci aranjat, citite din replay-urile păstrate (pasiv, fără trageri, apăsare ținută, intrări identice, meci foarte scurt).

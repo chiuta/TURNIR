@@ -739,6 +739,9 @@ impl Tournament {
         if self.participant(pid).is_none() {
             return Err("Participant necunoscut.".into());
         }
+        if self.is_complete() {
+            return Err("Turneul este încheiat; nu se mai poate retrage nimeni.".into());
+        }
         if self.withdrawn.contains(&pid) {
             return Err(format!("„{}” este deja retras.", self.name_of(pid)));
         }

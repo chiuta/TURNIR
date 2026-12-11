@@ -1,0 +1,12 @@
+{
+ "start": "{a} contro {b}. Inizia la partita.",
+ "hit": "{n} è colpito.",
+ "last": "{n} è colpito e resta con una sola vita.",
+ "dodge": "{n} schiva.",
+ "round": "{n} vince il round. Punteggio {x} a {y}.",
+ "drawn": "Nessun vincitore in questo round. Punteggio {x} a {y}.",
+ "point": "Match point per {n}.",
+ "comeback": "{n} ribalta il round dall'ultima vita!",
+ "win": "{n} vince la partita, {x} a {y}.",
+ "tie": "La partita finisce in parità, {x} a {y}."
+}

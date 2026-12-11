@@ -1,0 +1,12 @@
+{
+ "start": "{a} gegen {b}. Das Match beginnt.",
+ "hit": "{n} wird getroffen.",
+ "last": "{n} wird getroffen und hat nur noch ein Leben.",
+ "dodge": "{n} weicht aus.",
+ "round": "{n} gewinnt die Runde. Stand {x} zu {y}.",
+ "drawn": "Kein Sieger in dieser Runde. Stand {x} zu {y}.",
+ "point": "Matchball für {n}.",
+ "comeback": "{n} dreht die Runde mit dem letzten Leben!",
+ "win": "{n} gewinnt das Match, {x} zu {y}.",
+ "tie": "Das Match endet unentschieden, {x} zu {y}."
+}

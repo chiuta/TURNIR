@@ -44,7 +44,7 @@ Ni jek katar kala ješ ni sas probisardo katar nevidime khelutne vaj le surdokor
 ## Boti
 
 - **Skripto:** jek lista regulengi sago `când pericol și eschiva == 0 : lateral eschiva`. `duel script-help` sikavel i čhib; i pagina si la jek editori.
-- **WebAssembly:** sako čhib savi kompilil ando WASM. O kontrakto si ando [BOT-WASM.md](../BOT-WASM.md).
+- **WebAssembly:** sako čhib savi kompilil ando WASM. O kontrakto si ando [BOT-WASM.md](BOT-WASM.md).
 
 ## Linija le komandengiri
 

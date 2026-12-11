@@ -69,6 +69,6 @@
     new MutationObserver(list => { for (const m of list) { if (m.type === "characterData") text(m.target); else if (m.type === "attributes") attrs(m.target); else for (const n of m.addedNodes) walk(n); } })
       .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["aria-label", "placeholder", "title"] });
   }
-  window.turnirI18n = { T, lang: () => lang };
+  window.turnirI18n = { T, lang: () => lang, say: l => SAYD[l] || null };
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
 })();

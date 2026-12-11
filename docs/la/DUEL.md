@@ -44,7 +44,7 @@ Nihil horum adhuc a lusoribus caecis vel surdocaecis temptatum est; est prima pr
 ## Boti
 
 - **Script:** index regularum formae `când pericol și eschiva == 0 : lateral eschiva`. `duel script-help` linguam describit; pagina editorem habet.
-- **WebAssembly:** quaevis lingua quae in WASM compilat. Pactum in [BOT-WASM.md](../BOT-WASM.md) est.
+- **WebAssembly:** quaevis lingua quae in WASM compilat. Pactum in [BOT-WASM.md](BOT-WASM.md) est.
 
 ## Linea mandatorum
 

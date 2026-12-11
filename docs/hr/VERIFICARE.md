@@ -23,5 +23,5 @@ TURNIR je napravljen tako da ne moraš vjerovati nikome: ni organizatoru, ni pos
 - Naredbu `keygen` na Windowsu (kompilira se, nije pokrenuta).
 - Zvuk, komentatora i vibracije, s igračima kojima trebaju.
 
-Otvorena pitanja nalaze se u [ISSUES.md](../ISSUES.md).
+Otvorena pitanja nalaze se u [ISSUES.md](ISSUES.md).
 <!-- traducere: hr=automat -->

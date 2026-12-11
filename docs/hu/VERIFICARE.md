@@ -23,6 +23,6 @@ A TURNIR úgy készült, hogy ne kelljen elhinned senkinek: sem a szervezőnek, 
 - A `keygen` parancs Windowson (lefordul, de nem futtatták).
 - A hang, a kommentátor és a rezgések olyan játékosokkal, akiknek szükségük van rájuk.
 
-A nyitott problémák az [../ISSUES.md](../ISSUES.md) fájlban vannak.
+A nyitott problémák az [ISSUES.md](ISSUES.md) fájlban vannak.
 
 <!-- traducere: hu=automat -->

@@ -1,0 +1,12 @@
+{
+ "start": "{a} maškar {b}. Cinavel o meči.",
+ "hit": "{n} si ladino.",
+ "last": "{n} si ladino thaj ačhol the jekh dživdipen.",
+ "dodge": "{n} našel avri.",
+ "round": "{n} lel o raundo. Skori {x} ko {y}.",
+ "drawn": "Ni kon ni lel kado raundo. Skori {x} ko {y}.",
+ "point": "Avel jekh raundo e mečosko vaš {n}.",
+ "comeback": "{n} irinel o raundo katar o paluno dživdipen!",
+ "win": "{n} lel o meči, {x} ko {y}.",
+ "tie": "O meči agorisarel barabar, {x} ko {y}."
+}

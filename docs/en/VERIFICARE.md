@@ -23,6 +23,6 @@ TURNIR is built so that you do not have to trust anyone: not the organiser, not 
 - The `keygen` command on Windows (it compiles, but has not been run).
 - The sound, the announcer and the vibrations, with players who need them.
 
-Open issues are in [ISSUES.md](../ISSUES.md).
+Open issues are in [ISSUES.md](ISSUES.md).
 
 <!-- traducere: en=automat -->

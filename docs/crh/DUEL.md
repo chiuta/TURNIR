@@ -44,7 +44,7 @@ Bularnıñ hiç biri daha körmez yaki kör-keñ oyuncılar tarafından sınalma
 ## Botlar
 
 - **Skript:** `când pericol și eschiva == 0 : lateral eschiva` kibi qayda cedveli. `duel script-help` lisanını añlata; sayfada redaktor bar.
-- **WebAssembly:** WASM'ğa derlengen er lisan. Şartnâme [BOT-WASM.md](../BOT-WASM.md) içinde.
+- **WebAssembly:** WASM'ğa derlengen er lisan. Şartnâme [BOT-WASM.md](BOT-WASM.md) içinde.
 
 ## Komanda satırı
 

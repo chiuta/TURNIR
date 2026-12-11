@@ -44,7 +44,7 @@
 ## Ботови
 
 - **Скрипта:** список од правила од обликот `când pericol și eschiva == 0 : lateral eschiva`. `duel script-help` го опишува јазикот; страницата има уредувач.
-- **WebAssembly:** кој било јазик што се компајлира во WASM. Договорот е во [BOT-WASM.md](../BOT-WASM.md).
+- **WebAssembly:** кој било јазик што се компајлира во WASM. Договорот е во [BOT-WASM.md](BOT-WASM.md).
 
 ## Командна линија
 

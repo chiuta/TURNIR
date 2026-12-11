@@ -1,0 +1,12 @@
+{
+ "start": "{a} contra {b}. Începe meciul.",
+ "hit": "{n} este lovit.",
+ "last": "{n} este lovit și rămâne cu o singură viață.",
+ "dodge": "Eschivă a lui {n}.",
+ "round": "Runda este a lui {n}. Scor {x} la {y}.",
+ "drawn": "Rundă fără învingător. Scor {x} la {y}.",
+ "point": "Urmează o rundă de meci pentru {n}.",
+ "comeback": "{n} întoarce runda de la o singură viață!",
+ "win": "{n} câștigă meciul, {x} la {y}.",
+ "tie": "Meciul se încheie la egalitate, {x} la {y}."
+}

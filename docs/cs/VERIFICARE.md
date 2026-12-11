@@ -23,6 +23,6 @@ TURNIR je udělaný tak, aby nebylo nutné nikomu věřit: ani pořadateli, ani 
 - Příkaz `keygen` ve Windows (kompiluje se, nebyl spuštěn).
 - Zvuk, hlasatele a vibrace s hráči, kteří je potřebují.
 
-Otevřené problémy jsou v [ISSUES.md](../ISSUES.md).
+Otevřené problémy jsou v [ISSUES.md](ISSUES.md).
 
 <!-- traducere: cs=automat -->

@@ -1,0 +1,12 @@
+{
+ "start": "{a} kundër {b}. Starton ndeshja.",
+ "hit": "{n} goditet.",
+ "last": "{n} goditet dhe mbetet me jetën e fundit.",
+ "dodge": "{n} shmanget.",
+ "round": "Raundin e merr {n}. Rezultati {x} me {y}.",
+ "drawn": "Raund pa fitues. Rezultati {x} me {y}.",
+ "point": "Vjen raundi i ndeshjes për {n}.",
+ "comeback": "{n} e kthen raundin nga jeta e fundit!",
+ "win": "{n} fiton ndeshjen, {x} me {y}.",
+ "tie": "Ndeshja mbaron e barabartë, {x} me {y}."
+}

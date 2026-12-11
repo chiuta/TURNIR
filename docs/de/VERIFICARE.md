@@ -23,5 +23,5 @@ TURNIR ist so gebaut, dass du niemandem glauben musst: weder dem Veranstalter no
 - Der Befehl `keygen` unter Windows (kompiliert, wurde nicht ausgeführt).
 - Ton, Kommentator und Vibrationen, mit Spielern, die sie brauchen.
 
-Die offenen Probleme stehen in [ISSUES.md](../ISSUES.md).
+Die offenen Probleme stehen in [ISSUES.md](ISSUES.md).
 <!-- traducere: de=automat -->

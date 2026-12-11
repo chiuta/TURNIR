@@ -23,5 +23,5 @@ TURNIR est conçu pour qu'il ne soit pas nécessaire de croire qui que ce soit :
 - La commande `keygen` sous Windows (elle compile, elle n'a pas été exécutée).
 - Le son, le commentateur et les vibrations, avec des joueurs qui en ont besoin.
 
-Les problèmes ouverts sont dans [ISSUES.md](../ISSUES.md).
+Les problèmes ouverts sont dans [ISSUES.md](ISSUES.md).
 <!-- traducere: fr=automat -->

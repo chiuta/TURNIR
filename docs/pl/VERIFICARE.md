@@ -23,6 +23,6 @@ TURNIR jest zrobiony tak, żeby nie trzeba było nikomu wierzyć: ani organizato
 - Polecenia `keygen` w Windows (kompiluje się, nie zostało uruchomione).
 - Dźwięku, komentatora i wibracji, z graczami, którzy ich potrzebują.
 
-Otwarte problemy są w [ISSUES.md](../ISSUES.md).
+Otwarte problemy są w [ISSUES.md](ISSUES.md).
 
 <!-- traducere: pl=automat -->

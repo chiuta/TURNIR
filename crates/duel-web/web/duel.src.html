@@ -689,7 +689,28 @@ const SAY = {
   en: { start: (a, b) => a + " against " + b + ". The match begins.", hit: n => n + " is hit.", last: n => n + " is hit and is down to the last life.", dodge: n => n + " dodges.", round: (n, x, y) => n + " takes the round. Score " + x + " to " + y + ".", drawn: (x, y) => "No winner this round. Score " + x + " to " + y + ".", point: n => "Match round coming up for " + n + ".", comeback: n => n + " turns the round around from the last life!", win: (n, x, y) => n + " wins the match, " + x + " to " + y + ".", tie: (x, y) => "The match ends level, " + x + " to " + y + "." },
   hu: { start: (a, b) => a + " " + b + " ellen. Kezdődik a mérkőzés.", hit: n => n + " találatot kapott.", last: n => n + " találatot kapott, egyetlen élete maradt.", dodge: n => n + " kitért.", round: (n, x, y) => "A kört " + n + " nyerte. Az állás " + x + ", " + y + ".", drawn: (x, y) => "A körnek nincs győztese. Az állás " + x + ", " + y + ".", point: n => "Meccskör következik, " + n + " javára.", comeback: n => n + " egyetlen élettel fordította meg a kört!", win: (n, x, y) => n + " megnyerte a mérkőzést, " + x + ", " + y + ".", tie: (x, y) => "A mérkőzés döntetlen, " + x + ", " + y + "." },
 };
-const VOICE = { ro: "ro-RO", en: "en-US", hu: "hu-HU" };
+const VOICE = { ro: "ro-RO", en: "en-US", hu: "hu-HU", crh: "tr-TR", rue: "uk-UA", rmy: "ro-RO", yi: "he-IL", la: "it-IT" };
+const sayCache = {};
+function speakLang(ui) {
+  if (ui === "ro" || ui === "en" || ui === "hu") return ui;
+  try {
+    const vs = speechSynthesis.getVoices(), want = (VOICE[ui] || ui).toLowerCase().split("-")[0];
+    if (vs.length && !vs.some(x => x.lang.toLowerCase().replace("_", "-").startsWith(want))) return "en";
+  } catch (e) {}
+  return window.turnirI18n && turnirI18n.say(ui) ? ui : "en";
+}
+function sayFor(code) {
+  const t = window.turnirI18n && turnirI18n.say(code);
+  if (!t) return SAY[code] || SAY.en;
+  if (sayCache[code]) return sayCache[code];
+  return (sayCache[code] = {
+    start: (a, b) => t.start.replace("{a}", a).replace("{b}", b),
+    hit: n => t.hit.replace("{n}", n), last: n => t.last.replace("{n}", n), dodge: n => t.dodge.replace("{n}", n),
+    round: (n, x, y) => t.round.replace("{n}", n).replace("{x}", x).replace("{y}", y),
+    drawn: (x, y) => t.drawn.replace("{x}", x).replace("{y}", y), point: n => t.point.replace("{n}", n),
+    comeback: n => t.comeback.replace("{n}", n), win: (n, x, y) => t.win.replace("{n}", n).replace("{x}", x).replace("{y}", y),
+    tie: (x, y) => t.tie.replace("{x}", x).replace("{y}", y) });
+}
 let cr = null;
 const said = [];
 function crainicReset() { cr = { score: [0, 0], low: [9, 9], started: false, over: false, dodge: 0 }; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
@@ -719,8 +740,8 @@ function crainicLines(v, L) {
 }
 function crainicFrame(v) {
   if (!v || !cr || !$("voice").checked) return;
-  // Crainicul vorbește română, engleză sau maghiară; în celelalte limbi ale interfeței rămâne pe engleză.
-  const ui = window.turnirI18n ? turnirI18n.lang() : "ro", lang = SAY[ui] ? ui : "en", lines = crainicLines(v, SAY[lang]);
+  // Crainicul vorbește în limba interfeței dacă browserul are o voce pentru ea; altfel rămâne pe engleză.
+  const ui = window.turnirI18n ? turnirI18n.lang() : "ro", sp = speakLang(ui), L = sayFor(sp), lines = crainicLines(v, L);
   for (const [prio, text] of lines) {
     said.push(text); if (said.length > 200) said.shift();
     const synth = window.speechSynthesis;
@@ -728,7 +749,7 @@ function crainicFrame(v) {
     // Un comentariu mărunt nu întrerupe și nu se adună la coadă; unul important îl întrerupe pe cel mărunt.
     if (synth.speaking && prio < 2) continue;
     if (synth.speaking && prio >= 2 && cr.prio < 2) synth.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = VOICE[lang] || "ro-RO"; u.rate = 1.15; cr.prio = prio;
+    const u = new SpeechSynthesisUtterance(text); u.lang = VOICE[sp] || sp; u.rate = 1.15; cr.prio = prio;
     try { synth.speak(u); } catch (e) {}
   }
 }

@@ -1,0 +1,12 @@
+{
+ "start": "{a} protiv {b}. Meč počinje.",
+ "hit": "{n} je pogođen.",
+ "last": "{n} je pogođen i ostaje s posljednjim životom.",
+ "dodge": "{n} izbjegava udarac.",
+ "round": "Rundu osvaja {n}. Rezultat {x} prema {y}.",
+ "drawn": "Runda bez pobjednika. Rezultat {x} prema {y}.",
+ "point": "Slijedi odlučujuća runda za {n}.",
+ "comeback": "{n} preokreće rundu s posljednjim životom!",
+ "win": "{n} osvaja meč, {x} prema {y}.",
+ "tie": "Meč završava neriješeno, {x} prema {y}."
+}

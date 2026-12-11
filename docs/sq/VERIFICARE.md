@@ -23,5 +23,5 @@ TURNIR është bërë në mënyrë që të mos duhet t'i besosh askujt: as organ
 - Komanda `keygen` në Windows (kompilohet, nuk është ekzekutuar).
 - Zëri, komentatori dhe dridhjet, me lojtarë që kanë nevojë për to.
 
-Problemet e hapura janë në [../ISSUES.md](../ISSUES.md).
+Problemet e hapura janë në [ISSUES.md](ISSUES.md).
 <!-- traducere: sq=automat -->

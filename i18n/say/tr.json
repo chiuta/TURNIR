@@ -1,0 +1,12 @@
+{
+ "start": "{a} karşı {b}. Maç başlıyor.",
+ "hit": "{n} vuruldu.",
+ "last": "{n} vuruldu ve son canına düştü.",
+ "dodge": "{n} kaçtı.",
+ "round": "Raundu {n} aldı. Skor {x} {y}.",
+ "drawn": "Bu raundun galibi yok. Skor {x} {y}.",
+ "point": "{n} için maç raundu geliyor.",
+ "comeback": "{n} son canından raundu çevirdi!",
+ "win": "Maçı {n} kazandı, {x} {y}.",
+ "tie": "Maç berabere bitti, {x} {y}."
+}

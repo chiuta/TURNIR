@@ -1,0 +1,12 @@
+{
+ "start": "{a} ve {b} qarşı-qarşıya. Maç başlana.",
+ "hit": "{n} urıldı.",
+ "last": "{n} urıldı ve soñki canında qaldı.",
+ "dodge": "{n} qaçtı.",
+ "round": "Raundnı {n} aldı. Hesap {x} {y}.",
+ "drawn": "Bu raundnıñ ğalibi yoq. Hesap {x} {y}.",
+ "point": "{n} içün maç raundı kele.",
+ "comeback": "{n} soñki canından raundnı çevirdi!",
+ "win": "Maçnı {n} qazandı, {x} {y}.",
+ "tie": "Maç beraberlik ile bitti, {x} {y}."
+}

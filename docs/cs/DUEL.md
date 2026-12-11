@@ -44,7 +44,7 @@ Nic z toho dosud nevyzkoušeli nevidomí hráči ani hráči s hluchoslepotou; j
 ## Boti
 
 - **Skript:** seznam pravidel ve tvaru `când pericol și eschiva == 0 : lateral eschiva`. `duel script-help` popisuje jazyk; stránka má editor.
-- **WebAssembly:** libovolný jazyk, který se kompiluje do WASM. Smlouva je v [BOT-WASM.md](../BOT-WASM.md).
+- **WebAssembly:** libovolný jazyk, který se kompiluje do WASM. Smlouva je v [BOT-WASM.md](BOT-WASM.md).
 
 ## Příkazová řádka
 

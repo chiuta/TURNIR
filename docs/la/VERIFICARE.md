@@ -23,5 +23,5 @@ TURNIR ita factum est ut nemini credere necesse sit: neque ordinatori, neque ser
 - Mandatum `keygen` in Windows (compilatur, non cucurrit).
 - Sonus, praeco et vibrationes, cum lusoribus qui eis egent.
 
-Quaestiones apertae in [ISSUES.md](../ISSUES.md) sunt.
+Quaestiones apertae in [ISSUES.md](ISSUES.md) sunt.
 <!-- traducere: la=automat -->

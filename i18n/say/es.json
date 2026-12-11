@@ -1,0 +1,12 @@
+{
+ "start": "{a} contra {b}. Comienza el partido.",
+ "hit": "{n} recibe un golpe.",
+ "last": "{n} recibe un golpe y se queda con una sola vida.",
+ "dodge": "Esquiva de {n}.",
+ "round": "La ronda es para {n}. Marcador {x} a {y}.",
+ "drawn": "Ronda sin ganador. Marcador {x} a {y}.",
+ "point": "Se acerca una ronda decisiva para {n}.",
+ "comeback": "¡{n} da la vuelta a la ronda desde su última vida!",
+ "win": "{n} gana el partido, {x} a {y}.",
+ "tie": "El partido termina en empate, {x} a {y}."
+}

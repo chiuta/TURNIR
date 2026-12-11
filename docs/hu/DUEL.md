@@ -44,7 +44,7 @@ Ezeket még nem próbálták ki látássérült vagy siketvak játékosok; ez eg
 ## Botok
 
 - **Szkript:** szabályok listája `când pericol și eschiva == 0 : lateral eschiva` alakban. A `duel script-help` leírja a nyelvet; az oldalon van szerkesztő.
-- **WebAssembly:** bármely nyelv, amely WASM-ra fordít. A szerződés a [../BOT-WASM.md](../BOT-WASM.md) fájlban van.
+- **WebAssembly:** bármely nyelv, amely WASM-ra fordít. A szerződés a [BOT-WASM.md](BOT-WASM.md) fájlban van.
 
 ## Parancssor
 

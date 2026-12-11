@@ -23,6 +23,6 @@ TURNIR hiç kimge inanmaq kerek olmasın dep yapılğan: ne teşkilâtçığa, n
 - Windows'ta `keygen` komandası (derlene, amma çalıştırılmadı).
 - Ses, diktor ve titreşimler, olarğa muhtac oyuncılar ile.
 
-Açıq meseleler [ISSUES.md](../ISSUES.md) içinde.
+Açıq meseleler [ISSUES.md](ISSUES.md) içinde.
 
 <!-- traducere: crh=automat -->

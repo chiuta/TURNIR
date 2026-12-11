@@ -44,7 +44,7 @@ Handicap (mniej żyć dla jednej strony), draft zasad (przegrany rundy wybiera m
 ## Boty
 
 - **Skrypt:** lista reguł w postaci `când pericol și eschiva == 0 : lateral eschiva`. `duel script-help` opisuje język; strona ma edytor.
-- **WebAssembly:** dowolny język kompilujący się do WASM. Kontrakt jest w [BOT-WASM.md](../BOT-WASM.md).
+- **WebAssembly:** dowolny język kompilujący się do WASM. Kontrakt jest w [BOT-WASM.md](BOT-WASM.md).
 
 ## Wiersz poleceń
 

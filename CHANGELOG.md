@@ -2,6 +2,11 @@
 
 Detaliile și măsurătorile fiecărei versiuni sunt în README.
 
+## 0.10.2 — 2026-12-11
+- Mesajele de eroare ale serverului (103 texte) sunt traduse în cele 27 de limbi.
+- Crainicul vorbește în limba interfeței (27 de limbi) când browserul are o voce pentru ea; altfel rămâne pe engleză.
+- `BOT-WASM.md` și `ISSUES.md` sunt traduse în 26 de limbi (traduceri asistate de inteligență artificială, nerevăzute de vorbitori nativi).
+
 ## 0.10.1 — 2026-12-11
 - Interfața, pagina de prezentare, README-ul și documentația în 27 de limbi (traduceri asistate de inteligență artificială, nerevăzute de vorbitori nativi). Traducerile interfeței stau acum în `i18n/app/<cod>.json`, iar `i18n.js` este generat.
 - Pagina de prezentare este `index.html` din rădăcină, servită la turnir.chiuta.ro.

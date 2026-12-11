@@ -44,7 +44,7 @@ Asnjëra prej tyre nuk është provuar ende nga lojtarë të verbër ose me shur
 ## Bote
 
 - **Skript:** një listë rregullash të formës `când pericol și eschiva == 0 : lateral eschiva`. `duel script-help` përshkruan gjuhën; faqja ka një editor.
-- **WebAssembly:** çdo gjuhë që kompilohet në WASM. Kontrata është te [../BOT-WASM.md](../BOT-WASM.md).
+- **WebAssembly:** çdo gjuhë që kompilohet në WASM. Kontrata është te [BOT-WASM.md](BOT-WASM.md).
 
 ## Vija e komandës
 

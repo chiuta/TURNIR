@@ -1,0 +1,12 @@
+{
+ "start": "{a} proti {b}. Zápas začíná.",
+ "hit": "{n} je zasažen.",
+ "last": "{n} je zasažen a zbývá mu poslední život.",
+ "dodge": "{n} uhýbá.",
+ "round": "Kolo vyhrává {n}. Skóre {x} ku {y}.",
+ "drawn": "Kolo bez vítěze. Skóre {x} ku {y}.",
+ "point": "{n} má před sebou zápasové kolo.",
+ "comeback": "{n} otáčí kolo z posledního života!",
+ "win": "{n} vyhrává zápas, {x} ku {y}.",
+ "tie": "Zápas končí remízou, {x} ku {y}."
+}

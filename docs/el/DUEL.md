@@ -44,7 +44,7 @@
 ## Bots
 
 - **Script:** μια λίστα κανόνων της μορφής `când pericol și eschiva == 0 : lateral eschiva`. Το `duel script-help` περιγράφει τη γλώσσα· η σελίδα έχει επεξεργαστή.
-- **WebAssembly:** οποιαδήποτε γλώσσα μεταγλωττίζεται σε WASM. Το συμβόλαιο βρίσκεται στο [BOT-WASM.md](../BOT-WASM.md).
+- **WebAssembly:** οποιαδήποτε γλώσσα μεταγλωττίζεται σε WASM. Το συμβόλαιο βρίσκεται στο [BOT-WASM.md](BOT-WASM.md).
 
 ## Γραμμή εντολών
 

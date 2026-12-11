@@ -44,7 +44,7 @@ Aucune de ces options n'a encore été essayée par des joueurs aveugles ou sour
 ## Bots
 
 - **Script :** une liste de règles de la forme `când pericol și eschiva == 0 : lateral eschiva`. `duel script-help` décrit le langage ; la page a un éditeur.
-- **WebAssembly :** n'importe quel langage qui compile en WASM. Le contrat est dans [BOT-WASM.md](../BOT-WASM.md).
+- **WebAssembly :** n'importe quel langage qui compile en WASM. Le contrat est dans [BOT-WASM.md](BOT-WASM.md).
 
 ## Ligne de commande
 

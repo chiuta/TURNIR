@@ -44,7 +44,7 @@
 ## Боты
 
 - **Скрипт:** список правил вида `când pericol și eschiva == 0 : lateral eschiva`. `duel script-help` описывает язык; на странице есть редактор.
-- **WebAssembly:** любой язык, который компилируется в WASM. Контракт описан в [BOT-WASM.md](../BOT-WASM.md).
+- **WebAssembly:** любой язык, который компилируется в WASM. Контракт описан в [BOT-WASM.md](BOT-WASM.md).
 
 ## Командная строка
 

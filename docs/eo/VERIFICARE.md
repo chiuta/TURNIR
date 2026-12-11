@@ -23,5 +23,5 @@ TURNIR estas farita tiel, ke ne necesas kredi iun: nek la organizanton, nek la s
 - La komandon `keygen` en Windows (ĝi kompilas, sed ne estis ruligita).
 - La sonon, la rakontanton kaj la vibrojn, kun ludantoj kiuj bezonas ilin.
 
-La malfermitaj problemoj estas en [ISSUES.md](../ISSUES.md).
+La malfermitaj problemoj estas en [ISSUES.md](ISSUES.md).
 <!-- traducere: eo=automat -->

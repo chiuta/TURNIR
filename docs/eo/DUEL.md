@@ -44,7 +44,7 @@ Neniu el ĉi tiuj ankoraŭ estis provita de blindaj aŭ surdblindaj ludantoj; il
 ## Robotoj
 
 - **Skripto:** listo de reguloj de la formo `când pericol și eschiva == 0 : lateral eschiva`. `duel script-help` priskribas la lingvon; la paĝo havas redaktilon.
-- **WebAssembly:** ajna lingvo, kiu kompilas al WASM. La kontrakto estas en [BOT-WASM.md](../BOT-WASM.md).
+- **WebAssembly:** ajna lingvo, kiu kompilas al WASM. La kontrakto estas en [BOT-WASM.md](BOT-WASM.md).
 
 ## Komandlinio
 

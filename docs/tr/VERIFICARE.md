@@ -23,5 +23,5 @@ TURNIR, kimseye inanmana gerek kalmayacak biçimde yapılmıştır: ne organizat
 - Windows'ta `keygen` komutu (derleniyor, çalıştırılmadı).
 - Ses, spiker ve titreşimler, onlara ihtiyacı olan oyuncularla.
 
-Açık sorunlar [ISSUES.md](../ISSUES.md) içindedir.
+Açık sorunlar [ISSUES.md](ISSUES.md) içindedir.
 <!-- traducere: tr=automat -->

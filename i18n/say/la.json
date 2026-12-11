@@ -1,0 +1,12 @@
+{
+ "start": "{a} contra {b}. Certamen incipit.",
+ "hit": "{n} ictus est.",
+ "last": "{n} ictus est et una vita ei restat.",
+ "dodge": "{n} vitat ictum.",
+ "round": "{n} circuitum vincit. Numerus {x} ad {y}.",
+ "drawn": "Circuitus sine victore. Numerus {x} ad {y}.",
+ "point": "Circuitus decretorius pro {n} appropinquat.",
+ "comeback": "{n} circuitum ab ultima vita invertit!",
+ "win": "{n} certamen vincit, {x} ad {y}.",
+ "tie": "Certamen aequo numero finitur, {x} ad {y}."
+}

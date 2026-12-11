@@ -1,0 +1,12 @@
+{
+ "start": "{a} against {b}. The match begins.",
+ "hit": "{n} is hit.",
+ "last": "{n} is hit and is down to the last life.",
+ "dodge": "{n} dodges.",
+ "round": "{n} takes the round. Score {x} to {y}.",
+ "drawn": "No winner this round. Score {x} to {y}.",
+ "point": "Match round coming up for {n}.",
+ "comeback": "{n} turns the round around from the last life!",
+ "win": "{n} wins the match, {x} to {y}.",
+ "tie": "The match ends level, {x} to {y}."
+}

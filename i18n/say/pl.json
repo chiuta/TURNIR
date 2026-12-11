@@ -1,0 +1,12 @@
+{
+ "start": "{a} przeciwko {b}. Mecz się zaczyna.",
+ "hit": "{n} dostaje trafienie.",
+ "last": "{n} dostaje trafienie i zostaje mu ostatnie życie.",
+ "dodge": "{n} robi unik.",
+ "round": "Rundę wygrywa {n}. Wynik {x} do {y}.",
+ "drawn": "Runda bez zwycięzcy. Wynik {x} do {y}.",
+ "point": "{n} ma przed sobą piłkę meczową.",
+ "comeback": "{n} odwraca rundę z ostatniego życia!",
+ "win": "{n} wygrywa mecz, {x} do {y}.",
+ "tie": "Mecz kończy się remisem, {x} do {y}."
+}

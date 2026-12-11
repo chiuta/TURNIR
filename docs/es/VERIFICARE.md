@@ -23,5 +23,5 @@ TURNIR está hecho para que no haga falta creer a nadie: ni al organizador, ni a
 - El comando `keygen` en Windows (compila, no se ha ejecutado).
 - El sonido, el locutor y las vibraciones, con jugadores que los necesitan.
 
-Los problemas abiertos están en [ISSUES.md](../ISSUES.md).
+Los problemas abiertos están en [ISSUES.md](ISSUES.md).
 <!-- traducere: es=automat -->

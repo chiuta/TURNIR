@@ -1,0 +1,12 @@
+{
+ "start": "{a} kontraŭ {b}. La matĉo komenciĝas.",
+ "hit": "{n} estas trafita.",
+ "last": "{n} estas trafita kaj restas kun nur unu vivo.",
+ "dodge": "{n} deviĝas.",
+ "round": "{n} gajnas la raŭndon. Poentaro {x} kontraŭ {y}.",
+ "drawn": "Neniu gajnas ĉi tiun raŭndon. Poentaro {x} kontraŭ {y}.",
+ "point": "Matĉa raŭndo venas por {n}.",
+ "comeback": "{n} renversas la raŭndon de la lasta vivo!",
+ "win": "{n} gajnas la matĉon, {x} kontraŭ {y}.",
+ "tie": "La matĉo finiĝas egale, {x} kontraŭ {y}."
+}

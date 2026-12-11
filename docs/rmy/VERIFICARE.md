@@ -23,5 +23,5 @@ TURNIR si kerdo aise kaj te na ovel nužno te pačas ni kones: ni o organizatoro
 - I komanda `keygen` pe Windows (kompilil, ni sas pherdi).
 - O zuvlo, o anunciatori the e vibraciji, le khelutnenca save si len nužno.
 
-E phare probleme putarde si ando [ISSUES.md](../ISSUES.md).
+E phare probleme putarde si ando [ISSUES.md](ISSUES.md).
 <!-- traducere: rmy=automat -->

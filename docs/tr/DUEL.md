@@ -44,7 +44,7 @@ Bunların hiçbiri henüz görme engelli ya da hem görme hem işitme engelli oy
 ## Botlar
 
 - **Script:** `când pericol și eschiva == 0 : lateral eschiva` biçiminde bir kural listesi. `duel script-help` dili anlatır; sayfada bir düzenleyici vardır.
-- **WebAssembly:** WASM'a derlenen her dil. Sözleşme [BOT-WASM.md](../BOT-WASM.md) içindedir.
+- **WebAssembly:** WASM'a derlenen her dil. Sözleşme [BOT-WASM.md](BOT-WASM.md) içindedir.
 
 ## Komut satırı
 

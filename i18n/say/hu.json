@@ -1,0 +1,12 @@
+{
+ "start": "{a} {b} ellen. Kezdődik a mérkőzés.",
+ "hit": "{n} találatot kapott.",
+ "last": "{n} találatot kapott, egyetlen élete maradt.",
+ "dodge": "{n} kitért.",
+ "round": "A kört {n} nyerte. Az állás {x}, {y}.",
+ "drawn": "A körnek nincs győztese. Az állás {x}, {y}.",
+ "point": "Meccskör következik, {n} javára.",
+ "comeback": "{n} egyetlen élettel fordította meg a kört!",
+ "win": "{n} megnyerte a mérkőzést, {x}, {y}.",
+ "tie": "A mérkőzés döntetlen, {x}, {y}."
+}

@@ -29,11 +29,30 @@ for code in langs["order"]:
         elif (k[:1] == " ") != (b[:1] == " ") or (k[-1:] == " ") != (b[-1:] == " "):
             problems.append(f"{code}: textul {i} nu păstrează spațiul de la margine: {b!r}")
     TR[code] = t
+# Mesajele de eroare ale serverului (i18n/err) și replicile crainicului (i18n/say) se adaugă la cele ale interfeței.
+ek = J("i18n", "err", "keys.json")
+SAYD, slot = {}, lambda s: sorted(re.findall(r"\$\d", s))
+for code in list(TR):
+    ep = os.path.join(ROOT, "i18n", "err", code + ".json")
+    e = json.load(open(ep, encoding="utf-8")) if os.path.exists(ep) else None
+    if e is not None:
+        if len(e["d"]) != len(ek["d"]) or len(e["r"]) != len(ek["r_ro"]):
+            problems.append(f"{code}: erori {len(e['d'])}/{len(ek['d'])} texte, {len(e['r'])}/{len(ek['r_ro'])} tipare"); continue
+        for i, (a, b) in enumerate(zip(ek["r_ro"], e["r"])):
+            if slot(a) != slot(b): problems.append(f"{code}: eroarea-tipar {i} are alte locuri variabile: {b!r}")
+    TR[code]["d"] = TR[code]["d"] + (e["d"] if e else [""] * len(ek["d"]))
+    TR[code]["r"] = TR[code]["r"] + (e["r"] if e else [""] * len(ek["r_ro"]))
+for code in langs["order"]:
+    sp = os.path.join(ROOT, "i18n", "say", code + ".json")
+    if os.path.exists(sp):
+        sj = json.load(open(sp, encoding="utf-8"))
+        if sorted(sj) != sorted(J("i18n", "say", "en.json")): problems.append(f"{code}: replicile crainicului nu au aceleași chei")
+        SAYD[code] = sj
 if problems:
     print("\n".join(problems)); sys.exit(1)
 names = {c: langs["names"][c] for c in langs["order"] if c == "ro" or c in TR}
-data = ("const LANGS = " + json.dumps(names, ensure_ascii=False) + ";\n  const RTL = " + json.dumps(langs["rtl"]) + ";\n  const K = " + json.dumps(keys["d"], ensure_ascii=False)
-        + ";\n  const RX = [" + ", ".join("/" + src + "/" + fl for src, fl in keys["r"]) + "];\n  const TR = " + json.dumps(TR, ensure_ascii=False, separators=(",", ":")) + ";")
+data = ("const LANGS = " + json.dumps(names, ensure_ascii=False) + ";\n  const RTL = " + json.dumps(langs["rtl"]) + ";\n  const K = " + json.dumps(keys["d"] + ek["d"], ensure_ascii=False)
+        + ";\n  const RX = [" + ", ".join("/" + src + "/" + fl for src, fl in keys["r"] + ek["r"]) + "];\n  const SAYD = " + json.dumps(SAYD, ensure_ascii=False, separators=(",", ":")) + ";\n  const TR = " + json.dumps(TR, ensure_ascii=False, separators=(",", ":")) + ";")
 src = open(os.path.join(ROOT, "crates", "turnir-cli", "web", "i18n.src.js"), encoding="utf-8").read()
 assert src.count("/*I18N_DATA*/") == 1 and "</script" not in data
 out = src.replace("/*I18N_DATA*/", data)

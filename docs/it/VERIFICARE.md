@@ -23,5 +23,5 @@ TURNIR è fatto in modo che non serva credere a nessuno: né all'organizzatore, 
 - Il comando `keygen` su Windows (compila, non è stato eseguito).
 - Il suono, il telecronista e le vibrazioni, con giocatori che ne hanno bisogno.
 
-I problemi aperti sono in [ISSUES.md](../ISSUES.md).
+I problemi aperti sono in [ISSUES.md](ISSUES.md).
 <!-- traducere: it=automat -->

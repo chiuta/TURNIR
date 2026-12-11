@@ -23,6 +23,6 @@ O TURNIR foi feito para que não seja preciso acreditar em ninguém: nem no orga
 - O comando `keygen` no Windows (compila, não foi executado).
 - O som, o locutor e as vibrações, com jogadores que precisam deles.
 
-Os problemas em aberto estão em [../ISSUES.md](../ISSUES.md).
+Os problemas em aberto estão em [ISSUES.md](ISSUES.md).
 
 <!-- traducere: pt=automat -->

@@ -44,7 +44,7 @@ Nijedno od toga još nisu isprobali slijepi igrači ni igrači s gluhoslijepoćo
 ## Botovi
 
 - **Skripta:** popis pravila oblika `când pericol și eschiva == 0 : lateral eschiva`. `duel script-help` opisuje jezik; stranica ima uređivač.
-- **WebAssembly:** bilo koji jezik koji se kompilira u WASM. Ugovor je u [BOT-WASM.md](../BOT-WASM.md).
+- **WebAssembly:** bilo koji jezik koji se kompilira u WASM. Ugovor je u [BOT-WASM.md](BOT-WASM.md).
 
 ## Naredbeni redak
 

@@ -44,7 +44,7 @@
 ## Բոտեր
 
 - **Սկրիպտ.** կանոնների ցանկ՝ `când pericol și eschiva == 0 : lateral eschiva` ձևով։ `duel script-help`-ը նկարագրում է լեզուն. էջն ունի խմբագիր։
-- **WebAssembly.** ցանկացած լեզու, որ կոմպիլյացվում է WASM-ի։ Պայմանագիրը [BOT-WASM.md](../BOT-WASM.md)-ում է։
+- **WebAssembly.** ցանկացած լեզու, որ կոմպիլյացվում է WASM-ի։ Պայմանագիրը [BOT-WASM.md](BOT-WASM.md)-ում է։
 
 ## Հրամանի տող
 

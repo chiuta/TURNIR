@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TURNIR — replay din cod QR</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1c1b19;--card:#fff;--line:#d9d6cd;--mute:#6d6a62;--acc:#0b6e4f;--acc-fg:#fff;--warn:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#141412;--fg:#ecebe6;--card:#1f1e1b;--line:#3a3833;--mute:#a09c92;--acc:#5fd3a6;--acc-fg:#0c1f17;--warn:#ff8a80}}
+body{margin:0;padding:1.2rem;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,sans-serif;max-width:34rem}
+h1{font-size:1.3rem;margin:0 0 .6rem}
+#msg{font-weight:600;margin:1rem 0}
+#msg.err{color:var(--warn)}
+.note{color:var(--mute);font-size:.92rem}
+input{font:inherit;padding:.55rem;border-radius:.5rem;border:1px solid var(--line);background:var(--card);color:var(--fg);letter-spacing:.2em;text-transform:uppercase;width:10rem}
+button{font:inherit;padding:.55rem 1rem;border-radius:.5rem;border:0;background:var(--acc);color:var(--acc-fg)}
+.hide{display:none}
+progress{width:100%}
+</style>
+</head>
+<body>
+<h1>Replay din cod QR</h1>
+<progress id="bar" max="1" value="0"></progress>
+<p id="msg" role="status">Se citește codul…</p>
+<div id="auth" class="hide"><p class="note">Pentru a trimite replay-ul la turneu, introdu codul tău personal de participant.</p><input id="code" maxlength="6" autocomplete="off"> <button id="go">Trimite</button></div>
+<div id="cam">
+  <p><button id="scan">Scanează cu camera</button></p>
+  <p id="camnote" class="note hide">Îndreaptă camera spre codul QR de pe ecranul de joc și ține telefonul drept.</p>
+  <video id="video" class="hide" playsinline muted style="width:100%;max-width:28rem;border-radius:.5rem"></video>
+</div>
+<p class="note">Rezultatul nu se ia din cod: serverul turneului resimulează meciul din intrările înregistrate.</p>
+<script src="/i18n.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const say = (t, err) => { $("msg").textContent = t; $("msg").className = err ? "err" : ""; };
+let payload = null, complete = false;
+async function inflate(u8) { const ds = new DecompressionStream("deflate-raw"), w = ds.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(ds.readable).arrayBuffer()); }
+async function submit() {
+  let token = "", code = "";
+  try { token = localStorage.getItem("turnir-token") || ""; code = localStorage.getItem("turnir-code") || ""; } catch (e) {}
+  if ($("code").value.trim()) code = $("code").value.trim().toUpperCase();
+  if (!token && !code) { $("auth").classList.remove("hide"); say("Replay complet. Mai e nevoie de codul tău."); return; }
+  say("Trimit replay-ul la turneu…");
+  const r = await fetch("/api/replay", { method: "POST", headers: { "Content-Type": "application/json", "X-Turnir-Token": token }, body: JSON.stringify({ match: payload.match, code: code || undefined, replay: payload.b64 }) });
+  const j = await r.json().catch(() => ({}));
+  if (r.ok) { say("Replay primit și resimulat de turneu. Scorul meciului a fost înregistrat."); $("auth").classList.add("hide"); try { localStorage.removeItem(payload.key); } catch (e) {} }
+  else { say(j.error || "Eroare " + r.status, true); if (r.status === 403) $("auth").classList.remove("hide"); }
+}
+// Primește o parte de replay (textul de după „#” din adresa codului). Întoarce true dacă partea e validă.
+async function handle(hash) {
+  const f = hash.split(".");
+  if (f.length !== 6 || !/^[0-9a-f]{6}$/.test(f[0]) || !/^[A-Za-z0-9_-]+$/.test(f[5])) { say("Acesta nu este un cod de replay DUEL.", true); return false; }
+  const [id, k, n, kind, mid, data] = [f[0], Number(f[1]), Number(f[2]), f[3], Number(f[4]), f[5]];
+  if (!(n >= 1 && n <= 40 && k >= 1 && k <= n)) { say("Cod invalid.", true); return false; }
+  const key = "turnir-qr-" + id;
+  let parts = {}; try { parts = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) {}
+  parts[k] = data; try { localStorage.setItem(key, JSON.stringify(parts)); } catch (e) { handle.mem = handle.mem || {}; handle.mem[key] = parts; }
+  if (handle.mem && handle.mem[key]) parts = Object.assign(handle.mem[key], parts);
+  const have = Object.keys(parts).length;
+  $("bar").max = n; $("bar").value = have;
+  if (have < n) { const missing = []; for (let i = 1; i <= n; i++) if (!parts[i]) missing.push(i); say("Am " + have + " din " + n + " coduri. Scanează-le și pe celelalte: " + missing.join(", ") + "."); return true; }
+  let all = ""; for (let i = 1; i <= n; i++) all += parts[i];
+  try {
+    let u8 = Uint8Array.from(atob(all.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+    if (kind === "z") { if (!window.DecompressionStream) throw new Error("Acest browser nu poate despacheta codul."); u8 = await inflate(u8); }
+    if (u8.length > 4 * 1024 * 1024) throw new Error("Replay prea mare.");
+    let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    payload = { match: mid, b64: btoa(s), key };
+  } catch (e) { say(e.message || "Cod deteriorat.", true); return true; }
+  complete = true; stopCam();
+  $("go").onclick = submit;
+  await submit();
+  return true;
+}
+
+// ---------- cititor QR propriu (octeți, nivel L, versiunile 1–20) ----------
+// Citește codurile făcute de pagina DUEL. Pașii: binarizare adaptivă, cele trei
+// repere de colț, transformare (afină, sau proiectivă când găsește reperul mic
+// din colțul al patrulea), citirea modulelor, corecție Reed–Solomon.
+const QR_EC = [null, [7, 1, 19, 0, 0], [10, 1, 34, 0, 0], [15, 1, 55, 0, 0], [20, 1, 80, 0, 0], [26, 1, 108, 0, 0], [18, 2, 68, 0, 0], [20, 2, 78, 0, 0], [24, 2, 97, 0, 0], [30, 2, 116, 0, 0], [18, 2, 68, 2, 69], [20, 4, 81, 0, 0], [24, 2, 92, 2, 93], [26, 4, 107, 0, 0], [30, 3, 115, 1, 116], [22, 5, 87, 1, 88], [24, 5, 98, 1, 99], [28, 1, 107, 5, 108], [30, 5, 120, 1, 121], [28, 3, 113, 4, 114], [28, 3, 107, 5, 108]];
+const QR_ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70], [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]];
+const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+{ let x = 1; for (let i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11D; } for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255]; }
+const gmul = (a, b) => (a && b ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0);
+const gdiv = (a, b) => (a ? GF_EXP[GF_LOG[a] + 255 - GF_LOG[b]] : 0);
+// Corectează un bloc Reed–Solomon pe loc; întoarce false dacă are prea multe erori.
+function rsCorrect(cw, nec) {
+  const n = cw.length, S = [];
+  let clean = true;
+  for (let j = 0; j < nec; j++) { let v = 0; for (let i = 0; i < n; i++) v = gmul(v, GF_EXP[j]) ^ cw[i]; S.push(v); if (v) clean = false; }
+  if (clean) return true;
+  // Berlekamp–Massey: polinomul care localizează erorile.
+  let C = [1], B = [1], L = 0, m = 1, b = 1;
+  for (let k = 0; k < nec; k++) {
+    let d = S[k];
+    for (let i = 1; i <= L; i++) d ^= gmul(C[i] || 0, S[k - i]);
+    if (!d) { m++; continue; }
+    const T = C.slice(), f = gdiv(d, b);
+    while (C.length < B.length + m) C.push(0);
+    for (let i = 0; i < B.length; i++) C[i + m] ^= gmul(f, B[i]);
+    if (2 * L <= k) { L = k + 1 - L; B = T; b = d; m = 1; } else m++;
+  }
+  if (L * 2 > nec) return false;
+  // Căutarea rădăcinilor: eroare la puterea p dacă C(α^−p) = 0.
+  const pos = [];
+  for (let p = 0; p < n; p++) { let v = 0; for (let i = L; i >= 0; i--) v = gmul(v, GF_EXP[(255 - p) % 255]) ^ (C[i] || 0); if (!v) pos.push(p); }
+  if (pos.length !== L) return false;
+  // Mărimile erorilor: sistemul liniar S_j = Σ e_k·α^(p_k·j), rezolvat prin eliminare.
+  const M = [];
+  for (let j = 0; j < L; j++) { const row = pos.map(p => GF_EXP[(p * j) % 255]); row.push(S[j]); M.push(row); }
+  for (let c = 0; c < L; c++) {
+    let r = c; while (r < L && !M[r][c]) r++;
+    if (r === L) return false;
+    [M[c], M[r]] = [M[r], M[c]];
+    const inv = gdiv(1, M[c][c]);
+    for (let i = c; i <= L; i++) M[c][i] = gmul(M[c][i], inv);
+    for (let q = 0; q < L; q++) if (q !== c && M[q][c]) { const f = M[q][c]; for (let i = c; i <= L; i++) M[q][i] ^= gmul(f, M[c][i]); }
+  }
+  for (let k = 0; k < L; k++) cw[n - 1 - pos[k]] ^= M[k][L];
+  for (let j = 0; j < nec; j++) { let v = 0; for (let i = 0; i < n; i++) v = gmul(v, GF_EXP[j]) ^ cw[i]; if (v) return false; }
+  return true;
+}
+// Harta modulelor de serviciu (repere, sincronizare, format, versiune) pentru o versiune.
+function qrFunction(ver) {
+  const n = 17 + 4 * ver, fn = Array.from({ length: n }, () => new Array(n).fill(false));
+  const set = (x, y) => { if (x >= 0 && x < n && y >= 0 && y < n) fn[y][x] = true; };
+  for (let i = 0; i < n; i++) { set(6, i); set(i, 6); }
+  for (const [cx, cy] of [[3, 3], [n - 4, 3], [3, n - 4]]) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) set(cx + dx, cy + dy);
+  const al = QR_ALIGN[ver];
+  al.forEach((cy, i) => al.forEach((cx, j) => { if ((i === 0 && j === 0) || (i === 0 && j === al.length - 1) || (i === al.length - 1 && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy); }));
+  for (let i = 0; i <= 8; i++) { set(8, i); set(i, 8); }
+  for (let i = 0; i < 8; i++) { set(n - 1 - i, 8); set(8, n - 1 - i); }
+  if (ver >= 7) for (let i = 0; i < 18; i++) { const a = n - 11 + i % 3, b = Math.floor(i / 3); set(a, b); set(b, a); }
+  return fn;
+}
+const QR_MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0, (x, y) => (x * y) % 2 + (x * y) % 3 === 0, (x, y) => ((x * y) % 2 + (x * y) % 3) % 2 === 0, (x, y) => ((x + y) % 2 + (x * y) % 3) % 2 === 0];
+// Din matricea de module (true = închis) la octeții mesajului; null dacă nu se poate.
+function qrRead(m, ver) {
+  const n = 17 + 4 * ver, e = QR_EC[ver];
+  // Formatul: nivelul L cu una dintre cele 8 măști, cea mai apropiată de biții citiți.
+  let got = 0;
+  const fb = (i, v) => { if (v) got |= 1 << i; };
+  for (let i = 0; i <= 5; i++) fb(i, m[i][8]);
+  fb(6, m[7][8]); fb(7, m[8][8]); fb(8, m[8][7]);
+  for (let i = 9; i < 15; i++) fb(i, m[8][14 - i]);
+  let mask = -1, best = 99;
+  for (let k = 0; k < 8; k++) {
+    const data = 8 | k; let rem = data;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+    let x = ((data << 10 | rem) ^ 0x5412) ^ got, d = 0;
+    while (x) { d += x & 1; x >>>= 1; }
+    if (d < best) { best = d; mask = k; }
+  }
+  if (best > 3) return null;
+  const fn = qrFunction(ver), total = e[1] * e[2] + e[3] * e[4] + e[0] * (e[1] + e[3]), all = new Uint8Array(total);
+  let i = 0;
+  for (let right = n - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++) {
+      const x = right - j, upward = ((right + 1) & 2) === 0, y = upward ? n - 1 - vert : vert;
+      if (!fn[y][x]) { if (i < total * 8 && (m[y][x] !== QR_MASKS[mask](x, y))) all[i >>> 3] |= 1 << (7 - (i & 7)); i++; }
+    }
+  }
+  const blocks = [];
+  for (const [cnt, len] of [[e[1], e[2]], [e[3], e[4]]]) for (let b = 0; b < cnt; b++) blocks.push({ len, cw: new Uint8Array(len + e[0]) });
+  let k = 0;
+  for (let c = 0; c < Math.max(e[2], e[4]); c++) for (const b of blocks) if (c < b.len) b.cw[c] = all[k++];
+  for (let c = 0; c < e[0]; c++) for (const b of blocks) b.cw[b.len + c] = all[k++];
+  const data = [];
+  for (const b of blocks) { if (!rsCorrect(b.cw, e[0])) return null; for (let c = 0; c < b.len; c++) data.push(b.cw[c]); }
+  let pos = 0;
+  const take = bits => { let v = 0; for (let q = 0; q < bits; q++, pos++) v = v << 1 | ((data[pos >>> 3] >>> (7 - (pos & 7))) & 1); return v; };
+  if (take(4) !== 4) return null;
+  const len = take(ver < 10 ? 8 : 16);
+  if (len > data.length - (ver < 10 ? 2 : 3)) return null;
+  const out = new Uint8Array(len);
+  for (let q = 0; q < len; q++) out[q] = take(8);
+  return out;
+}
+// Rezolvă transformarea proiectivă care duce patru puncte ale codului în patru puncte ale imaginii.
+function homography(src, dst) {
+  const A = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]); A.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]); }
+  for (let c = 0; c < 8; c++) {
+    let r = c; for (let q = c + 1; q < 8; q++) if (Math.abs(A[q][c]) > Math.abs(A[r][c])) r = q;
+    if (Math.abs(A[r][c]) < 1e-9) return null;
+    [A[c], A[r]] = [A[r], A[c]];
+    for (let q = 0; q < 8; q++) if (q !== c) { const f = A[q][c] / A[c][c]; for (let i = c; i < 9; i++) A[q][i] -= f * A[c][i]; }
+  }
+  const h = A.map((row, i) => row[8] / row[i]);
+  return (x, y) => { const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
+}
+// Imagine în tonuri de gri (lățime w, înălțime h) → textul codului QR sau null.
+function qrDecode(g, w, h) {
+  // Binarizare adaptivă: un pixel e închis dacă e sub media vecinătății lui.
+  const I = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += g[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + row; } }
+  const r = Math.max(8, Math.min(w, h) >> 3), bin = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+      const sum = I[y1 * (w + 1) + x1] - I[y0 * (w + 1) + x1] - I[y1 * (w + 1) + x0] + I[y0 * (w + 1) + x0];
+      bin[y * w + x] = g[y * w + x] * (x1 - x0) * (y1 - y0) < sum * 0.85 ? 1 : 0;
+    }
+  }
+  const dark = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < w && y < h && bin[y * w + x] === 1; };
+  // Reperele de colț: închis-deschis-închis-deschis-închis în raportul 1:1:3:1:1.
+  const ratio = runs => { const u = (runs[0] + runs[1] + runs[2] + runs[3] + runs[4]) / 7; return u >= 1 && [1, 1, 3, 1, 1].every((k, i) => Math.abs(runs[i] - k * u) < u * (k === 3 ? 1.1 : 0.75)) ? u : 0; };
+  // Verifică raportul pe o dreaptă prin (cx, cy) în direcția (dx, dy); întoarce [centru, modul] sau null.
+  const cross = (cx, cy, dx, dy) => {
+    if (!dark(cx, cy)) return null;
+    const runs = [0, 0, 0, 0, 0]; let a = 0, b = 0;
+    const lim = Math.max(w, h);
+    let t = 0; while (t < lim && dark(cx + dx * t, cy + dy * t)) t++; let p1 = t;
+    while (t < lim && !dark(cx + dx * t, cy + dy * t) && cx + dx * t < w && cy + dy * t < h) t++; runs[3] = t - p1; let p2 = t;
+    while (t < lim && dark(cx + dx * t, cy + dy * t)) t++; runs[4] = t - p2; b = t;
+    t = 1; while (t < lim && dark(cx - dx * t, cy - dy * t)) t++; let q1 = t;
+    while (t < lim && !dark(cx - dx * t, cy - dy * t) && cx - dx * t >= 0 && cy - dy * t >= 0) t++; runs[1] = t - q1; let q2 = t;
+    while (t < lim && dark(cx - dx * t, cy - dy * t)) t++; runs[0] = t - q2; a = t - 1;
+    runs[2] = p1 + q1 - 1;
+    const u = ratio(runs); if (!u) return null;
+    return [(p1 - 1 - (q1 - 1)) / 2, u];
+  };
+  const cand = [];
+  for (let y = 0; y < h; y += 2) {
+    const runs = [0, 0, 0, 0, 0]; let state = 0, x = 0;
+    while (x < w && !bin[y * w + x]) x++;
+    for (; x <= w; x++) {
+      const d = x < w && bin[y * w + x] === 1;
+      if (d === (state % 2 === 0)) { runs[state]++; continue; }
+      if (state < 4) { state++; runs[state] = 1; continue; }
+      // S-au încheiat cinci benzi: verifică raportul, apoi mută fereastra cu două benzi.
+      const u = ratio(runs);
+      if (u) {
+        let cx = x - runs[4] - runs[3] - runs[2] / 2, cy = y;
+        const v = cross(cx, cy, 0, 1);
+        if (v) {
+          cy += v[0];
+          const hz = cross(cx, cy, 1, 0);
+          if (hz) {
+            cx += hz[0];
+            const size = (v[1] + hz[1]) / 2, near = cand.find(c => Math.abs(c.x - cx) < size * 4 && Math.abs(c.y - cy) < size * 4);
+            if (near) { near.x = (near.x * near.n + cx) / (near.n + 1); near.y = (near.y * near.n + cy) / (near.n + 1); near.s = (near.s * near.n + size) / (near.n + 1); near.n++; }
+            else cand.push({ x: cx, y: cy, s: size, n: 1 });
+          }
+        }
+      }
+      runs[0] = runs[2]; runs[1] = runs[3]; runs[2] = runs[4]; runs[3] = 1; runs[4] = 0; state = 3;
+    }
+  }
+  if (cand.length < 3) return null;
+  cand.sort((a, b) => b.n - a.n);
+  const top = cand.slice(0, 6), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  // Încearcă tripletele, de la cele mai sigure repere.
+  for (let i = 0; i < top.length; i++) for (let j = i + 1; j < top.length; j++) for (let k = j + 1; k < top.length; k++) {
+    let [a, b, c] = [top[i], top[j], top[k]];
+    const dab = dist(a, b), dac = dist(a, c), dbc = dist(b, c);
+    let tl, tr, bl;
+    if (dbc >= dab && dbc >= dac) [tl, tr, bl] = [a, b, c]; else if (dac >= dab) [tl, tr, bl] = [b, a, c]; else [tl, tr, bl] = [c, a, b];
+    if ((tr.x - tl.x) * (bl.y - tl.y) - (tr.y - tl.y) * (bl.x - tl.x) < 0) [tr, bl] = [bl, tr];
+    const d1 = dist(tl, tr), d2 = dist(tl, bl);
+    if (Math.abs(d1 - d2) > Math.max(d1, d2) * 0.35) continue;
+    const ms = (tl.s + tr.s + bl.s) / 3, guess = Math.round(((d1 + d2) / 2 / ms + 7 - 17) / 4);
+    for (const ver of [guess, guess - 1, guess + 1, guess - 2, guess + 2]) {
+      if (ver < 1 || ver > 20) continue;
+      const n = 17 + 4 * ver, span = n - 7;
+      const affine = (mx, my) => { const u = (mx - 3.5) / span, v = (my - 3.5) / span; return [tl.x + (tr.x - tl.x) * u + (bl.x - tl.x) * v, tl.y + (tr.y - tl.y) * u + (bl.y - tl.y) * v]; };
+      const maps = [affine];
+      if (ver >= 2) {
+        // Reperul mic din colțul dreapta-jos: îl căutăm în jurul locului prezis și, dacă îl găsim, corectăm perspectiva.
+        const [px, py] = affine(n - 6.5, n - 6.5), step = ms / 2; let bestS = -1, bx = 0, by = 0;
+        const ux = (tr.x - tl.x) / span, uy = (tr.y - tl.y) / span, vx = (bl.x - tl.x) / span, vy = (bl.y - tl.y) / span;
+        for (let oy = -8; oy <= 8; oy++) for (let ox = -8; ox <= 8; ox++) {
+          const qx = px + ox * step, qy = py + oy * step; let sc = 0;
+          for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const want = Math.max(Math.abs(dx), Math.abs(dy)) !== 1; if (dark(qx + ux * dx + vx * dy, qy + uy * dx + vy * dy) === want) sc++; }
+          if (sc > bestS) { bestS = sc; bx = qx; by = qy; }
+        }
+        if (bestS >= 23) { const H = homography([[3.5, 3.5], [n - 3.5, 3.5], [3.5, n - 3.5], [n - 6.5, n - 6.5]], [[tl.x, tl.y], [tr.x, tr.y], [bl.x, bl.y], [bx, by]]); if (H) maps.unshift(H); }
+      }
+      for (const map of maps) {
+        const m = [];
+        for (let y = 0; y < n; y++) { const row = []; for (let x = 0; x < n; x++) { const [px, py] = map(x + 0.5, y + 0.5); row.push(dark(px, py)); } m.push(row); }
+        const out = qrRead(m, ver);
+        if (out) return new TextDecoder().decode(out);
+      }
+    }
+  }
+  return null;
+}
+function grayOf(source, maxW) {
+  const sw = source.videoWidth || source.width, sh = source.videoHeight || source.height;
+  if (!sw || !sh) return null;
+  const k = Math.min(1, (maxW || 960) / sw), w = Math.round(sw * k), h = Math.round(sh * k);
+  const cv = grayOf.cv || (grayOf.cv = document.createElement("canvas")); cv.width = w; cv.height = h;
+  const c = cv.getContext("2d", { willReadFrequently: true }); c.drawImage(source, 0, 0, w, h);
+  const d = c.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) g[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+  return { g, w, h, canvas: cv };
+}
+
+// ---------- camera ----------
+let stream = null, timer = 0, busy = false, lastText = "";
+const OWN = new URLSearchParams(location.search).get("own") === "1";
+function stopCam() {
+  if (timer) { clearInterval(timer); timer = 0; }
+  if (stream) { for (const t of stream.getTracks()) t.stop(); stream = null; }
+  $("video").classList.add("hide"); $("camnote").classList.add("hide"); $("scan").textContent = "Scanează cu camera";
+}
+async function tick() {
+  if (busy || !stream) return; busy = true;
+  try {
+    const f = grayOf($("video"));
+    if (f) {
+      let text = null;
+      // Cititorul browserului, unde există; altfel cel propriu.
+      if (!OWN && window.BarcodeDetector) { try { const det = tick.det || (tick.det = new BarcodeDetector({ formats: ["qr_code"] })), r = await det.detect(f.canvas); if (r.length) text = r[0].rawValue; } catch (e) {} }
+      if (!text) text = qrDecode(f.g, f.w, f.h);
+      if (text && text !== lastText) { lastText = text; const i = text.indexOf("/r#"); if (i >= 0) { if (navigator.vibrate) navigator.vibrate(60); await handle(text.slice(i + 3)); } }
+    }
+  } finally { busy = false; }
+}
+$("scan").onclick = async () => {
+  if (stream) { stopCam(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("Camera nu este disponibilă în acest browser.", true); return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false }); }
+  catch (e) { say("Camera nu este disponibilă în acest browser.", true); return; }
+  const v = $("video"); v.srcObject = stream; v.classList.remove("hide"); $("camnote").classList.remove("hide"); await v.play().catch(() => {});
+  $("scan").textContent = "Oprește camera"; lastText = "";
+  timer = setInterval(tick, 200);
+};
+window.qr = { decode: qrDecode, gray: grayOf, complete: () => complete };
+if (location.hash.length > 1) handle(location.hash.slice(1));
+else say("Deschide această pagină scanând codul QR de după meci sau folosește camera de mai jos.");
+</script>
+</body>
+</html>

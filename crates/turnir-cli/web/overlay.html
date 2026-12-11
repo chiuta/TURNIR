@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>TURNIR — overlay</title>
+<style>
+:root{--panel:rgba(16,18,22,.92);--fg:#f4f3ee;--mute:#a9adb6;--acc:#5fd3a6;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:transparent;color:var(--fg);font-family:system-ui,"Segoe UI",sans-serif;overflow:hidden}
+.num{font-variant-numeric:tabular-nums}
+/* Tabela de scor: treimea de jos */
+#scoreboard{position:absolute;left:50%;bottom:6vh;transform:translateX(-50%);min-width:46vw;max-width:90vw}
+#scoreboard .cap{display:flex;justify-content:space-between;gap:2vw;font-size:1.5vw;color:var(--mute);padding:0 .6vw .5vh;text-shadow:0 1px 3px #000}
+#scoreboard .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;background:var(--panel);border-radius:.8vw;overflow:hidden;border:1px solid var(--line)}
+#scoreboard .team{padding:1.6vh 1.6vw;font-size:2.6vw;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scoreboard .team.a{text-align:right}
+#scoreboard .team.win{color:var(--acc)}
+#scoreboard .sc{display:flex;align-items:center;gap:1vw;padding:0 1.6vw;font-size:3.2vw;font-weight:800;background:rgba(255,255,255,.07)}
+#scoreboard .sc .sep{color:var(--mute);font-weight:400}
+#scoreboard .tag{font-size:1.2vw;color:var(--acc);text-transform:uppercase;letter-spacing:.12em}
+/* Clasament */
+#standings,#bracket{position:absolute;inset:6vh 5vw;display:flex;flex-direction:column}
+.title{font-size:2.4vw;font-weight:800;margin:0 0 1.5vh;text-shadow:0 2px 6px #000}
+.title small{font-size:1.3vw;color:var(--mute);font-weight:400;margin-left:1vw}
+#standings table{border-collapse:collapse;width:60vw;background:var(--panel);border-radius:.8vw;overflow:hidden;font-size:1.7vw}
+#standings th,#standings td{padding:1vh 1.2vw;text-align:right;border-bottom:1px solid var(--line)}
+#standings th{font-size:1.1vw;color:var(--mute);font-weight:600}
+#standings th:nth-child(2),#standings td:nth-child(2){text-align:left;width:100%}
+#standings td{white-space:nowrap}
+#standings .grid{display:grid;grid-template-columns:1fr 1fr;gap:2vh 2vw}
+#standings .grid table{width:100%;font-size:1.35vw}
+#standings .grid.dense{grid-template-columns:repeat(4,1fr)}
+#standings .grid.dense table{font-size:.95vw}
+#standings .grid.dense th,#standings .grid.dense td{padding:.5vh .4vw}
+#standings h3{margin:0 0 .6vh;font-size:1.3vw;text-shadow:0 1px 3px #000}
+#standings table.sched{width:78vw}
+#standings table.sched td:nth-child(3),#standings table.sched th:nth-child(3){text-align:left}
+#standings table.sched small{display:block;font-size:1vw;color:var(--mute)}
+#standings tr.lead td{color:var(--acc);font-weight:700}
+/* Tablou */
+#bracket .cols{display:flex;gap:1.4vw;flex:1;min-height:0;margin-bottom:2vh}
+#bracket .col{flex:1;min-width:0;max-width:22vw;display:flex;flex-direction:column;gap:.8vh}
+#bracket .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around;gap:.6vh}
+#bracket h3{margin:0;font-size:1vw;color:var(--mute);font-weight:600;text-shadow:0 1px 3px #000;flex:none}
+#bracket .m{background:var(--panel);border:1px solid var(--line);border-radius:.5vw;padding:.5vh .7vw;font-size:1.15vw}
+#bracket .m.live{border-color:var(--acc)}
+#bracket .r{display:flex;justify-content:space-between;gap:.6vw}
+#bracket .r span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bracket .r.win{color:var(--acc);font-weight:700}
+#bracket .r.tbd{color:var(--mute)}
+/* Bandă cu rezultate */
+#ticker{position:absolute;left:0;right:0;bottom:0;height:100%;max-height:120px;background:var(--panel);border-top:2px solid var(--acc);display:flex;align-items:center;overflow:hidden;font-size:34px}
+#ticker .lab{flex:none;padding:0 28px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.08em;background:rgba(0,0,0,.4);height:100%;display:flex;align-items:center;z-index:1}
+#ticker .run{display:inline-block;white-space:nowrap;padding-left:30%;animation:run linear infinite}
+#ticker .it{margin-right:70px}
+#ticker .it b{color:var(--acc)}
+@keyframes run{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#ticker .run{animation:none;padding-left:28px}}
+#odds .bar{display:flex;align-items:center;gap:1.2vw;margin:1.1vh 0;font-size:2vw}
+#odds .nm{width:24vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+#odds .tr{flex:1;height:2.6vh;background:var(--panel);border:1px solid var(--line);border-radius:.4vw;overflow:hidden}
+#odds .fill{height:100%;background:var(--acc)}
+#odds .pc{width:7vw;text-align:right;font-weight:700}
+#odds .hot{margin-top:3vh;font-size:1.7vw;padding:1.4vh 1.2vw;background:var(--panel);border-left:.5vw solid var(--acc);border-radius:.4vw}
+#odds .msub{font-size:1.2vw;color:var(--mute);margin-top:2vh}
+#moment { position: absolute; left: 60px; bottom: 60px; width: 760px; padding: 26px 32px; border-radius: 18px; background: rgba(10,14,24,.92); border-left: 8px solid #ffb400; color: #fff; }
+#moment:empty { display: none; }
+#moment .mlab { font-size: 20px; letter-spacing: .08em; text-transform: uppercase; color: #ffb400; }
+#moment .mbig { font-size: 46px; font-weight: 800; margin: 8px 0 2px; }
+#moment .mwho { font-size: 26px; color: #cfd6e4; }
+#moment .mrow { font-size: 28px; margin-top: 16px; font-weight: 700; }
+#moment .mrow .sep { margin: 0 10px; color: #7f8aa3; }
+#moment .msub, #moment .mmore { font-size: 19px; color: #9aa5bd; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/i18n.js"></script>
+<script>
+"use strict";
+const q = new URLSearchParams(location.search);
+const view = q.get("view") || "scoreboard";
+const pick = Number(q.get("match")) || null;
+const root = document.getElementById("root");
+let lastTicker = "";
+function el(tag, cls, ...kids) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+function scoreboard(s) {
+  const m = s.matches.find(x => x.id === (pick || s.featured));
+  if (!m) return el("div");
+  const liveNow = !m.score && s.live && m.id === s.featured;
+  const sc = m.score || (liveNow ? s.live : null);
+  const box = el("div"); box.id = "scoreboard";
+  box.append(
+    el("div", "cap", el("span", null, s.name), el("span", null, [m.label, s.best_of ? "cel mai bun din " + s.best_of : null, m.station].filter(Boolean).join(" · "))),
+    el("div", "bar",
+      el("div", "team a" + (m.win === "a" ? " win" : ""), m.a),
+      el("div", "sc num", el("span", null, sc ? sc[0] : 0), el("span", "sep", "–"), el("span", null, sc ? sc[1] : 0)),
+      el("div", "team b" + (m.win === "b" ? " win" : ""), m.b)));
+  if (m.score) box.append(el("div", "cap", el("span", "tag", "Final")));
+  else if (liveNow) box.append(el("div", "cap", el("span", "tag", "În direct")));
+  return box;
+}
+function tableNode(rows) {
+  const t = el("table");
+  t.append(el("tr", null, ["Loc", "Participant", "J", "V", "E", "Î", "Pct"].map(h => el("th", null, h))));
+  rows.slice(0, 10).forEach(r => t.append(el("tr", "num" + (r.place === 1 && r.played ? " lead" : ""), [r.place, r.name, r.played, r.w, r.d, r.l, r.points].map(c => el("td", null, c)))));
+  return t;
+}
+function placementNode(rows) {
+  const t = el("table");
+  t.append(el("tr", null, ["Loc", "Participant"].map(h => el("th", null, h))));
+  rows.slice(0, 10).forEach(r => t.append(el("tr", "num" + (r.place === 1 ? " lead" : ""), [r.place == null ? "în joc" : r.place, r.name].map(c => el("td", null, c)))));
+  return t;
+}
+function standings(s) {
+  const box = el("div"); box.id = "standings";
+  box.append(el("div", "title", s.name, el("small", null, "Clasament")));
+  const st = s.standings;
+  if (st.kind === "groups") {
+    if (st.playoff.some(r => r.place != null)) box.append(placementNode(st.playoff));
+    else {
+      const grid = el("div", "grid" + (st.tables.length > 4 ? " dense" : ""));
+      for (const g of st.tables.slice(0, 8)) grid.append(el("div", null, el("h3", null, g.name), tableNode(g.rows)));
+      box.append(grid);
+    }
+  } else box.append(st.kind === "table" ? tableNode(st.rows) : placementNode(st.rows));
+  return box;
+}
+function schedule(s) {
+  const box = el("div"); box.id = "standings";
+  box.append(el("div", "title", s.name, el("small", null, "Program")));
+  const next = s.matches.filter(m => m.when && m.status !== "Confirmed" && m.status !== "Auto" && m.status !== "Skipped")
+    .sort((a, b) => a.when.localeCompare(b.when) || a.id - b.id).slice(0, 9);
+  const t = el("table", "sched");
+  t.append(el("tr", null, ["Ora", "Meci", "Stație"].map(h => el("th", null, h))));
+  for (const m of next) t.append(el("tr", m.id === s.featured ? "lead" : "", el("td", "num", m.when.slice(11) + (sameDay(next) ? "" : " · " + m.when.slice(8, 10) + "." + m.when.slice(5, 7))), el("td", null, m.a + " – " + m.b, el("small", null, m.label)), el("td", null, m.station || "")));
+  if (!next.length) t.append(el("tr", null, el("td"), el("td", null, "Niciun meci programat."), el("td")));
+  box.append(t);
+  return box;
+}
+function sameDay(ms) { return ms.every(m => m.when.slice(0, 10) === ms[0].when.slice(0, 10)); }
+function bracket(s) {
+  const box = el("div"); box.id = "bracket";
+  box.append(el("div", "title", s.name, el("small", null, s.format_label)));
+  // Grupare pe runde; la grupe și elvețian, doar runda curentă.
+  let groups = [];
+  for (const m of s.matches) {
+    if (m.status === "Skipped") continue;
+    const g = groups.find(x => x.label === m.label);
+    if (g) g.ms.push(m); else groups.push({ label: m.label, section: m.section, ms: [m] });
+  }
+  let rows;
+  const playoff = s.matches.some(m => m.section !== "Group" && m.section !== "Swiss");
+  if (s.format === "Groups" && !playoff) {
+    // Faza grupelor: runda curentă, câte o coloană pentru fiecare grupă.
+    const open = s.matches.filter(m => m.open);
+    const r = (open.length ? open : s.matches).reduce((a, m) => open.length ? Math.min(a, m.round) : Math.max(a, m.round), open.length ? 1e9 : 0);
+    rows = [groups.filter(g => g.ms[0].round === r).slice(0, 8)];
+  } else if (s.format === "RoundRobin" || s.format === "Swiss") {
+    const cur = groups.find(g => g.ms.some(m => m.open)) || groups[groups.length - 1];
+    rows = [cur ? [cur] : []];
+  } else {
+    // Rundele prea mari pentru ecran se omit; tabloul secundar are rândul lui.
+    groups = groups.filter(g => g.ms.length <= 8 && g.section !== "Group");
+    rows = [groups.filter(g => g.section !== "Losers"), groups.filter(g => g.section === "Losers")].filter(r => r.length);
+  }
+  for (const r of rows) {
+    const cols = el("div", "cols");
+    for (const g of r) {
+      const body = el("div", "body");
+      for (const m of g.ms) {
+        const row = (name, sc, win, id) => el("div", "r" + (win ? " win" : "") + (id == null ? " tbd" : ""), el("span", null, name), el("span", "num", sc == null ? "" : sc));
+        body.append(el("div", "m" + (m.id === s.featured && m.open ? " live" : ""),
+          row(m.a, m.score ? m.score[0] : null, m.win === "a", m.a_id), row(m.b, m.score ? m.score[1] : null, m.win === "b", m.b_id)));
+      }
+      cols.append(el("div", "col", el("h3", null, g.label), body));
+    }
+    box.append(cols);
+  }
+  return box;
+}
+function ticker(s) {
+  const done = s.matches.filter(m => m.status === "Confirmed").slice(-12).reverse();
+  const key = JSON.stringify(done.map(m => [m.id, m.score]));
+  if (key === lastTicker && root.firstChild) return null;
+  lastTicker = key;
+  const box = el("div"); box.id = "ticker";
+  const run = el("div", "run");
+  if (!done.length) run.append(el("span", "it", s.name + " · " + s.game));
+  for (const m of done) {
+    const a = el(m.win === "a" ? "b" : "span", null, m.a), b = el(m.win === "b" ? "b" : "span", null, m.b);
+    run.append(el("span", "it", a, " " + m.score[0] + "–" + m.score[1] + " ", b));
+  }
+  run.style.animationDuration = Math.max(15, done.length * 6) + "s";
+  box.append(el("div", "lab", "Rezultate"), run);
+  return box;
+}
+let momentKey = "";
+async function moment(s) {
+  // Momentul meciului: cel mai interesant moment găsit prin resimularea replay-ului.
+  const r = await fetch("/api/highlights" + (pick ? "?match=" + pick : ""));
+  const box = el("div"); box.id = "moment";
+  if (!r.ok) { if (momentKey === "-") return null; momentKey = "-"; return box; }
+  const h = await r.json();
+  const key = h.match + ":" + h.moments.length;
+  if (key === momentKey && root.firstChild) return null;
+  momentKey = key;
+  const top = h.moments[0];
+  box.append(el("div", "mlab", "Momentul meciului · M" + h.match + (h.label ? " · " + h.label : "")),
+    el("div", "mbig", top ? top.what : "meci fără momente deosebite"),
+    top ? el("div", "mwho", top.player + " · minutul " + top.time) : null,
+    el("div", "mrow", el("span", null, (h.sides || h.names)[0] + " " + (h.score ? h.score[0] : "")), el("span", "sep", "–"), el("span", null, (h.score ? h.score[1] : "") + " " + (h.sides || h.names)[1])),
+    el("div", "msub", "precizie " + h.accuracy[0] + "% / " + h.accuracy[1] + "% · eschive " + h.dodges[0] + " / " + h.dodges[1]));
+  for (const m of h.moments.slice(1, 4)) box.append(el("div", "mmore", m.time + " · " + m.player + " · " + m.what));
+  return box;
+}
+async function odds(s) {
+  const o = await (await fetch("/api/odds")).json();
+  const box = el("div"); box.id = "odds";
+  const wrap = el("div"); wrap.id = "standings"; wrap.append(el("div", "title", s.name, el("small", null, "Șanse de titlu")));
+  for (const r of o.odds.slice(0, 8)) {
+    const fill = el("div", "fill"); fill.style.width = (r.p * 100).toFixed(1) + "%";
+    box.append(el("div", "bar", el("span", "nm", r.name), el("div", "tr", fill), el("span", "pc num", (r.p * 100).toFixed(0) + "%")));
+  }
+  if (!o.odds.length) box.append(el("div", "hot", "Turneul nu a început încă."));
+  if (o.hot) box.append(el("div", "hot", "Meciul care contează cel mai mult: M" + o.hot.match + " · " + o.hot.a + " – " + o.hot.b + " · mută " + (o.hot.leverage * 100).toFixed(0) + "% din șanse"));
+  box.append(el("div", "msub", "Estimare din continuări simulate ale turneului, după ratingurile de până acum; nu este o certitudine."));
+  wrap.append(box);
+  return wrap;
+}
+async function predictions(s) {
+  const p = await (await fetch("/api/predictions")).json();
+  const box = el("div"); box.id = "standings";
+  box.append(el("div", "title", s.name, el("small", null, "Clasamentul pronosticurilor")));
+  const t = el("table");
+  t.append(el("tr", null, ["Loc", "Nume", "Meciuri", "Scor Brier"].map(h => el("th", null, h))));
+  p.board.slice(0, 10).forEach((r, i) => t.append(el("tr", "num" + (i === 0 ? " lead" : ""), [i + 1, r.who, r.n, r.brier.toFixed(3)].map(c => el("td", null, c)))));
+  if (!p.board.length) t.append(el("tr", null, el("td"), el("td", null, "Niciun pronostic pentru meciuri încheiate."), el("td"), el("td")));
+  box.append(t);
+  return box;
+}
+async function load() {
+  try {
+    const s = await (await fetch("/api/state")).json();
+    const node = await ({ scoreboard, standings, bracket, ticker, schedule, moment, odds, predictions }[view] || scoreboard)(s);
+    if (node) root.replaceChildren(node);
+  } catch (e) {}
+}
+load();
+new EventSource("/api/events").onmessage = load;
+</script>
+</body>
+</html>

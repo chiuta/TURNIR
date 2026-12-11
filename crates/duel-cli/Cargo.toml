@@ -1,0 +1,11 @@
+[package]
+name = "duel"
+description = "DUEL — meciuri în rețea (UDP, rollback), demonstrații și verificare de replay-uri"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+duel-core = { path = "../duel-core" }

@@ -1,0 +1,15 @@
+[package]
+name = "turnir"
+description = "TURNIR — organizator de turnee e-sports în linie de comandă"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+semn = { path = "../semn" }
+turnir-core = { path = "../turnir-core" }
+duel-core = { path = "../duel-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

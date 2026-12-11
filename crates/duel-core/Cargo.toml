@@ -1,0 +1,10 @@
+[package]
+name = "duel-core"
+description = "DUEL — joc de arenă 1v1 determinist, cu netcode rollback și replay-uri verificabile (clean-room)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]

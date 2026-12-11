@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TURNIR — pronosticuri</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1c1b19;--card:#fff;--line:#d9d6cd;--mute:#6d6a62;--acc:#0b6e4f;--acc-fg:#fff;--warn:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#141412;--fg:#ecebe6;--card:#1f1e1b;--line:#3a3833;--mute:#a09c92;--acc:#5fd3a6;--acc-fg:#0c1f17;--warn:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;padding:1rem;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,sans-serif;max-width:34rem}
+h1{margin:0;font-size:1.4rem}
+h2{font-size:.85rem;color:var(--mute);margin:1.4rem 0 .5rem;text-transform:uppercase;letter-spacing:.05em}
+button{font:inherit;padding:.6rem 1rem;border-radius:.5rem;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button.on{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+button.pri{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+input[type=text]{font:inherit;padding:.55rem .6rem;border-radius:.5rem;border:1px solid var(--line);background:var(--card);color:var(--fg);width:14rem}
+input[type=range]{width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.75rem;margin:.6rem 0}
+.top{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mute)}
+.act{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.note{font-size:.9rem;color:var(--mute);margin:.4rem 0}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:.3rem .2rem;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right}
+#msg{color:var(--warn);min-height:1.4rem;margin:.5rem 0}
+</style>
+</head>
+<body>
+<h1 id="title">TURNIR</h1>
+<p class="note">Spui cine câștigă și cât de sigur ești. Pronosticul pleacă de pe telefon ca amprentă: nimeni nu îl poate citi sau copia înainte de meci, iar tu nu îl mai poți schimba după. Telefonul îl dezvăluie singur când meciul are scor.</p>
+<label for="who">Numele tău</label>
+<div class="act"><input id="who" type="text" maxlength="24" autocomplete="nickname"></div>
+<p id="msg" role="status"></p>
+<div id="app"></div>
+<script src="/i18n.js"></script>
+<script src="/lib.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), L = window.turnirLib;
+let state = null, board = [], busy = false;
+const drafts = {};
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in (props || {})) {
+    if (k === "class") n.className = props[k];
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), props[k]);
+    else if (props[k] !== false && props[k] != null) n.setAttribute(k, props[k] === true ? "" : props[k]);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+const msg = t => $("msg").textContent = t || "";
+const who = () => $("who").value.trim();
+const key = () => "turnir-pronostic-" + (state ? state.name : "");
+function mine() { try { return JSON.parse(localStorage.getItem(key()) || "{}"); } catch (e) { return {}; } }
+function keep(all) { try { localStorage.setItem(key(), JSON.stringify(all)); } catch (e) {} }
+async function post(body) {
+  const r = await fetch("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Eroare " + r.status);
+}
+async function commit(m) {
+  const d = drafts[m.id];
+  if (!who()) { msg("Scrie-ți întâi numele."); return; }
+  if (!d || d.pick == null) { msg("Alege cine câștigă."); return; }
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, "0")).join("");
+  const p = { who: who(), pick: d.pick, prob: Number(d.prob), nonce };
+  // Întâi se ține minte pe telefon, apoi se trimite: altfel o amprentă depusă n-ar mai putea fi dezvăluită.
+  const all = mine(); if (all[m.id]) return; all[m.id] = p; keep(all);
+  try { await post({ match: m.id, who: p.who, commit: L.prediction(m.id, p.pick, p.prob, nonce) }); msg(""); try { localStorage.setItem("turnir-pronostic-nume", p.who); } catch (e) {} }
+  catch (e) { delete all[m.id]; keep(all); msg(e.message); }
+  load();
+}
+// Dezvăluie singur pronosticurile meciurilor care au între timp un scor.
+async function reveal() {
+  if (busy || !state) return;
+  busy = true;
+  const all = mine(); let changed = false;
+  for (const m of state.matches) {
+    const p = all[m.id];
+    if (!p || p.done || m.status !== "Confirmed") continue;
+    try { await post({ match: m.id, who: p.who, pick: p.pick, prob: p.prob, nonce: p.nonce }); p.done = true; changed = true; }
+    catch (e) { if (/nu există|corespunde/.test(e.message)) { p.done = true; changed = true; } }
+  }
+  if (changed) { keep(all); await loadBoard(); render(); }
+  busy = false;
+}
+function render() {
+  if (!state) return;
+  $("title").textContent = state.name;
+  const app = $("app"); app.replaceChildren();
+  const all = mine();
+  const open = state.matches.filter(m => m.open && m.status === "Pending" && !m.has_replay && !m.leg[0] && !m.leg[1]);
+  app.append(el("h2", null, "Meciuri deschise"));
+  if (!open.length) app.append(el("p", { class: "note" }, state.started ? "Niciun meci deschis acum." : "Turneul nu a început încă."));
+  for (const m of open) {
+    const p = all[m.id], d = drafts[m.id] || (drafts[m.id] = { pick: null, prob: 70 });
+    const c = el("div", { class: "card" }, el("div", { class: "top" }, el("span", null, "M" + m.id + " · " + m.label), el("span", null, m.predictions + " pronosticuri")));
+    if (p) c.append(el("p", null, "Pronosticul tău: ", el("b", null, p.pick ? m.b : m.a), " · " + p.prob + "%"), el("p", { class: "note" }, "Depus ca amprentă. Se dezvăluie singur după meci, dacă deschizi din nou această pagină."));
+    else {
+      const out = el("span", null, d.prob + "%");
+      c.append(el("div", { class: "act" },
+        el("button", { class: d.pick === 0 ? "on" : "", onclick: () => { d.pick = 0; render(); } }, m.a),
+        el("button", { class: d.pick === 1 ? "on" : "", onclick: () => { d.pick = 1; render(); } }, m.b)),
+        el("p", { class: "note" }, "Cât de sigur ești: ", out),
+        el("input", { type: "range", min: "50", max: "100", step: "5", value: d.prob, "aria-label": "Cât de sigur ești, în procente", oninput: e => { d.prob = e.target.value; out.textContent = d.prob + "%"; } }),
+        el("div", { class: "act" }, el("button", { class: "pri", onclick: () => commit(m) }, "Depune pronosticul")));
+    }
+    app.append(c);
+  }
+  app.append(el("h2", null, "Clasamentul pronosticurilor"));
+  if (!board.length) app.append(el("p", { class: "note" }, "Apare după primul meci încheiat."));
+  else {
+    app.append(el("table", null, el("tr", null, el("th", null, "Loc"), el("th", null, "Nume"), el("th", { class: "n" }, "Meciuri"), el("th", { class: "n" }, "Scor Brier")),
+      board.map((r, i) => el("tr", null, el("td", null, i + 1), el("td", null, r.who), el("td", { class: "n" }, r.n), el("td", { class: "n" }, r.brier.toFixed(3))))));
+    app.append(el("p", { class: "note" }, "Scorul Brier răsplătește siguranța îndreptățită: 0 înseamnă sigur și corect; 0,25 este cât a da cu banul; 1 înseamnă sigur și greșit sau un pronostic lăsat nedezvăluit."));
+  }
+}
+async function loadBoard() { try { board = (await (await fetch("/api/predictions")).json()).board; } catch (e) {} }
+async function load() {
+  try { state = await (await fetch("/api/state")).json(); await loadBoard(); } catch (e) { msg("Nu pot contacta serverul."); return; }
+  if (document.activeElement && document.activeElement.type === "range") return;
+  render(); reveal();
+}
+try { $("who").value = localStorage.getItem("turnir-pronostic-nume") || ""; } catch (e) {}
+load();
+new EventSource("/api/events").onmessage = load;
+window.pronostic = { mine, board: () => board };
+</script>
+</body>
+</html>

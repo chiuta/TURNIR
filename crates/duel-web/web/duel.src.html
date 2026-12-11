@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DUEL</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1c1b19;--card:#fff;--line:#d9d6cd;--mute:#6d6a62;--acc:#0b6e4f;--acc-fg:#fff;--warn:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#141412;--fg:#ecebe6;--card:#1f1e1b;--line:#3a3833;--mute:#a09c92;--acc:#5fd3a6;--acc-fg:#0c1f17;--warn:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:64rem;margin:0 auto;padding:.75rem}
+h1{margin:0 0 .5rem;font-size:1.3rem;display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+h1 small{font-size:.85rem;color:var(--mute);font-weight:400}
+h2{font-size:.82rem;color:var(--mute);margin:1.1rem 0 .4rem;text-transform:uppercase;letter-spacing:.05em}
+canvas#cv{display:block;width:100%;aspect-ratio:16/9;background:#0e1116;border-radius:.6rem;touch-action:none}
+button{font:inherit;padding:.5rem .85rem;border-radius:.5rem;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button.pri{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:inherit;padding:.45rem .55rem;border-radius:.5rem;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+textarea{width:100%;min-height:9rem;font-family:ui-monospace,monospace;font-size:.85rem}
+label{font-size:.82rem;color:var(--mute);display:inline-flex;flex-direction:column;gap:.15rem}
+label.chk{flex-direction:row;align-items:center;gap:.4rem;color:var(--fg);font-size:.92rem}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;margin:.4rem 0}
+.note{font-size:.88rem;color:var(--mute);margin:.4rem 0}
+#status{min-height:1.5rem;margin:.6rem 0;font-weight:600;white-space:pre-line}
+#status.err{color:var(--warn)}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:.3rem;padding:0 .3rem;background:var(--card);font:inherit;font-size:.85rem}
+#touch{display:none;justify-content:space-between;align-items:center;gap:1rem;margin:.6rem 0;user-select:none;-webkit-user-select:none}
+#touch.on{display:flex}
+#pad{display:grid;grid-template-columns:repeat(3,3.3rem);grid-template-rows:repeat(3,3.3rem);gap:.25rem}
+#pad button,#acts button{padding:0;touch-action:none;font-size:1.2rem}
+#acts{display:flex;gap:.6rem}
+#acts button{width:5rem;height:5rem;border-radius:50%;font-size:.95rem}
+.hide{display:none!important}
+/* Încastrat într-o altă pagină: doar arena, cu un meci demonstrativ care se reia singur. */
+body.embed{background:#0e1116}body.embed main{max-width:none;padding:0}body.embed main>*:not(#cv),body.embed>*:not(main){display:none!important}body.embed canvas#cv{border-radius:0}
+#code{letter-spacing:.2em;text-transform:uppercase;width:8rem}
+#roomcode{font-size:1.6rem;letter-spacing:.25em;font-weight:700}
+#qrbox{background:#fff;padding:.5rem;border-radius:.5rem;display:inline-block}
+#qrbox canvas{display:block;image-rendering:pixelated;width:min(80vw,22rem);height:auto}
+.list button{display:block;width:100%;text-align:left;margin:.25rem 0}
+table{border-collapse:collapse;background:var(--card);margin:.3rem 0}
+th,td{padding:.3rem .6rem;border-bottom:1px solid var(--line);text-align:right;font-size:.9rem}
+th:nth-child(2),td:nth-child(2){text-align:left}
+details{margin:.5rem 0}summary{cursor:pointer;color:var(--mute);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1>DUEL <small id="modelabel"></small></h1>
+<canvas id="cv" width="1280" height="720" aria-label="Arena de joc"></canvas>
+<div id="touch">
+  <div id="pad"></div>
+  <div id="acts"><button data-bit="32">Eschivă</button><button data-bit="16" class="pri">Foc</button></div>
+</div>
+<p id="status" role="status"></p>
+<div id="ingame" class="row hide"><button id="leave">Părăsește meciul</button></div>
+<div id="after" class="row hide">
+  <button id="savereplay" class="pri">Descarcă replay (.tdr)</button>
+  <button id="showqr">Arată codul QR</button>
+  <button id="analyse">Momente-cheie</button>
+  <button id="again">Înapoi la meniu</button>
+</div>
+<div id="replayctl" class="hide">
+  <div class="row">
+    <button id="speed">Viteză ×1</button>
+    <button id="pause">Pauză</button>
+    <button id="takeA">Preia controlul ca A</button>
+    <button id="takeB">Preia controlul ca B</button>
+    <button id="tapeA">Joacă contra benzii lui A</button>
+    <button id="tapeB">Joacă contra benzii lui B</button>
+    <button id="ghostA">Fantoma lui A (.ghost)</button>
+    <button id="ghostB">Fantoma lui B (.ghost)</button>
+    <button id="ghostNA">Fantoma neurală a lui A</button>
+    <button id="ghostNB">Fantoma neurală a lui B</button>
+    <button id="stopreplay">Înapoi la meniu</button>
+  </div>
+</div>
+<div id="moments" class="list hide"></div>
+<div id="qr" class="hide">
+  <p class="note" id="qrnote"></p>
+  <div id="qrbox"><canvas id="qrcv"></canvas></div>
+  <div class="row"><button id="qrprev">◀</button><button id="qrnext">▶</button><button id="qrclose">Închide</button></div>
+</div>
+<div id="archive" class="hide"></div>
+<div id="shadowbox" class="hide">
+  <h2 id="sh-title">Duelul cu umbra</h2>
+  <p id="sh-text" class="note"></p>
+  <div class="row"><button id="sh-go" class="hide"></button><button id="sh-refresh">Actualizează</button></div>
+  <p class="note" id="sh-help">Înregistrezi o bandă contra botului, pe o hartă impusă. Apoi joci o singură manșă contra benzii adversarului, care își repetă mișcările în oglindă; el face același lucru contra benzii tale. Scorul meciului este suma rundelor din cele două manșe.</p>
+</div>
+<div id="menu">
+  <div class="row">
+    <label>Jucător A<input id="nameA" maxlength="20" value="Alfa" autocomplete="off"></label>
+    <label>Jucător B<input id="nameB" maxlength="20" value="Beta" autocomplete="off"></label>
+    <label>Meci<select id="bo"><option value="1">o rundă</option><option value="2" selected>cel mai bun din 3</option><option value="3">cel mai bun din 5</option></select></label>
+    <label>Handicap<select id="hcap"><option value="3,3">fără</option><option value="2,3">A pornește cu 2 vieți</option><option value="1,3">A pornește cu 1 viață</option><option value="3,2">B pornește cu 2 vieți</option><option value="3,1">B pornește cu 1 viață</option></select></label>
+  </div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="draft"> Draft de reguli (învinsul rundei alege o mutație cu o direcție, în pauză)</label>
+  </div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" class="mut" value="1"> proiectile rapide</label>
+    <label class="chk"><input type="checkbox" class="mut" value="2"> eschivă rapidă</label>
+    <label class="chk"><input type="checkbox" class="mut" value="4"> arenă schimbată</label>
+    <label class="chk"><input type="checkbox" class="mut" value="8"> foc rapid</label>
+  </div>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="sound"> Sunet (adversarul și proiectilele se aud în stereo)</label>
+    <label class="chk"><input type="checkbox" id="blind"> La orb (fără imagine, doar după auz)</label>
+    <label class="chk"><input type="checkbox" id="voice"> Crainic (comentariu vorbit al meciului)</label>
+    <label class="chk"><input type="checkbox" id="haptic"> Tactil (pericolul și loviturile se simt prin vibrații)</label>
+  </div>
+  <h2>Pe acest dispozitiv</h2>
+  <div class="row">
+    <button id="m-bot" class="pri">Contra botului</button>
+    <button id="m-two">Doi jucători, o tastatură</button>
+    <button id="m-demo">Bot contra bot</button>
+    <button id="m-open">Deschide un replay…</button>
+    <button id="m-ghost">Contra unei fantome…</button>
+    <input id="file" type="file" accept=".tdr" class="hide">
+    <input id="gfile" type="file" accept=".ghost" class="hide">
+    <input id="wfile" type="file" accept=".wasm" class="hide">
+  </div>
+  <details id="botbox">
+    <summary>Scrie-ți propriul bot</summary>
+    <textarea id="script" spellcheck="false" aria-label="Scriptul botului"></textarea>
+    <div class="row"><button id="m-script">Joacă contra botului meu</button><button id="m-script2">Botul meu contra botului standard</button></div>
+    <div class="row"><button id="m-wasm">Joacă contra unui bot .wasm…</button><button id="m-wasm2">Bot .wasm contra botului standard…</button></div>
+    <p class="note">Un bot WebAssembly poate fi scris în orice limbaj. Rulează izolat: fără acces la pagină, la rețea sau la fișiere, cu memorie limitată, și este oprit dacă nu răspunde. Vede starea cu un cadru întârziere.</p>
+    <p class="note">La fiecare cadru se aplică prima regulă adevărată. Variabile: <code>dx dy dist viata viata_adv foc eschiva pericol aliniat zid cadru timp x y scor scor_adv</code>. Acțiuni: <code>sus jos stanga dreapta foc eschiva spre fuga lateral lateral2 ocol</code>. Operatori: <code>+ - * / % &lt; &lt;= &gt; &gt;= == != și sau nu ( )</code>.</p>
+  </details>
+  <div id="netbox">
+    <h2>În rețea</h2>
+    <div class="row">
+      <button id="m-host">Găzduiește un meci</button>
+      <label>Codul gazdei<input id="code" maxlength="6" autocomplete="off" autocapitalize="characters"></label>
+      <button id="m-join">Intră</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="auto"> Lasă botul să joace în locul meu (test de conexiune)</label>
+    <p class="note">Gazda este jucătorul A și alege regulile. Sămânța meciului se stabilește prin angajament dublu, deci niciuna dintre părți nu o poate alege. Legătura este directă între cele două browsere (WebRTC); dacă nu se poate, meciul trece prin serverul turneului. Ține fila în prim-plan pe durata meciului.</p>
+  </div>
+  <p id="nonet" class="note hide">Meciurile în rețea, spectatorii și codurile QR sunt disponibile când pagina este deschisă din serverul TURNIR (<code>turnir serve</code>).</p>
+  <h2>Comenzi</h2>
+  <p class="note">Jucător A: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mișcare, <kbd>F</kbd> foc, <kbd>G</kbd> eschivă. Jucător B: săgeți, <kbd>K</kbd> foc, <kbd>L</kbd> eschivă. Când joci singur, merg ambele seturi. În timpul eschivei nu poți fi lovit.</p>
+</div>
+<div id="hosting" class="hide">
+  <p>Codul meciului: <span id="roomcode"></span></p>
+  <p class="note">Spune-i adversarului codul. Aștept să intre…</p>
+  <button id="cancelhost">Renunță</button>
+</div>
+</main>
+<script>/*I18N*/</script>
+<script>
+"use strict";
+const WASM_B64 = "/*WASM_B64*/";
+const ARCHIVE = /*ARCHIVE*/null;
+const $ = id => document.getElementById(id);
+const UP = 1, DOWN = 2, LEFT = 4, RIGHT = 8, FIRE = 16, DASH = 32;
+const COL = ["#4fd1b0", "#ffb454"];
+const MUT_NAMES = ["proiectile rapide", "eschivă rapidă", "arenă schimbată", "foc rapid"];
+const Q = new URLSearchParams(location.search);
+const ONLINE = !ARCHIVE && (location.protocol === "http:" || location.protocol === "https:");
+let ex, C = null;                 // exporturile modulului și constantele jocului
+let mode = "menu";                // menu | local | net | replay | watch | over | over-replay
+let kind = "";                    // bot | two | demo | script | script2 | ghost | tape | pads | shtape | shleg
+let names = ["Alfa", "Beta"];
+let lastView = null, acc = 0, lastT = 0, replaySpeed = 1, replayFrames = 0;
+let net = null;                   // sesiunea de rețea curentă
+let ctx = null;                   // context de turneu: { match, code, token }
+let watch = null, screen = null;
+let ice = [];
+const keys = new Set();
+let touchBits = 0;
+
+// ---------- punte WebAssembly ----------
+const mem = () => ex.memory.buffer;
+const enc = new TextEncoder(), dec = new TextDecoder();
+function put(u8) { const p = ex.duel_in(u8.length); new Uint8Array(mem(), p, u8.length).set(u8); }
+function out(len) { return new Uint8Array(mem(), ex.duel_out(), len).slice(); }
+function view() { const n = ex.duel_view(); return n ? new Int32Array(mem(), ex.duel_view_ptr(), n).slice() : null; }
+function consts() { const n = ex.duel_consts(), v = new Int32Array(mem(), ex.duel_view_ptr(), n).slice(); return { W: v[0], H: v[1], PR: v[2], BR: v[3], HP: v[4], ROUND: v[5], DASH_CD: v[6] }; }
+function randomSeed() { const s = new Uint32Array(2); crypto.getRandomValues(s); return [s[0], s[1]]; }
+const hex = u8 => Array.from(u8, b => b.toString(16).padStart(2, "0")).join("");
+const unhex = s => /^[0-9a-f]*$/i.test(s) && s.length % 2 === 0 ? Uint8Array.from(s.match(/../g) || [], h => parseInt(h, 16)) : null;
+const b64 = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const sumHex = () => (ex.duel_checksum(1) >>> 0).toString(16).padStart(8, "0") + (ex.duel_checksum(0) >>> 0).toString(16).padStart(8, "0");
+const sha = u8 => { put(u8); ex.duel_sha256(u8.length); return out(32); };
+
+// ---------- reguli ----------
+let forcedRules = null;           // regulile ieșite din licitația de handicap a meciului de turneu
+let matchTarget = 0;
+function rulesCode() {
+  if (forcedRules !== null) return forcedRules;
+  const [a, b] = $("hcap").value.split(",").map(Number);
+  let m = 0; for (const c of document.querySelectorAll(".mut")) if (c.checked) m |= Number(c.value);
+  return (C.HP - a) | (C.HP - b) << 2 | ($("draft").checked ? 16 : 0) | m << 5;
+}
+function describeRules(code) {
+  const p = [], a = C.HP - (code & 3), b = C.HP - (code >> 2 & 3);
+  if (a !== C.HP || b !== C.HP) p.push("handicap " + a + "–" + b);
+  const od = code >> 9 & 3; if (od) p.push("egalul rundei merge la " + (od === 1 ? "A" : "B"));
+  if (code & 16) p.push("draft de reguli");
+  MUT_NAMES.forEach((n, i) => { if (code >> 5 & (1 << i)) p.push(n); });
+  return p.length ? p.join(", ") : "reguli standard";
+}
+
+// ---------- intrări ----------
+function bitsA() { return (keys.has("KeyW") ? UP : 0) | (keys.has("KeyS") ? DOWN : 0) | (keys.has("KeyA") ? LEFT : 0) | (keys.has("KeyD") ? RIGHT : 0) | (keys.has("KeyF") ? FIRE : 0) | (keys.has("KeyG") ? DASH : 0); }
+function bitsB() { return (keys.has("ArrowUp") ? UP : 0) | (keys.has("ArrowDown") ? DOWN : 0) | (keys.has("ArrowLeft") ? LEFT : 0) | (keys.has("ArrowRight") ? RIGHT : 0) | (keys.has("KeyK") ? FIRE : 0) | (keys.has("KeyL") ? DASH : 0); }
+const mine = () => bitsA() | bitsB() | touchBits;
+const GAME_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyK", "KeyL", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+addEventListener("keydown", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
+  if (GAME_KEYS.has(e.code)) { keys.add(e.code); if (mode === "local" || mode === "net") e.preventDefault(); }
+});
+addEventListener("keyup", e => keys.delete(e.code));
+addEventListener("blur", () => { keys.clear(); touchBits = 0; });
+function setupTouch() {
+  const dirs = [UP | LEFT, UP, UP | RIGHT, LEFT, 0, RIGHT, DOWN | LEFT, DOWN, DOWN | RIGHT];
+  const glyph = ["↖", "↑", "↗", "←", "", "→", "↙", "↓", "↘"];
+  dirs.forEach((b, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = glyph[i]; btn.dataset.dir = b; btn.setAttribute("aria-label", "Direcție " + glyph[i]);
+    if (!b) btn.style.visibility = "hidden";
+    $("pad").append(btn);
+  });
+  let dirBits = 0, actBits = 0;
+  const upd = () => touchBits = dirBits | actBits;
+  for (const btn of document.querySelectorAll("#pad button")) {
+    btn.addEventListener("pointerdown", e => { e.preventDefault(); dirBits = Number(btn.dataset.dir); upd(); });
+    btn.addEventListener("pointerenter", e => { if (e.buttons || e.pointerType === "touch") { dirBits = Number(btn.dataset.dir); upd(); } });
+  }
+  addEventListener("pointerup", () => { dirBits = 0; actBits = 0; upd(); });
+  addEventListener("pointercancel", () => { dirBits = 0; actBits = 0; upd(); });
+  for (const btn of document.querySelectorAll("#acts button")) {
+    btn.addEventListener("pointerdown", e => { e.preventDefault(); actBits |= Number(btn.dataset.bit); upd(); });
+    btn.addEventListener("pointerup", e => { e.stopPropagation(); actBits &= ~Number(btn.dataset.bit); upd(); });
+  }
+  if (matchMedia("(pointer:coarse)").matches) $("touch").classList.add("on");
+}
+
+// ---------- sunet: starea jocului redată în stereo ----------
+let audio = null;
+function soundOn() {
+  if (audio || !$("sound").checked && !$("blind").checked) return;
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const voice = type => { const o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner(); o.type = type; g.gain.value = 0; o.connect(g).connect(p).connect(ac.destination); o.start(); return { o, g, p }; };
+    audio = { ac, foe: voice("sine"), shot: voice("triangle") };
+  } catch (e) { audio = null; }
+}
+function soundOff() { if (audio) { try { audio.ac.close(); } catch (e) {} audio = null; } }
+function blip(freq, dur, pan) {
+  if (!audio) return;
+  const { ac } = audio, o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner();
+  o.frequency.value = freq; g.gain.setValueAtTime(.18, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + dur);
+  p.pan.value = pan; o.connect(g).connect(p).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+}
+function soundFrame(v, me) {
+  if (!audio || !v) return;
+  const t = audio.ac.currentTime, p = 9 + me * 8, o = 9 + (1 - me) * 8, playing = !v[1] && v[5] === 0;
+  const dx = v[o] - v[p], dy = v[o + 1] - v[p + 1], dist = Math.hypot(dx, dy);
+  // Adversarul: stânga-dreapta în stereo, mai sus pe ecran = sunet mai înalt, mai aproape = mai tare.
+  audio.foe.p.pan.setTargetAtTime(Math.max(-1, Math.min(1, dx / 5000)), t, .03);
+  audio.foe.o.frequency.setTargetAtTime(330 - dy / 9000 * 160, t, .03);
+  audio.foe.g.gain.setTargetAtTime(playing ? Math.max(.02, .16 * (1 - dist / 18000)) : 0, t, .05);
+  // Cel mai apropiat proiectil inamic: ton care urcă pe măsură ce se apropie.
+  let best = null, bd = 1e9; const nb = v[NB];
+  for (let i = 0; i < nb; i++) { const b = NB + 1 + i * 3; if (v[b + 2] === me) continue; const d = Math.hypot(v[b] - v[p], v[b + 1] - v[p + 1]); if (d < bd) { bd = d; best = b; } }
+  if (best !== null && playing && bd < 6000) {
+    audio.shot.p.pan.setTargetAtTime(Math.max(-1, Math.min(1, (v[best] - v[p]) / 3000)), t, .02);
+    audio.shot.o.frequency.setTargetAtTime(700 + (1 - bd / 6000) * 1300, t, .02);
+    audio.shot.g.gain.setTargetAtTime(.05 + .2 * (1 - bd / 6000), t, .02);
+  } else audio.shot.g.gain.setTargetAtTime(0, t, .03);
+  const ev = v[27];
+  if (ev & (me ? 2 : 1)) blip(110, .35, 0);                 // am fost lovit
+  if (ev & (me ? 1 : 2)) blip(880, .15, 0);                 // am lovit
+  if (ev & (me ? 8 : 4)) blip(1320, .08, 0);                // eschivă reușită
+  if (ev & (me ? 32 : 16)) blip(520, .05, 0);               // am tras
+  if (ev & 64) blip(v[9 + me * 8 + 4] > 0 ? 660 : 160, .5, 0);
+}
+
+// ---------- desen ----------
+const cv = $("cv"), g = cv.getContext("2d");
+const NB = 41;
+function draw(v) {
+  const s = cv.width / C.W, X = x => x * s, T = (t, x, y, c, a, f) => { g.fillStyle = c; g.textAlign = a || "left"; g.font = f || "600 26px system-ui,sans-serif"; g.fillText(t, x, y); };
+  g.fillStyle = "#0e1116"; g.fillRect(0, 0, cv.width, cv.height);
+  if (!v) { T("DUEL", cv.width / 2, cv.height / 2, "#f4f3ee", "center", "800 90px system-ui,sans-serif"); T(screen ? screen.msg : ARCHIVE ? "Arhiva turneului" : "Alege un mod de joc", cv.width / 2, cv.height / 2 + 60, "#a9adb6", "center"); return; }
+  if ($("blind").checked && (mode === "local" || mode === "net")) {
+    T("Mod la orb", cv.width / 2, cv.height / 2 - 10, "#f4f3ee", "center", "800 64px system-ui,sans-serif");
+    T(v[3] + " – " + v[4], cv.width / 2, cv.height / 2 + 60, "#a9adb6", "center", "800 40px system-ui,sans-serif"); return;
+  }
+  g.strokeStyle = "rgba(255,255,255,.05)"; g.lineWidth = 1;
+  for (let x = 0; x <= C.W; x += 1000) { g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), cv.height); g.stroke(); }
+  for (let y = 0; y <= C.H; y += 1000) { g.beginPath(); g.moveTo(0, X(y)); g.lineTo(cv.width, X(y)); g.stroke(); }
+  g.fillStyle = "#2b3340"; g.strokeStyle = "#4a5568"; g.lineWidth = 2;
+  for (let i = 0; i < v[28]; i++) { const o = 29 + i * 4; g.fillRect(X(v[o]), X(v[o + 1]), X(v[o + 2] - v[o]), X(v[o + 3] - v[o + 1])); g.strokeRect(X(v[o]), X(v[o + 1]), X(v[o + 2] - v[o]), X(v[o + 3] - v[o + 1])); }
+  for (let i = 0; i < v[NB]; i++) { const b = NB + 1 + i * 3; g.fillStyle = COL[v[b + 2]]; g.beginPath(); g.arc(X(v[b]), X(v[b + 1]), Math.max(3, X(C.BR)), 0, 7); g.fill(); }
+  for (let i = 0; i < 2; i++) {
+    const p = 9 + i * 8, x = X(v[p]), y = X(v[p + 1]), r = X(C.PR), dead = v[p + 4] === 0;
+    g.globalAlpha = dead ? .25 : 1;
+    if (v[p + 7] > 0) { g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r + 8, 0, 7); g.stroke(); }
+    g.fillStyle = COL[i]; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    const fx = v[p + 2], fy = v[p + 3], n = Math.hypot(fx, fy) || 1;
+    g.strokeStyle = "#0e1116"; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + fx / n * r, y + fy / n * r); g.stroke();
+    g.globalAlpha = 1;
+    T(i ? "B" : "A", x, y - r - 8, COL[i], "center", "700 18px system-ui,sans-serif");
+  }
+  // Panoul de sus: nume, scor, viață, eschivă, timp.
+  g.fillStyle = "rgba(14,17,22,.78)"; g.fillRect(0, 0, cv.width, 58);
+  T(names[0], 20, 38, COL[0]); T(names[1], cv.width - 20, 38, COL[1], "right");
+  T(v[3] + " – " + v[4], cv.width / 2, 40, "#f4f3ee", "center", "800 34px system-ui,sans-serif");
+  for (let i = 0; i < 2; i++) {
+    const p = 9 + i * 8;
+    for (let h = 0; h < C.HP; h++) { g.fillStyle = h < v[p + 4] ? COL[i] : "#333a45"; const x = i ? cv.width - 330 - h * 26 : 310 + h * 26; g.fillRect(x, 20, 20, 20); }
+    const ready = 1 - v[p + 6] / C.DASH_CD, bx = i ? cv.width - 470 : 400;
+    g.fillStyle = "#333a45"; g.fillRect(bx, 26, 70, 8); g.fillStyle = ready >= 1 ? "#f4f3ee" : "#7d8590"; g.fillRect(bx, 26, 70 * Math.max(0, Math.min(1, ready)), 8);
+  }
+  const left = Math.max(0, Math.ceil((C.ROUND - v[6]) / 60));
+  T(String(left), cv.width / 2, 84, left <= 5 ? "#ff8a80" : "#a9adb6", "center", "600 20px system-ui,sans-serif");
+  const active = MUT_NAMES.filter((n, i) => v[25] & (1 << i));
+  if (active.length) T(active.join(" · "), cv.width / 2, cv.height - 16, "#a9adb6", "center", "600 18px system-ui,sans-serif");
+  if (v[1]) {
+    g.fillStyle = "rgba(14,17,22,.72)"; g.fillRect(0, cv.height / 2 - 80, cv.width, 160);
+    const txt = v[2] === 2 ? "Egal" : "Câștigă " + names[v[2]];
+    T(txt, cv.width / 2, cv.height / 2 + 4, v[2] === 2 ? "#f4f3ee" : COL[v[2]], "center", "800 64px system-ui,sans-serif");
+    T(v[3] + " – " + v[4], cv.width / 2, cv.height / 2 + 54, "#a9adb6", "center");
+  } else if (v[5] > 0) {
+    T("Runda următoare", cv.width / 2, cv.height / 2 - 20, "#f4f3ee", "center", "800 54px system-ui,sans-serif");
+    if (v[26] < 2) {
+      T(names[v[26]] + " alege o mutație:", cv.width / 2, cv.height / 2 + 30, COL[v[26]], "center");
+      T("↑ " + MUT_NAMES[0] + "   → " + MUT_NAMES[1] + "   ↓ " + MUT_NAMES[2] + "   ← " + MUT_NAMES[3], cv.width / 2, cv.height / 2 + 70, "#a9adb6", "center", "600 20px system-ui,sans-serif");
+    }
+  }
+  if (screen && screen.banner) { g.fillStyle = "rgba(14,17,22,.8)"; g.fillRect(0, cv.height - 70, cv.width, 70); T(screen.banner, cv.width / 2, cv.height - 26, "#f4f3ee", "center"); }
+}
+
+// ---------- stări ----------
+function status(t, err) { $("status").textContent = t || ""; $("status").className = err ? "err" : ""; }
+function show(what) {
+  $("menu").classList.toggle("hide", what !== "menu");
+  $("after").classList.toggle("hide", what !== "after");
+  $("ingame").classList.toggle("hide", what !== "game");
+  $("replayctl").classList.toggle("hide", what !== "replay");
+  $("hosting").classList.toggle("hide", what !== "hosting");
+  $("archive").classList.toggle("hide", !ARCHIVE || what !== "menu");
+  if (what !== "replay" && what !== "after") $("moments").classList.add("hide");
+  if (what !== "after") $("qr").classList.add("hide");
+}
+function readSetup() {
+  names = [$("nameA").value.trim().slice(0, 20) || "Alfa", $("nameB").value.trim().slice(0, 20) || "Beta"];
+  return Number($("bo").value);
+}
+function startLocal(k) {
+  // Încastrat, meciurile demonstrative au semințe fixe: orice dispozitiv arată aceleași sume de control.
+  const target = readSetup(), seed = EMBED ? [++embedN, 0] : randomSeed();
+  kind = k;
+  // Numele implicite se înlocuiesc; cele scrise de utilizator sau venite din turneu rămân.
+  const typed = !!(ctx && ctx.match) || names[0] !== "Alfa" || names[1] !== "Beta";
+  if (k === "bot" && !typed) names[1] = "Bot";
+  if (k === "demo" && !typed) names = ["Bot A", "Bot B"];
+  if (k === "script" && !typed) names[1] = "Botul meu";
+  if (k === "script2" && !typed) names = ["Botul meu", "Bot"];
+  if (k === "ghost") names[1] = ghostName;
+  matchTarget = target;
+  ex.duel_local_new(seed[0], seed[1], target, rulesCode());
+  beginLocal({ bot: "contra botului", two: "doi jucători", demo: "bot contra bot", script: "contra botului meu", script2: "botul meu contra botului standard", ghost: "contra fantomei", pads: "pe ecranul mare", wasm: "contra unui bot .wasm", wasm2: "bot .wasm contra botului standard" }[k]);
+}
+function beginLocal(label) {
+  mode = "local"; acc = 0; show("game"); soundOn(); crainicReset();
+  $("modelabel").textContent = label + (ex.duel_rules() ? " · " + describeRules(ex.duel_rules()) : "");
+  status("");
+}
+const EMBED = Q.get("embed") === "1";
+let embedN = 0;
+function embedLoop() { ex.duel_pilot_clear(0); ex.duel_pilot_clear(1); startLocal("demo"); try { parent.postMessage({ duel: "start" }, "*"); } catch (e) {} }
+function finish(msg) {
+  if (EMBED) { mode = "over"; try { parent.postMessage({ duel: "over", sum: sumHex(), frames: lastView ? lastView[0] : 0, score: lastView ? [lastView[3], lastView[4]] : [0, 0] }, "*"); } catch (e) {} setTimeout(embedLoop, 3500); return; }
+  if (kind === "take" && !msg) msg = "Ramură încheiată: de la cadrul " + takeFrame + " ai jucat tu ca " + (takeSide ? "B" : "A") + ". Descarcă replay-ul; `duel branch` îl verifică față de cel de bază.";
+  crainicFrame(view());
+  mode = "over"; show("after"); status(msg || "Meci încheiat."); soundOff();
+  $("savereplay").disabled = false; $("showqr").disabled = !ONLINE; $("analyse").disabled = false;
+  submitToTournament();
+}
+function toMenu() {
+  closeNet(); soundOff(); wbotStop(); watch = null; mode = "menu"; lastView = null; show("menu"); status(""); $("modelabel").textContent = ""; draw(null);
+}
+function stepOnce() {
+  if (mode === "local") {
+    let a, b;
+    if (kind === "two") { a = bitsA(); b = bitsB(); }
+    else if (kind === "bot") { a = mine(); b = ex.duel_pilot(1, 1, 3); }
+    else if (kind === "script" || kind === "ghost") { a = mine(); b = ex.duel_pilot(1, 1, 3); }
+    else if (kind === "script2") { a = ex.duel_pilot(0, 0, 1); b = ex.duel_pilot(1, 1, 4); }
+    else if (kind === "tape") { a = mine(); b = mine(); }
+    else if (kind === "take") { a = b = AUTO ? ex.duel_pilot(takeSide, takeSide, 3) : mine(); }
+    else if (kind === "ghostm") { a = AUTO ? ex.duel_pilot(0, 0, 3) : mine(); b = ex.duel_pilot(1, 1, 3); }
+    else if (kind === "wasm") { a = mine(); b = wbotInput(1); if (wbot && wbot.dead && !wbot.told) { wbot.told = true; status("Botul .wasm a fost oprit: " + wbot.dead + ". De acum stă pe loc.", true); } }
+    else if (kind === "wasm2") { a = wbotInput(0); b = ex.duel_pilot(1, 1, 3); if (wbot && wbot.dead && !wbot.told) { wbot.told = true; status("Botul .wasm a fost oprit: " + wbot.dead + ". De acum stă pe loc.", true); } }
+    else if (kind === "shtape") { a = AUTO ? ex.duel_pilot(0, 0, 1) : mine(); b = ex.duel_pilot(1, 1, 3); }
+    else if (kind === "shleg") { a = AUTO ? ex.duel_pilot(0, 0, 2) : mine(); b = ctx.shadow.info.live ? ex.duel_pilot(1, 1, 2) : 0; }
+    else if (kind === "pads") { a = screen.auto ? ex.duel_pilot(0, 0, 1) : screen.bits[0]; b = screen.auto ? ex.duel_pilot(1, 1, 4) : screen.bits[1]; }
+    else { a = ex.duel_pilot(0, 0, 1); b = ex.duel_pilot(1, 1, 4); }
+    if (ex.duel_local_step(a, b)) { if (kind === "pads") screenDone(); else finish(); }
+  } else if (mode === "replay") {
+    for (let i = 0; i < (replayPaused ? 0 : replaySpeed); i++) if (ex.duel_replay_step()) { mode = "over-replay"; status("Replay încheiat. Rezultatul a fost recalculat din intrări."); break; }
+  } else if (mode === "net") netStep();
+  else if (mode === "watch") watchStep();
+}
+function frame(t) {
+  requestAnimationFrame(frame);
+  if (!ex) return;
+  const dt = Math.min(100, t - (lastT || t)); lastT = t; acc += dt;
+  let n = 0;
+  while (acc >= 1000 / 60 && n < 5) {
+    acc -= 1000 / 60; n++; stepOnce();
+    if (mode === "local" || mode === "net" || mode === "over") { const v = view(), me = net ? net.local : 0; if (mode !== "over") { soundFrame(v, me); hapticFrame(v, me); } crainicFrame(v); }
+  }
+  if (n === 5) acc = 0;
+  if (mode !== "menu") { lastView = view(); draw(lastView); } else if (screen) draw(null);
+}
+
+// ---------- replay ----------
+function replayBytes() {
+  const a = enc.encode(names[0]), b = enc.encode(names[1]);
+  const both = new Uint8Array(a.length + b.length); both.set(a); both.set(b, a.length);
+  put(both);
+  const len = ex.duel_replay_save(a.length, b.length);
+  return len ? out(len) : null;
+}
+function download(u8, name, type) {
+  const url = URL.createObjectURL(new Blob([u8], { type: type || "application/octet-stream" }));
+  const link = document.createElement("a");
+  link.href = url; link.download = name;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const safe = s => s.replace(/[^\p{L}\p{N}_-]+/gu, "_");
+function saveReplay() {
+  const r = replayBytes();
+  if (!r) { status("Replay-ul nu este disponibil.", true); return; }
+  download(r, "duel-" + safe(names.join("-vs-")) + ".tdr");
+}
+function loadReplay(u8, label) {
+  put(u8);
+  const r = ex.duel_replay_load(u8.length);
+  if (r === -1) { status("Acesta nu este un replay DUEL valid.", true); return false; }
+  if (r === -2) { status("Replay respins: resimularea nu confirmă ce pretinde fișierul.", true); return false; }
+  names = [dec.decode(out(ex.duel_replay_name(0))), dec.decode(out(ex.duel_replay_name(1)))];
+  replayFrames = r; mode = "replay"; replaySpeed = 1; $("speed").textContent = "Viteză ×1"; acc = 0; show("replay");
+  replayPaused = false; $("pause").textContent = "Pauză";
+  $("takeA").textContent = "Preia controlul ca " + names[0]; $("takeB").textContent = "Preia controlul ca " + names[1];
+  $("tapeA").textContent = "Joacă contra benzii lui " + names[0]; $("tapeB").textContent = "Joacă contra benzii lui " + names[1];
+  $("ghostA").textContent = "Fantoma lui " + names[0] + " (.ghost)"; $("ghostB").textContent = "Fantoma lui " + names[1] + " (.ghost)";
+  $("ghostNA").textContent = "Fantoma neurală a lui " + names[0]; $("ghostNB").textContent = "Fantoma neurală a lui " + names[1];
+  $("modelabel").textContent = (label || "replay") + (ex.duel_rules() ? " · " + describeRules(ex.duel_rules()) : "");
+  status("Replay verificat: " + r + " cadre."); showMoments();
+  return true;
+}
+async function openReplay(file) {
+  if (!file) return;
+  if (file.size > 4 * 1024 * 1024) { status("Fișier prea mare.", true); return; }
+  loadReplay(new Uint8Array(await file.arrayBuffer()));
+}
+function showMoments() {
+  const box = $("moments"); box.replaceChildren();
+  const text = dec.decode(out(ex.duel_highlights())).trim().split("\n");
+  if (!text[0]) return;
+  const s = text[0].split("|").map(Number), pct = (h, f) => f ? Math.round(h * 100 / f) : 0;
+  const p = document.createElement("p"); p.className = "note";
+  p.textContent = names[0] + ": " + s[0] + " focuri, " + s[1] + " lovituri (" + pct(s[1], s[0]) + "%), " + s[2] + " eschive · " + names[1] + ": " + s[3] + " focuri, " + s[4] + " lovituri (" + pct(s[4], s[3]) + "%), " + s[5] + " eschive";
+  box.append(p);
+  for (const line of text.slice(1)) {
+    const [f, who, label] = line.split("|"), fr = Number(f), sec = Math.floor(fr / 60);
+    const b = document.createElement("button");
+    b.textContent = Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") + " — " + label + " (" + names[Number(who)] + ")";
+    b.onclick = () => { ex.duel_replay_seek(Math.max(0, fr - 150)); mode = "replay"; status("Salt la moment."); };
+    box.append(b);
+  }
+  box.classList.remove("hide");
+}
+function playTape(side) {
+  if (!ex.duel_local_tape(side)) return;
+  kind = "tape"; names = side ? [$("nameA").value.trim() || "Tu", names[1] + " (bandă)"] : [names[0] + " (bandă)", $("nameB").value.trim() || "Tu"];
+  beginLocal("duel cu umbra");
+}
+// „Preia controlul”: din cadrul curent al replay-ului joci tu una dintre părți.
+let replayPaused = false, takeFrame = 0, takeSide = 0;
+function takeOver(side) {
+  const v = view(), at = v ? v[0] : 0;
+  ex.duel_pilot_clear(side);
+  if (!ex.duel_takeover(side)) { status("Replay-ul s-a încheiat: nu mai este nimic de preluat.", true); return; }
+  takeFrame = at; takeSide = side; replayPaused = false; $("pause").textContent = "Pauză";
+  kind = "take"; names = side ? [names[0] + " (bandă)", $("nameB").value.trim() || "Tu"] : [$("nameA").value.trim() || "Tu", names[1] + " (bandă)"];
+  matchTarget = 0;
+  beginLocal("ai preluat controlul de la cadrul " + at);
+}
+function trainGhost(side, neural) {
+  const n = neural ? ex.duel_ghost_train_neural(side) : ex.duel_ghost_train(side);
+  if (n) download(out(n), "fantoma-" + (neural ? "neurala-" : "") + safe(names[side]) + ".ghost", "text/plain");
+}
+
+// ---------- boți WebAssembly, izolați ----------
+// Botul rulează într-un fir separat, într-un modul fără niciun import: nu poate
+// chema nimic din browser. Pagina îi scrie starea în memorie și îi citește tastele.
+const WBOT_MAX = 1024, WBOT_FILE = 1 << 20, WBOT_MEM = 16 << 20, WBOT_WAIT = 400;
+const WBOT_SRC = `let ex=null;onmessage=async e=>{const m=e.data;
+if(m.wasm){try{ex=(await WebAssembly.instantiate(m.wasm,{})).instance.exports;
+if(!(ex.memory instanceof WebAssembly.Memory)||typeof ex.state!=="function"||typeof ex.think!=="function")throw new Error("lipsesc exporturile memory, state și think");
+postMessage({ready:true})}catch(x){ex=null;postMessage({error:String(x.message||x)})}return}
+if(!ex)return;try{if(ex.memory.buffer.byteLength>${WBOT_MEM})throw new Error("memorie peste limită");
+const p=ex.state()>>>0;new Int32Array(ex.memory.buffer,p,m.v.length).set(m.v);
+postMessage({bits:ex.think(m.v.length,m.me)&63})}catch(x){postMessage({error:String(x.message||x)})}}`;
+let wbot = null;
+function wbotStop() { if (wbot) { wbot.worker.terminate(); wbot = null; } }
+function wbotLoad(u8) {
+  wbotStop();
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(new Blob([WBOT_SRC], { type: "text/javascript" }));
+    const worker = new Worker(url); URL.revokeObjectURL(url);
+    const bot = { worker, bits: 0, pending: false, sent: 0, dead: "", replies: 0 };
+    const timer = setTimeout(() => { worker.terminate(); resolve("botul nu a pornit la timp"); }, 3000);
+    worker.onmessage = e => {
+      const m = e.data;
+      if (m.ready) { clearTimeout(timer); wbot = bot; resolve(""); }
+      else if (m.error) { if (wbot === bot) { bot.dead = m.error; worker.terminate(); } else { clearTimeout(timer); worker.terminate(); resolve(m.error); } }
+      else { bot.bits = m.bits & 63; bot.pending = false; bot.replies++; }
+    };
+    worker.onerror = () => { clearTimeout(timer); worker.terminate(); resolve("botul nu a putut fi pornit"); };
+    worker.postMessage({ wasm: u8 }, [u8.buffer]);
+  });
+}
+// Tastele botului pentru jucătorul `me`: ultima lui decizie; cere una nouă dacă a răspuns la cea dinainte.
+function wbotInput(me) {
+  if (!wbot || wbot.dead) return 0;
+  const now = performance.now();
+  if (wbot.pending) {
+    if (now - wbot.sent > WBOT_WAIT) { wbot.dead = "nu a răspuns în " + WBOT_WAIT + " ms"; wbot.worker.terminate(); status("Botul .wasm a fost oprit: " + wbot.dead + ". De acum stă pe loc.", true); }
+    return wbot.dead ? 0 : wbot.bits;
+  }
+  const v = view(); if (!v) return 0;
+  wbot.pending = true; wbot.sent = now;
+  wbot.worker.postMessage({ v: v.length > WBOT_MAX ? v.slice(0, WBOT_MAX) : v, me });
+  return wbot.bits;
+}
+let wbotKind = "wasm";
+async function openWasm(file) {
+  if (!file) return;
+  if (file.size > WBOT_FILE) { status("Botul .wasm este prea mare (cel mult 1 MB).", true); return; }
+  const err = await wbotLoad(new Uint8Array(await file.arrayBuffer()));
+  if (err) { status("Botul .wasm a fost respins: " + err + ".", true); return; }
+  const label = file.name.replace(/\.wasm$/i, "").slice(0, 20) || "Bot wasm";
+  ex.duel_pilot_clear(0); ex.duel_pilot_clear(1);
+  startLocal(wbotKind);
+  if (wbotKind === "wasm") names[1] = label; else names = [label, "Bot"];
+}
+let ghostName = "Fantomă";
+async function openGhost(file) {
+  if (!file || file.size > 64 * 1024) return;
+  const u8 = new Uint8Array(await file.arrayBuffer()); put(u8);
+  const e = ex.duel_pilot_ghost(1, u8.length);
+  if (e) { status(dec.decode(out(e)), true); return; }
+  ghostName = ("Fantoma " + (dec.decode(u8).split("\n")[1] || "").trim()).slice(0, 20);
+  startLocal("ghost");
+}
+function loadScript(slot) {
+  const u8 = enc.encode($("script").value); put(u8);
+  const e = ex.duel_pilot_script(slot, u8.length);
+  if (e) { status(dec.decode(out(e)), true); return false; }
+  try { localStorage.setItem("duel-script", $("script").value); } catch (x) {}
+  return true;
+}
+
+// ---------- cod QR (octeți, nivel L, versiunile 1–20, masca 0) ----------
+const QR_EC = [null, [7, 1, 19, 0, 0], [10, 1, 34, 0, 0], [15, 1, 55, 0, 0], [20, 1, 80, 0, 0], [26, 1, 108, 0, 0], [18, 2, 68, 0, 0], [20, 2, 78, 0, 0], [24, 2, 97, 0, 0], [30, 2, 116, 0, 0], [18, 2, 68, 2, 69], [20, 4, 81, 0, 0], [24, 2, 92, 2, 93], [26, 4, 107, 0, 0], [30, 3, 115, 1, 116], [22, 5, 87, 1, 88], [24, 5, 98, 1, 99], [28, 1, 107, 5, 108], [30, 5, 120, 1, 121], [28, 3, 113, 4, 114], [28, 3, 107, 5, 108]];
+const QR_ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70], [6, 26, 50, 74], [6, 30, 54, 78], [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]];
+function gfMul(x, y) { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 255; }
+function rsDivisor(deg) { const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1; for (let i = 0; i < deg; i++) { for (let j = 0; j < deg; j++) { r[j] = gfMul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; } root = gfMul(root, 2); } return r; }
+function rsRemainder(data, div) { const r = div.map(() => 0); for (const b of data) { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => r[i] ^= gfMul(c, f)); } return r; }
+function qrMatrix(bytes) {
+  let ver = 0, dataCw = 0;
+  for (let v = 1; v <= 20; v++) { const e = QR_EC[v]; dataCw = e[1] * e[2] + e[3] * e[4]; if (bytes.length <= dataCw - (v < 10 ? 2 : 3)) { ver = v; break; } }
+  if (!ver) return null;
+  const e = QR_EC[ver], bits = [];
+  const push = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  push(4, 4); push(bytes.length, ver < 10 ? 8 : 16); for (const b of bytes) push(b, 8);
+  push(0, Math.min(4, dataCw * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(bits.slice(i, i + 8).reduce((a, b) => a << 1 | b, 0));
+  for (let pad = 0xEC; cw.length < dataCw; pad ^= 0xEC ^ 0x11) cw.push(pad);
+  const div = rsDivisor(e[0]), blocks = []; let k = 0;
+  for (const [cnt, len] of [[e[1], e[2]], [e[3], e[4]]]) for (let i = 0; i < cnt; i++) { const d = cw.slice(k, k + len); k += len; blocks.push([d, rsRemainder(d, div)]); }
+  const all = [];
+  for (let i = 0; i < Math.max(e[2], e[4]); i++) for (const b of blocks) if (i < b[0].length) all.push(b[0][i]);
+  for (let i = 0; i < e[0]; i++) for (const b of blocks) all.push(b[1][i]);
+  const n = 17 + 4 * ver, m = Array.from({ length: n }, () => new Array(n).fill(false)), fn = Array.from({ length: n }, () => new Array(n).fill(false));
+  const set = (x, y, dark) => { m[y][x] = dark; fn[y][x] = true; };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (const [cx, cy] of [[3, 3], [n - 4, 3], [3, n - 4]]) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy; if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4); }
+  const al = QR_ALIGN[ver];
+  al.forEach((cy, i) => al.forEach((cx, j) => { if ((i === 0 && j === 0) || (i === 0 && j === al.length - 1) || (i === al.length - 1 && j === 0)) return; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+  const fmt = 0x77C4, fb = i => ((fmt >>> i) & 1) !== 0;       // nivel L, masca 0
+  for (let i = 0; i <= 5; i++) set(8, i, fb(i));
+  set(8, 7, fb(6)); set(8, 8, fb(7)); set(7, 8, fb(8));
+  for (let i = 9; i < 15; i++) set(14 - i, 8, fb(i));
+  for (let i = 0; i < 8; i++) set(n - 1 - i, 8, fb(i));
+  for (let i = 8; i < 15; i++) set(8, n - 15 + i, fb(i));
+  set(8, n - 8, true);
+  if (ver >= 7) { let rem = ver; for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25); const vb = ver << 12 | rem; for (let i = 0; i < 18; i++) { const bit = ((vb >>> i) & 1) !== 0, a = n - 11 + i % 3, b = Math.floor(i / 3); set(a, b, bit); set(b, a, bit); } }
+  let i = 0;
+  for (let right = n - 1; right >= 1; right -= 2) {
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < n; vert++) for (let j = 0; j < 2; j++) {
+      const x = right - j, upward = ((right + 1) & 2) === 0, y = upward ? n - 1 - vert : vert;
+      if (!fn[y][x]) { const bit = i < all.length * 8 && ((all[i >>> 3] >>> (7 - (i & 7))) & 1) !== 0; m[y][x] = bit !== ((x + y) % 2 === 0); i++; }
+    }
+  }
+  return m;
+}
+function drawQr(canvas, text) {
+  const m = qrMatrix(enc.encode(text));
+  if (!m) return false;
+  const n = m.length, q = 4, s = 6;
+  canvas.width = canvas.height = (n + 2 * q) * s;
+  const c = canvas.getContext("2d");
+  c.fillStyle = "#fff"; c.fillRect(0, 0, canvas.width, canvas.height); c.fillStyle = "#000";
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) c.fillRect((x + q) * s, (y + q) * s, s, s);
+  return true;
+}
+let qrParts = [], qrIdx = 0;
+async function deflate(u8) {
+  if (!window.CompressionStream) return null;
+  try { const cs = new CompressionStream("deflate-raw"), w = cs.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); } catch (e) { return null; }
+}
+async function showQr() {
+  const r = replayBytes();
+  if (!r) { status("Replay-ul nu este disponibil.", true); return; }
+  const z = await deflate(r), use = z && z.length < r.length ? z : r;
+  const data = b64(use).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const id = hex(crypto.getRandomValues(new Uint8Array(3))), size = 520, n = Math.ceil(data.length / size);
+  qrParts = [];
+  for (let k = 0; k < n; k++) qrParts.push(location.origin + "/r#" + [id, k + 1, n, use === z ? "z" : "r", ctx ? ctx.match : 0, data.slice(k * size, (k + 1) * size)].join("."));
+  qrIdx = 0; $("qr").classList.remove("hide"); renderQr();
+}
+function renderQr() {
+  drawQr($("qrcv"), qrParts[qrIdx]);
+  $("qrnote").textContent = "Codul " + (qrIdx + 1) + " din " + qrParts.length + ". Scanează-l cu camera telefonului; pagina care se deschide trimite replay-ul la turneu" + (qrParts.length > 1 ? " după ce le-ai scanat pe toate." : ".");
+}
+
+// ---------- turneu: depunere automată, transmisie, atestare ----------
+async function api(path, body) {
+  const h = { "Content-Type": "application/json" };
+  if (ctx && ctx.token) h["X-Turnir-Token"] = ctx.token;
+  const r = await fetch(path, body ? { method: "POST", headers: h, body: JSON.stringify(body) } : { headers: h });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Eroare " + r.status);
+  return j;
+}
+// ---------- absent, dar reprezentat: meci oficial contra fantomei ----------
+async function ghostOfficial() {
+  const box = $("shadowbox"), go = $("sh-go"), text = $("sh-text");
+  let info;
+  try { info = await api("/api/ghost?match=" + ctx.match); } catch (e) { return false; }
+  box.classList.remove("hide"); $("netbox").classList.add("hide"); $("sh-refresh").classList.add("hide");
+  $("sh-title").textContent = "Adversarul lipsește";
+  $("sh-help").textContent = "Fantoma a învățat din meciurile lui de până acum și joacă în locul lui. Dacă o învingi, primești victoria; dacă pierzi, primești un egal. Absentul primește oricum o înfrângere.";
+  if (info.present !== ctx.me) { text.textContent = "M" + ctx.match + ": " + info.absent + " lipsește și este reprezentat de fantoma lui. Meciul îl joacă " + info.present + "."; return true; }
+  text.textContent = "M" + ctx.match + ": " + info.absent + " lipsește. Joci contra fantomei lui, pe o hartă impusă, până la " + info.target + " runde. Replay-ul se trimite singur la turneu.";
+  go.textContent = "Joacă meciul contra fantomei lui " + info.absent; go.classList.remove("hide");
+  go.onclick = () => {
+    const u8 = enc.encode(info.ghost); put(u8);
+    const e = ex.duel_pilot_ghost(1, u8.length);
+    if (e) { status(dec.decode(out(e)), true); return; }
+    ex.duel_pilot_clear(0);
+    const seed = BigInt(info.seed);
+    names = [ctx.me, (info.absent + " (fantomă)").slice(0, 20)]; kind = "ghostm"; ctx.sent = false; matchTarget = info.target;
+    ex.duel_local_new(Number(seed & 0xffffffffn), Number(seed >> 32n), info.target, 0);
+    beginLocal("meci oficial contra fantomei");
+  };
+  return true;
+}
+
+// ---------- crainicul: comentariu vorbit, scos din evenimentele simulării ----------
+const SAY = {
+  ro: { start: (a, b) => a + " contra " + b + ". Începe meciul.", hit: n => n + " este lovit.", last: n => n + " este lovit și rămâne cu o singură viață.", dodge: n => "Eschivă a lui " + n + ".", round: (n, x, y) => "Runda este a lui " + n + ". Scor " + x + " la " + y + ".", drawn: (x, y) => "Rundă fără învingător. Scor " + x + " la " + y + ".", point: n => "Urmează o rundă de meci pentru " + n + ".", comeback: n => n + " întoarce runda de la o singură viață!", win: (n, x, y) => n + " câștigă meciul, " + x + " la " + y + ".", tie: (x, y) => "Meciul se încheie la egalitate, " + x + " la " + y + "." },
+  en: { start: (a, b) => a + " against " + b + ". The match begins.", hit: n => n + " is hit.", last: n => n + " is hit and is down to the last life.", dodge: n => n + " dodges.", round: (n, x, y) => n + " takes the round. Score " + x + " to " + y + ".", drawn: (x, y) => "No winner this round. Score " + x + " to " + y + ".", point: n => "Match round coming up for " + n + ".", comeback: n => n + " turns the round around from the last life!", win: (n, x, y) => n + " wins the match, " + x + " to " + y + ".", tie: (x, y) => "The match ends level, " + x + " to " + y + "." },
+  hu: { start: (a, b) => a + " " + b + " ellen. Kezdődik a mérkőzés.", hit: n => n + " találatot kapott.", last: n => n + " találatot kapott, egyetlen élete maradt.", dodge: n => n + " kitért.", round: (n, x, y) => "A kört " + n + " nyerte. Az állás " + x + ", " + y + ".", drawn: (x, y) => "A körnek nincs győztese. Az állás " + x + ", " + y + ".", point: n => "Meccskör következik, " + n + " javára.", comeback: n => n + " egyetlen élettel fordította meg a kört!", win: (n, x, y) => n + " megnyerte a mérkőzést, " + x + ", " + y + ".", tie: (x, y) => "A mérkőzés döntetlen, " + x + ", " + y + "." },
+};
+const VOICE = { ro: "ro-RO", en: "en-US", hu: "hu-HU" };
+let cr = null;
+const said = [];
+function crainicReset() { cr = { score: [0, 0], low: [9, 9], started: false, over: false, dodge: 0 }; try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
+// Ce ar spune crainicul despre trecerea de la starea ținută minte la `v`: listă de (prioritate, text).
+function crainicLines(v, L) {
+  const lines = [], nm = i => names[i].replace(/\s*\((bandă|fantomă|umbră)\)$/, ""), hp = i => v[9 + i * 8 + 4], ev = v[27];
+  if (!cr.started) { cr.started = true; lines.push([2, L.start(nm(0), nm(1))]); }
+  for (let i = 0; i < 2; i++) cr.low[i] = Math.min(cr.low[i], hp(i) || cr.low[i]);
+  const sc = [v[3], v[4]];
+  if (v[1] && !cr.over) {
+    cr.over = true;
+    lines.push([3, sc[0] === sc[1] ? L.tie(sc[0], sc[1]) : L.win(nm(sc[0] > sc[1] ? 0 : 1), sc[0], sc[1])]);
+  } else if (!v[1] && (sc[0] !== cr.score[0] || sc[1] !== cr.score[1])) {
+    const w = sc[0] > cr.score[0] ? 0 : 1;
+    if (cr.low[w] === 1 && hp(w) === 1) lines.push([2, L.comeback(nm(w))]);
+    lines.push([2, L.round(nm(w), sc[0], sc[1])]);
+    if (v[7] > 1) for (let i = 0; i < 2; i++) if (sc[i] === v[7] - 1) lines.push([1, L.point(nm(i))]);
+    cr.low = [9, 9];
+  } else if (ev & 64 && !v[1] && sc[0] === cr.score[0] && sc[1] === cr.score[1] && !cr.drawnAt) { cr.drawnAt = v[0]; lines.push([2, L.drawn(sc[0], sc[1])]); cr.low = [9, 9]; }
+  else if (!v[1]) {
+    for (let i = 0; i < 2; i++) if (ev & (1 << i)) lines.push([1, hp(i) === 1 ? L.last(nm(i)) : L.hit(nm(i))]);
+    for (let i = 0; i < 2; i++) if (ev & (4 << i) && v[0] - cr.dodge > 240) { cr.dodge = v[0]; lines.push([0, L.dodge(nm(i))]); }
+  }
+  if (!(ev & 64)) cr.drawnAt = 0;
+  cr.score = sc;
+  return lines;
+}
+function crainicFrame(v) {
+  if (!v || !cr || !$("voice").checked) return;
+  const lang = window.turnirI18n ? turnirI18n.lang() : "ro", lines = crainicLines(v, SAY[lang] || SAY.ro);
+  for (const [prio, text] of lines) {
+    said.push(text); if (said.length > 200) said.shift();
+    const synth = window.speechSynthesis;
+    if (!synth || !window.SpeechSynthesisUtterance) continue;
+    // Un comentariu mărunt nu întrerupe și nu se adună la coadă; unul important îl întrerupe pe cel mărunt.
+    if (synth.speaking && prio < 2) continue;
+    if (synth.speaking && prio >= 2 && cr.prio < 2) synth.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = VOICE[lang] || "ro-RO"; u.rate = 1.15; cr.prio = prio;
+    try { synth.speak(u); } catch (e) {}
+  }
+}
+
+// ---------- DUEL tactil: starea jocului prin vibrații ----------
+// La fiecare zecime de secundă: un puls pentru un proiectil care vine din stânga, două
+// pentru dreapta, cu atât mai lungi cu cât e mai aproape; o lovitură primită e un puls lung,
+// una reușită trei scurte, sfârșitul rundei un semnal lung-scurt-lung.
+function hapticPlan(v, me) {
+  const p = 9 + me * 8, ev = v[27];
+  if (ev & 64) return [300, 80, 80, 80, 300];
+  if (ev & (1 << me)) return [400];
+  if (ev & (1 << (1 - me))) return [40, 40, 40, 40, 40];
+  if (v[1] || v[5] !== 0 || v[0] % 6) return null;
+  let best = null, bd = 1e9; const nb = v[NB];
+  for (let i = 0; i < nb; i++) { const b = NB + 1 + i * 3; if (v[b + 2] === me) continue; const d = Math.hypot(v[b] - v[p], v[b + 1] - v[p + 1]); if (d < bd) { bd = d; best = b; } }
+  if (best === null || bd > 5000) return null;
+  const len = Math.round(15 + 45 * (1 - bd / 5000));
+  return v[best] < v[p] ? [len] : [Math.round(len / 2), 20, Math.round(len / 2)];
+}
+const buzzes = [];
+function hapticFrame(v, me) {
+  if (!v || !$("haptic").checked) return;
+  const plan = hapticPlan(v, me);
+  if (!plan) return;
+  buzzes.push(plan); if (buzzes.length > 500) buzzes.shift();
+  try { if (navigator.vibrate) navigator.vibrate(plan); } catch (e) {}
+}
+
+// ---------- duelul cu umbra, ca meci de turneu ----------
+const AUTO = Q.get("autopilot") === "1";
+async function shadowRefresh() {
+  const box = $("shadowbox"), go = $("sh-go"), text = $("sh-text");
+  box.classList.remove("hide"); go.classList.add("hide");
+  let info;
+  try { info = await api("/api/shadow?match=" + ctx.match); } catch (e) { text.textContent = e.message; return; }
+  const me = ctx.me, side = info.a === me ? 0 : info.b === me ? 1 : -1;
+  if (side < 0) { text.textContent = "Meciul M" + ctx.match + " (" + info.a + " – " + info.b + ") nu este al tău."; return; }
+  const other = side ? info.a : info.b;
+  ctx.shadow = { info, side, other };
+  const head = "M" + ctx.match + ": " + info.a + " – " + info.b + " · " + info.target + " runde pe manșă. ";
+  if (info.leg[side]) text.textContent = head + (info.leg[1 - side] ? "Ambele manșe sunt depuse; scorul este oficial." : "Manșa ta este depusă. Aștepți manșa lui " + other + ".");
+  else if (info.started[side]) { text.textContent = head + "Manșa ta a început: ceasul merge. Continuă acum."; go.textContent = "Continuă manșa contra benzii lui " + other; go.onclick = shadowLeg; go.classList.remove("hide"); }
+  else if (!info.tape[side]) { text.textContent = head + "Întâi înregistrează-ți banda."; go.textContent = "Înregistrează banda (contra botului)"; go.onclick = shadowTape; go.classList.remove("hide"); }
+  else if (!info.tape[1 - side]) { text.textContent = head + "Banda ta este depusă. " + other + " nu și-a depus-o încă. Până primește el banda ta, o poți înregistra din nou."; go.textContent = "Înregistrează din nou banda"; go.onclick = shadowTape; go.classList.remove("hide"); }
+  else { text.textContent = head + "Ambele benzi sunt depuse. Manșa se joacă o singură dată: după ce primești banda, ai la dispoziție durata manșei plus " + info.grace + " de secunde."; go.textContent = "Începe manșa oficială contra benzii lui " + other; go.onclick = shadowLeg; go.classList.remove("hide"); }
+}
+function shadowTape() {
+  const i = ctx.shadow.info, seed = BigInt(i.seed);
+  ex.duel_pilot_clear(0); ex.duel_pilot_clear(1);
+  names = [ctx.me, "Bot"]; kind = "shtape"; ctx.sent = false; matchTarget = i.target;
+  ex.duel_local_new(Number(seed & 0xffffffffn), Number(seed >> 32n), i.target, 0);
+  beginLocal("duel cu umbra · înregistrarea benzii");
+}
+async function shadowLeg() {
+  let got;
+  try { got = await api("/api/leg/start", { match: ctx.match, code: ctx.code }); } catch (e) { status(e.message, true); return; }
+  if (!loadReplay(unb64(got.tape), "banda adversarului") || !ex.duel_leg_new(ctx.shadow.info.live ? 1 : 0)) { status("Banda adversarului nu a putut fi pornită.", true); return; }
+  ex.duel_pilot_clear(0);
+  names = [ctx.me, (ctx.shadow.other + (ctx.shadow.info.live ? " (umbră)" : " (bandă)")).slice(0, 20)]; kind = "shleg"; ctx.sent = false; matchTarget = ctx.shadow.info.target;
+  beginLocal("duel cu umbra · manșa oficială");
+}
+async function shadowSubmit() {
+  const r = replayBytes(); if (!r || ctx.sent) return;
+  ctx.sent = true;
+  const tape = kind === "shtape";
+  try {
+    await api(tape ? "/api/tape" : "/api/leg", { match: ctx.match, code: ctx.code, replay: b64(r) });
+    status($("status").textContent + (tape ? "\nBanda ta a fost depusă la turneu." : "\nManșa ta a fost depusă la turneu."));
+  } catch (e) { status($("status").textContent + "\nTurneul nu a primit înregistrarea: " + e.message, true); }
+  shadowRefresh();
+}
+async function submitToTournament() {
+  if (ctx && ctx.shadow && (kind === "shtape" || kind === "shleg")) return shadowSubmit();
+  if (!ctx || !ctx.match || ctx.sent || ctx.shadow || kind === "take" || kind === "tape") return;
+  const r = replayBytes(); if (!r) return;
+  ctx.sent = true;
+  try {
+    await api("/api/replay", { match: ctx.match, code: ctx.code || undefined, replay: b64(r) });
+    status($("status").textContent + "\nReplay-ul a fost trimis la turneu pentru meciul M" + ctx.match + ".");
+  } catch (e) {
+    // Ambii jucători trimit același replay; al doilea află doar că turneul îl are deja.
+    if (e.message.indexOf("deja depus") >= 0) status($("status").textContent + "\nTurneul are deja replay-ul acestui meci (trimis de adversar).");
+    else status($("status").textContent + "\nTurneul nu a primit replay-ul: " + e.message, true);
+  }
+}
+function pushLive(final) {
+  if (!ctx || !ctx.match || !net || net.local !== 0) return;
+  const n = ex.duel_net_confirmed(net.pushed);
+  if (!n && !final && net.pushed) return;
+  const body = { match: ctx.match, code: ctx.code || undefined, from: net.pushed, inputs: b64(out(n)) };
+  if (net.pushed === 0) body.cfg = { seed: net.cfg.seed, target: net.cfg.target, rules: net.cfg.rules, names };
+  net.pushed += n / 2;
+  api("/api/live/push", body).catch(() => {});
+}
+async function startWatch(mid) {
+  watch = { match: mid, got: 0, started: false, idle: 0 };
+  mode = "watch"; show("game"); $("modelabel").textContent = "spectator · meciul M" + mid; status("Aștept începutul transmisiei…");
+  const poll = async () => {
+    if (!watch || watch.match !== mid) return;
+    try {
+      const j = await api("/api/live?match=" + mid + "&from=" + watch.got);
+      if (j.cfg && !watch.started) { ex.duel_watch_new(j.cfg.seed[0] >>> 0, j.cfg.seed[1] >>> 0, j.cfg.target | 0, j.cfg.rules | 0); names = [String(j.cfg.names[0]), String(j.cfg.names[1])]; watch.started = true; status("În direct."); }
+      if (watch.started && j.inputs) { const u8 = unb64(j.inputs); put(u8); watch.got = ex.duel_watch_push(u8.length); }
+      watch.done = j.done;
+    } catch (e) {}
+    setTimeout(poll, 700);
+  };
+  poll();
+}
+function watchStep() {
+  if (!watch || !watch.started) return;
+  // Dacă am rămas mult în urmă, recuperăm cu viteză dublă.
+  const n = ex.duel_watch_buffered() > 180 ? 2 : 1;
+  for (let i = 0; i < n; i++) { const r = ex.duel_watch_step(); if (r === 2) { mode = "over-replay"; status("Meci încheiat."); return; } if (r === 1) break; }
+}
+async function attest(mid, code) {
+  try {
+    const j = await api("/api/replay?match=" + mid);
+    if (!loadReplay(unb64(j.replay), "atestare · meciul M" + mid)) return;
+    ex.duel_replay_seek(replayFrames);
+    const sum = sumHex(); ex.duel_replay_seek(0);
+    await api("/api/attest", { match: mid, code, sum });
+    status("Ai resimulat meciul M" + mid + " pe dispozitivul tău și ai atestat rezultatul (sumă " + sum + ").");
+  } catch (e) { status(e.message, true); }
+}
+
+// ---------- rețea (WebRTC, canal de date nesigur și neordonat, ca UDP) ----------
+// Releu prin serverul turneului, pentru rețele în care legătura directă (WebRTC) nu se poate face.
+// Are aceeași formă ca un canal de date: send, close, onopen, onmessage, onclose.
+const RELAY = Q.get("relay") === "1";
+let relayUsed = false;
+function relayChannel(room, side) {
+  const ch = { binaryType: "arraybuffer", readyState: "open", out: [], fails: 0, fast: false, timer: 0, onopen: null, onmessage: null, onclose: null,
+    send(d) { this.out.push(typeof d === "string" ? "t" + d : "b" + b64(d.buffer ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : new Uint8Array(d))); },
+    feed(m) { if (this.onmessage) this.onmessage({ data: m[0] === "t" ? m.slice(1) : unb64(m.slice(1)).buffer }); },
+    close() { this.readyState = "closed"; clearTimeout(this.timer); } };
+  const pump = async () => {
+    if (ch.readyState !== "open") return;
+    const batch = ch.out.splice(0, 64);
+    try { const r = await api("/api/duel/relay", { room, side, msgs: batch }); ch.fails = 0; for (const m of r.msgs) ch.feed(m); }
+    catch (e) { ch.out.unshift(...batch); if (++ch.fails > 40) { ch.readyState = "closed"; if (ch.onclose) ch.onclose(); return; } }
+    ch.timer = setTimeout(pump, ch.fast ? 30 : 300);
+  };
+  ch.timer = setTimeout(pump, 0);
+  return ch;
+}
+function useRelay(side, first) {
+  if (!net || net.relay) return;
+  net.relay = true; relayUsed = true; clearInterval(net.poll); clearInterval(net.relayPoll);
+  try { net.pc && net.pc.close(); } catch (e) {}
+  const ch = relayChannel(net.room, side);
+  wire(ch, side === 0); ch.fast = true;
+  if (side === 1) ch.onopen();
+  for (const m of first || []) ch.feed(m);
+  status("Legătură prin serverul turneului (releu).");
+}
+function closeNet() {
+  if (!net) return;
+  clearInterval(net.poll); clearInterval(net.relayPoll);
+  try { net.dc && net.dc.close(); } catch (e) {}
+  try { net.pc.close(); } catch (e) {}
+  net = null;
+}
+function gathered(pc) {
+  return new Promise(res => {
+    if (pc.iceGatheringState === "complete") return res();
+    const t = setTimeout(res, 3000);
+    pc.addEventListener("icegatheringstatechange", () => { if (pc.iceGatheringState === "complete") { clearTimeout(t); res(); } });
+  });
+}
+const rtc = () => new RTCPeerConnection({ iceServers: ice.length ? [{ urls: ice }] : [] });
+function seedFrom(hostNonce, guestNonce) { const both = new Uint8Array(32); both.set(hostNonce); both.set(guestNonce, 16); put(both); ex.duel_seed(); const s = new DataView(out(8).buffer); return [s.getUint32(0, true), s.getUint32(4, true)]; }
+function wire(dc, isHost) {
+  net.dc = dc; dc.binaryType = "arraybuffer";
+  dc.onopen = () => { if (!isHost) dc.send(JSON.stringify({ hello: names[1] })); };
+  dc.onmessage = e => {
+    if (typeof e.data === "string") {
+      let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+      if (mode === "net") return;
+      if (isHost && typeof m.hello === "string" && !net.nonce) {
+        // Angajament: trimitem amprenta numărului nostru înainte să-l vedem pe al adversarului.
+        names = [names[0], m.hello.trim().slice(0, 20) || "Beta"];
+        net.nonce = crypto.getRandomValues(new Uint8Array(16)); put(net.nonce); ex.duel_commit();
+        dc.send(JSON.stringify({ commit: hex(out(32)) }));
+      } else if (isHost && typeof m.nonce === "string" && net.nonce) {
+        const theirs = unhex(m.nonce); if (!theirs || theirs.length !== 16) return;
+        const cfg = { seed: seedFrom(net.nonce, theirs), target: net.target, delay: 2, rules: rulesCode(), names };
+        dc.send(JSON.stringify({ config: Object.assign({ nonce: hex(net.nonce) }, cfg) })); startNet(cfg, 0);
+      } else if (!isHost && typeof m.commit === "string" && !net.commit) {
+        net.commit = m.commit; net.nonce = crypto.getRandomValues(new Uint8Array(16));
+        dc.send(JSON.stringify({ nonce: hex(net.nonce) }));
+      } else if (!isHost && m.config && net.commit) {
+        const c = m.config, hn = unhex(String(c.nonce || ""));
+        if (!hn || hn.length !== 16 || !Array.isArray(c.names)) return;
+        // Numărul dezvăluit de gazdă trebuie să aibă amprenta promisă înainte să-l vadă pe al nostru.
+        put(hn); ex.duel_commit();
+        if (hex(out(32)) !== net.commit) { status("Gazda nu și-a respectat angajamentul pentru sămânță; meciul a fost refuzat.", true); closeNet(); return; }
+        const seed = seedFrom(hn, net.nonce);
+        names = [String(c.names[0]).slice(0, 20), String(c.names[1]).slice(0, 20)];
+        startNet({ seed, target: Math.min(50, Math.max(1, c.target | 0)), delay: Math.min(30, Math.max(0, c.delay | 0)), rules: (c.rules | 0) & 0x7FF }, 1);
+      }
+    } else if (net && e.data.byteLength <= 512 && net.queue.length < 600) net.queue.push(new Uint8Array(e.data));
+  };
+  dc.onclose = () => { if (mode === "net") { status("Legătura cu adversarul s-a închis.", true); mode = "over"; show("after"); $("savereplay").disabled = $("showqr").disabled = $("analyse").disabled = ex.duel_net_status() === 0; } };
+}
+function startNet(cfg, local) {
+  clearInterval(net.poll);
+  matchTarget = cfg.target; crainicReset();
+  ex.duel_net_new(cfg.seed[0], cfg.seed[1], cfg.target, local, cfg.delay, cfg.rules);
+  net.local = local; net.endAt = 0; net.silent = 0; net.auto = $("auto").checked; net.cfg = cfg; net.pushed = 0; net.tick = 0;
+  mode = "net"; acc = 0; show("game"); soundOn();
+  $("modelabel").textContent = "în rețea · ești jucătorul " + (local ? "B" : "A") + " · " + describeRules(cfg.rules) + " · sămânță prin angajament";
+  status("");
+}
+function netStep() {
+  for (const pkt of net.queue.splice(0)) { put(pkt); ex.duel_net_recv(pkt.length); net.silent = 0; }
+  const st = ex.duel_net_status();
+  if (st === 3) { status("Desincronizare detectată: meciul este invalid.", true); closeNet(); mode = "over"; show("after"); $("savereplay").disabled = $("showqr").disabled = $("analyse").disabled = true; return; }
+  if (st === 0) {
+    if (!ex.duel_net_tick(net.auto ? ex.duel_pilot(net.local, net.local, net.local ? 4 : 1) : mine())) { if (++net.silent > 600) { status("Adversarul nu mai răspunde.", true); closeNet(); mode = "over"; show("after"); $("savereplay").disabled = $("showqr").disabled = $("analyse").disabled = true; return; } }
+  } else if (!net.endAt) net.endAt = performance.now();
+  if (net.dc && net.dc.readyState === "open") { const n = ex.duel_net_send(); if (n) net.dc.send(out(n)); }
+  if (++net.tick % 45 === 0) pushLive(false);
+  // După final mai trimitem puțin, ca adversarul să primească ultimele intrări.
+  if (net.endAt && (st === 2 || performance.now() - net.endAt > 3000)) {
+    pushLive(true);
+    finish("Meci încheiat · " + ex.duel_net_stat(0) + " corecții de predicție, cel mult " + ex.duel_net_stat(1) + " cadre.");
+    setTimeout(closeNet, 500);
+  }
+}
+async function host() {
+  const target = readSetup();
+  const room = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ"[b % 24]).join("");
+  const pc = rtc();
+  net = { pc, queue: [], room, target };
+  try {
+    if (RELAY) await api("/api/duel/offer", { room, sdp: "relay" });
+    else {
+      wire(pc.createDataChannel("duel", { ordered: false, maxRetransmits: 0 }), true);
+      await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
+      await api("/api/duel/offer", { room, sdp: pc.localDescription.sdp });
+    }
+  } catch (e) { status(e.message, true); closeNet(); return; }
+  $("roomcode").textContent = room; show("hosting"); status("");
+  // Dacă oaspetele nu ajunge direct la noi, ne scrie prin releu: îl ascultăm cât așteptăm.
+  net.relayPoll = setInterval(async () => {
+    if (!net || net.relay || mode === "net") { clearInterval(net && net.relayPoll); return; }
+    try { const r = await api("/api/duel/relay", { room, side: 0, msgs: [] }); if (r.msgs.length && net && !net.relay) useRelay(0, r.msgs); } catch (e) {}
+  }, 700);
+  let tries = 0;
+  net.poll = setInterval(async () => {
+    if (!net || ++tries > 300) { clearInterval(net && net.poll); if (net) { status("Nimeni nu a intrat.", true); toMenu(); } return; }
+    try { const a = await api("/api/duel/answer?room=" + room); if (!a.sdp) return; clearInterval(net.poll); await pc.setRemoteDescription({ type: "answer", sdp: a.sdp }); } catch (e) {}
+  }, 1000);
+}
+async function join() {
+  readSetup();
+  const room = $("code").value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{4,6}$/.test(room)) { status("Introdu codul primit de la gazdă.", true); return; }
+  const pc = rtc();
+  net = { pc, queue: [], room };
+  pc.ondatachannel = e => wire(e.channel, false);
+  try {
+    const o = await api("/api/duel/offer?room=" + room);
+    if (RELAY || o.sdp === "relay") { useRelay(1); return; }
+    await pc.setRemoteDescription({ type: "offer", sdp: o.sdp });
+    await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
+    await api("/api/duel/answer", { room, sdp: pc.localDescription.sdp });
+    status("Mă conectez la gazdă…");
+    // Fără legătură directă în 6 secunde, trecem pe releul serverului.
+    setTimeout(() => { if (net && net.room === room && mode === "menu" && !(net.dc && net.dc.readyState === "open")) useRelay(1); }, 6000);
+    setTimeout(() => { if (net && net.room === room && mode === "menu") { status("Nu am reușit să mă conectez la gazdă.", true); closeNet(); } }, 25000);
+  } catch (e) { status(e.message, true); closeNet(); }
+}
+
+// ---------- sala întreagă joacă: ecran mare, telefoanele sunt manete ----------
+async function screenLoop() {
+  screen = { msg: "Caut următorul meci…", bits: [0, 0], auto: Q.get("autopilot") === "1", pcs: [] };
+  for (;;) {
+    let st; try { st = await api("/api/state"); } catch (e) { await new Promise(r => setTimeout(r, 2000)); continue; }
+    const m = st.matches.find(x => x.id === st.featured && x.open && !x.has_replay) || st.matches.find(x => x.open && !x.has_replay);
+    if (!m) { screen.msg = st.complete ? "Turneu încheiat. Felicitări!" : "Niciun meci de jucat acum."; screen.banner = ""; await new Promise(r => setTimeout(r, 3000)); continue; }
+    names = [m.a, m.b]; ctx = { match: m.id, token: Q.get("token") || "", sent: false };
+    screen.bits = [0, 0]; screen.ready = [false, false];
+    const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => "ABCDEFGHJKLMNPQRSTUVWXYZ"[b % 24]).join("");
+    const rooms = ["P" + rnd() + "A", "P" + rnd() + "B"];
+    screen.pcs.forEach(p => { try { p.close(); } catch (e) {} }); screen.pcs = [];
+    try {
+      for (const side of [0, 1]) {
+        const pc = rtc(); screen.pcs.push(pc);
+        const dc = pc.createDataChannel("pad", { ordered: false, maxRetransmits: 0 }); dc.binaryType = "arraybuffer";
+        dc.onopen = () => { screen.ready[side] = true; };
+        dc.onclose = () => { screen.bits[side] = 0; };
+        dc.onmessage = e => { if (typeof e.data !== "string" && e.data.byteLength === 1) screen.bits[side] = new Uint8Array(e.data)[0] & 63; };
+        await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
+        await api("/api/duel/offer", { room: rooms[side], sdp: pc.localDescription.sdp });
+      }
+      await api("/api/pads", { match: m.id, rooms });
+    } catch (e) { screen.msg = "Nu pot pregăti manetele: " + e.message; await new Promise(r => setTimeout(r, 3000)); continue; }
+    screen.msg = "Urmează M" + m.id + ": " + m.a + " – " + m.b + ". Deschideți pe telefon pagina de jucător și apăsați „Manetă”.";
+    for (let t = 0; t < 600 && !(screen.ready[0] && screen.ready[1]); t++) {
+      for (const side of [0, 1]) if (!screen.ready[side] && t % 2 === 0) { try { const a = await api("/api/duel/answer?room=" + rooms[side]); if (a.sdp && !screen.pcs[side].remoteDescription) await screen.pcs[side].setRemoteDescription({ type: "answer", sdp: a.sdp }); } catch (e) {} }
+      screen.msg = "M" + m.id + ": " + m.a + (screen.ready[0] ? " ✓" : " …") + " – " + m.b + (screen.ready[1] ? " ✓" : " …") + " · conectați manetele din pagina de jucător";
+      await new Promise(r => setTimeout(r, 500));
+    }
+    if (!(screen.ready[0] && screen.ready[1])) continue;
+    for (let c = 3; c > 0; c--) { screen.msg = m.a + " – " + m.b + " · începe în " + c; await new Promise(r => setTimeout(r, 1000)); }
+    const seed = randomSeed(), target = st.best_of ? Math.floor(st.best_of / 2) + 1 : 2;
+    ex.duel_local_new(seed[0], seed[1], target, 0); kind = "pads"; screen.banner = "";
+    mode = "local"; acc = 0; $("modelabel").textContent = "meciul M" + m.id;
+    await new Promise(r => { screen.resolve = r; });
+    await new Promise(r => setTimeout(r, 6000));
+    mode = "menu"; lastView = null;
+  }
+}
+async function screenDone() {
+  mode = "over"; const v = view();
+  screen.banner = "Rezultat trimis la turneu…";
+  try { await api("/api/replay", { match: ctx.match, replay: b64(replayBytes()) }); screen.banner = "Scor oficial: " + names[0] + " " + v[3] + " – " + v[4] + " " + names[1]; }
+  catch (e) { screen.banner = "Turneul nu a primit rezultatul: " + e.message; }
+  screen.resolve();
+}
+
+// ---------- arhiva turneului ----------
+function el(tag, text, cls) { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; }
+function archiveReplay(id) { const r = ARCHIVE.replays[id]; return r ? unb64(r) : null; }
+function setupArchive() {
+  const box = $("archive"), st = ARCHIVE.state;
+  box.append(el("h2", "Arhiva turneului"), el("p", st.name + " · " + st.game + " · " + st.format_label + (st.complete ? " · încheiat" : " · neîncheiat")));
+  if (ARCHIVE.trophy) box.append(el("p", "Campion: " + ARCHIVE.trophy.champion));
+  const verify = el("button", "Reverifică tot turneul", "pri"), res = el("p", "", "note");
+  verify.onclick = () => {
+    let ok = 0, bad = [], mirrored = 0;
+    for (const m of st.matches) {
+      const la = archiveReplay(m.id + "a"), lb = archiveReplay(m.id + "b");
+      if (la && lb) {
+        // Duelul cu umbra: scorul este suma rundelor din cele două manșe resimulate.
+        const run = u8 => { put(u8); const fr = ex.duel_replay_load(u8.length); if (fr < 0) return null; ex.duel_replay_seek(fr); const v = view(); return [v[3], v[4], fr]; };
+        const x = run(la), y = run(lb);
+        if (!x || !y) { bad.push("M" + m.id + ": manșă invalidă"); continue; }
+        let sa = x[0] + y[1], sb = x[1] + y[0];
+        if (sa === sb) {
+          const seed = id => { const q = st.participants.find(z => z.id === id); return q ? [q.seed, q.id] : [1e9, id]; }, pa = seed(m.a_id), pb = seed(m.b_id);
+          if (x[2] < y[2] || (x[2] === y[2] && (pa[0] < pb[0] || (pa[0] === pb[0] && pa[1] < pb[1])))) sa++; else sb++;
+        }
+        // Cu benzile în arhivă se verifică și că fiecare manșă s-a jucat contra benzii celuilalt, oglindită.
+        const ta = archiveReplay(m.id + "ta"), tb = archiveReplay(m.id + "tb");
+        const mirror = (leg, tape) => { const both = new Uint8Array(leg.length + tape.length); both.set(leg); both.set(tape, leg.length); put(both); return ex.duel_leg_check(leg.length, tape.length, st.shadow_live ? 1 : 0) === 1; };
+        if (!m.score || sa !== m.score[0] || sb !== m.score[1]) bad.push("M" + m.id + ": scorul din arhivă nu corespunde manșelor");
+        else if (ta && tb && !(mirror(la, tb) && mirror(lb, ta))) bad.push("M" + m.id + ": o manșă nu s-a jucat contra benzii adversarului");
+        else { ok++; if (ta && tb) mirrored++; }
+        continue;
+      }
+      const r = archiveReplay(m.id); if (!r) continue;
+      put(r); const fr = ex.duel_replay_load(r.length);
+      if (fr < 0) { bad.push("M" + m.id + ": replay invalid"); continue; }
+      ex.duel_replay_seek(fr); const v = view(), nm = [dec.decode(out(ex.duel_replay_name(0))), dec.decode(out(ex.duel_replay_name(1)))];
+      const sc = nm[0].toLowerCase() === m.a.toLowerCase() ? [v[3], v[4]] : [v[4], v[3]];
+      if (!m.score || sc[0] !== m.score[0] || sc[1] !== m.score[1]) bad.push("M" + m.id + ": scorul din arhivă nu corespunde replay-ului"); else ok++;
+    }
+    let prev = "0".repeat(64), chain = true;
+    for (const e of ARCHIVE.log) { const h = hex(sha(enc.encode(prev + "\n" + e.seq + "\n" + e.time + "\n" + e.actor + "\n" + e.action))); if (e.prev !== prev || e.hash !== h) { chain = false; break; } prev = h; }
+    if (prev !== st.log_head) chain = false;
+    // Semnătura organizatorului (Ed25519) peste numele turneului și amprenta jurnalului.
+    let seal = "jurnal nesemnat", sealBad = false;
+    if (st.pubkey) {
+      const unhex = h => Uint8Array.from((h.match(/../g) || []).map(b => parseInt(b, 16))), e = ARCHIVE.log[(st.sealed || 0) - 1];
+      const msg = e ? enc.encode("TURNIR-JURNAL\n" + st.name + "\n" + e.seq + "\n" + e.hash) : null, key = unhex(st.pubkey), sig = unhex(st.seal || "");
+      let good = false;
+      if (msg && key.length === 32 && sig.length === 64) { const all = new Uint8Array(96 + msg.length); all.set(key); all.set(sig, 32); all.set(msg, 96); put(all); good = ex.duel_ed25519_verify(msg.length) === 1; }
+      sealBad = !good;
+      seal = good ? "semnătura organizatorului este validă (cheia " + st.pubkey.slice(0, 16) + "…, primele " + st.sealed + " intrări din " + ARCHIVE.log.length + ")" : "SEMNĂTURA ORGANIZATORULUI NU CORESPUNDE";
+    }
+    mode = "menu"; lastView = null; draw(null);
+    res.textContent = ok + " meciuri resimulate cu succes" + (mirrored ? " (" + mirrored + " cu benzile verificate)" : "") + (bad.length ? "; probleme: " + bad.join("; ") : "") + " · jurnal " + (chain ? "intact (" + ARCHIVE.log.length + " intrări)" : "ALTERAT") + " · " + seal + " · amprentă " + st.log_head.slice(0, 16) + "…";
+    res.style.color = bad.length || !chain || sealBad ? "var(--warn)" : "";
+  };
+  const tf = el("input"); tf.type = "file"; tf.accept = ".json"; tf.className = "hide";
+  const tbtn = el("button", "Verifică un trofeu…");
+  tbtn.onclick = () => tf.click();
+  tf.onchange = async () => {
+    const f = tf.files[0]; tf.value = ""; if (!f || f.size > 256 * 1024) return;
+    let t; try { t = JSON.parse(await f.text()); } catch (e) { res.textContent = "Fișierul nu este un trofeu."; return; }
+    const probs = [];
+    if (t.tournament !== st.name) probs.push("alt turneu");
+    if (t.log_head !== st.log_head) probs.push("amprenta jurnalului diferă");
+    if (!ARCHIVE.trophy || t.champion !== ARCHIVE.trophy.champion) probs.push("campionul nu corespunde");
+    for (const p of (Array.isArray(t.path) ? t.path : [])) {
+      const m = st.matches.find(x => x.id === p.match); if (!m || !m.score) { probs.push("M" + p.match + " lipsește"); continue; }
+      const r = archiveReplay(m.id);
+      if (p.replay_sum && r) { put(r); const fr = ex.duel_replay_load(r.length); if (fr < 0) { probs.push("M" + p.match + ": replay invalid"); continue; } ex.duel_replay_seek(fr); if (sumHex() !== p.replay_sum) probs.push("M" + p.match + ": suma de control diferă"); }
+    }
+    mode = "menu"; lastView = null; draw(null);
+    res.textContent = probs.length ? "Trofeu respins: " + probs.join("; ") + "." : "Trofeu autentic: " + t.champion + " este campionul acestui turneu.";
+    res.style.color = probs.length ? "var(--warn)" : "";
+  };
+  const row = el("div", null, "row"); row.append(verify, tbtn, tf); box.append(row, res);
+  const s = st.standings, tables = s.kind === "groups" ? s.tables.map(t => [t.name, t.rows]).concat(s.playoff.length ? [["Eliminatorii", s.playoff]] : []) : [["Clasament", s.rows]];
+  for (const [title, rows] of tables) {
+    box.append(el("h2", title)); const t = el("table");
+    for (const r of rows) { const tr = el("tr"); tr.append(el("td", r.place == null ? "–" : r.place), el("td", r.name), el("td", r.points != null ? r.points + " pct" : "")); t.append(tr); }
+    box.append(t);
+  }
+  box.append(el("h2", "Meciuri")); const list = el("div", null, "list");
+  for (const m of st.matches) {
+    if (m.status !== "Confirmed") continue;
+    const has = !!ARCHIVE.replays[m.id], b = el("button", (has ? "▶ " : "") + "M" + m.id + " · " + m.label + " · " + m.a + " " + m.score[0] + "–" + m.score[1] + " " + m.b + (has ? "" : ARCHIVE.replays[m.id + "a"] ? " (două manșe)" : " (fără replay)"));
+    b.disabled = !has; b.onclick = () => { loadReplay(archiveReplay(m.id), "arhivă · M" + m.id); scrollTo(0, 0); };
+    list.append(b);
+    for (const tag of ["a", "b"]) if (ARCHIVE.replays[m.id + tag]) {
+      const lb = el("button", "▶ M" + m.id + " · manșa lui " + (tag === "a" ? m.a : m.b) + " contra benzii");
+      lb.onclick = () => { loadReplay(archiveReplay(m.id + tag), "arhivă · M" + m.id + " · manșă"); scrollTo(0, 0); };
+      list.append(lb);
+    }
+  }
+  box.append(list);
+  box.append(el("h2", "Jurnal de arbitraj (" + ARCHIVE.log.length + ")")); const lg = el("details"); lg.append(el("summary", "Arată jurnalul"));
+  for (const e of ARCHIVE.log) lg.append(el("p", "#" + e.seq + " · " + e.when + " · " + e.actor + " · " + e.action, "note"));
+  box.append(lg);
+}
+
+// ---------- pornire ----------
+$("m-bot").onclick = () => { ex.duel_pilot_clear(1); startLocal("bot"); };
+$("m-two").onclick = () => startLocal("two");
+$("m-demo").onclick = () => { ex.duel_pilot_clear(0); ex.duel_pilot_clear(1); startLocal("demo"); };
+$("m-open").onclick = () => $("file").click();
+$("file").onchange = e => { openReplay(e.target.files[0]); e.target.value = ""; };
+$("m-ghost").onclick = () => $("gfile").click();
+$("gfile").onchange = e => { openGhost(e.target.files[0]); e.target.value = ""; };
+$("m-script").onclick = () => { if (loadScript(1)) startLocal("script"); };
+$("m-script2").onclick = () => { if (loadScript(0)) { ex.duel_pilot_clear(1); startLocal("script2"); } };
+$("m-host").onclick = host;
+$("m-join").onclick = join;
+$("cancelhost").onclick = toMenu;
+$("leave").onclick = toMenu;
+$("again").onclick = toMenu;
+$("stopreplay").onclick = toMenu;
+$("savereplay").onclick = saveReplay;
+$("showqr").onclick = showQr;
+$("qrprev").onclick = () => { qrIdx = (qrIdx + qrParts.length - 1) % qrParts.length; renderQr(); };
+$("qrnext").onclick = () => { qrIdx = (qrIdx + 1) % qrParts.length; renderQr(); };
+$("qrclose").onclick = () => $("qr").classList.add("hide");
+$("analyse").onclick = () => { const r = replayBytes(); if (r && loadReplay(r)) { ex.duel_replay_seek(replayFrames); mode = "over-replay"; show("replay"); showMoments(); } };
+$("pause").onclick = () => { replayPaused = !replayPaused; $("pause").textContent = replayPaused ? "Continuă" : "Pauză"; };
+$("takeA").onclick = () => takeOver(0);
+$("takeB").onclick = () => takeOver(1);
+$("tapeA").onclick = () => playTape(0);
+$("tapeB").onclick = () => playTape(1);
+$("ghostA").onclick = () => trainGhost(0);
+$("ghostB").onclick = () => trainGhost(1);
+$("ghostNA").onclick = () => trainGhost(0, true);
+$("ghostNB").onclick = () => trainGhost(1, true);
+$("m-wasm").onclick = () => { wbotKind = "wasm"; $("wfile").click(); };
+$("m-wasm2").onclick = () => { wbotKind = "wasm2"; $("wfile").click(); };
+$("wfile").onchange = e => { openWasm(e.target.files[0]); e.target.value = ""; };
+$("sh-refresh").onclick = () => { if (ctx && ctx.shadow) shadowRefresh(); };
+$("speed").onclick = () => { replaySpeed = replaySpeed === 1 ? 4 : replaySpeed === 4 ? 16 : 1; $("speed").textContent = "Viteză ×" + replaySpeed; };
+(async () => {
+  try {
+    const bin = Uint8Array.from(atob(WASM_B64), c => c.charCodeAt(0));
+    ex = (await WebAssembly.instantiate(bin, {})).instance.exports;
+    C = consts();
+  } catch (e) { status("Nu pot porni motorul jocului în acest browser.", true); return; }
+  let saved = ""; try { saved = localStorage.getItem("duel-script") || ""; } catch (e) {}
+  $("script").value = saved || "# Botul meu: ferește-te, ocolește, trage.\ncând pericol și eschiva == 0 : lateral eschiva\ncând pericol : lateral\ncând zid : ocol\ncând aliniat și foc == 0 : spre foc\ncând dist > 4500 : spre\ncând dist < 1500 : fuga\naltfel : lateral\n";
+  if (Q.get("name")) $("nameA").value = $("nameB").value = Q.get("name").slice(0, 20);
+  const noNet = () => { $("netbox").classList.add("hide"); $("nonet").classList.remove("hide"); };
+  if (ARCHIVE) { $("netbox").classList.add("hide"); setupArchive(); }
+  else if (!ONLINE || !window.RTCPeerConnection) noNet();
+  else fetch("/api/duel/ping").then(r => r.json()).then(j => { if (!j.duel) throw 0; ice = Array.isArray(j.ice) ? j.ice.filter(u => typeof u === "string") : []; }).catch(noNet);
+  setupTouch(); show("menu"); draw(null);
+  window.duel = { said: () => said, buzzes: () => buzzes, forced: () => forcedRules, relay: () => relayUsed, wbot: () => wbot && { dead: wbot.dead, replies: wbot.replies }, view: () => lastView, mode: () => mode, names: () => names, stat: i => ex.duel_net_stat(i), sum: () => sumHex(), rules: () => ex.duel_rules(), qr: () => qrParts, drawQr: t => drawQr($("qrcv"), t), label: () => $("modelabel").textContent };
+  requestAnimationFrame(frame);
+  if (EMBED) {
+    document.body.classList.add("embed"); embedLoop();
+    // Pagina-gazdă primește, de câteva ori pe secundă, cadrul, scorul și suma de control a stării.
+    setInterval(() => { if (mode === "local" && lastView) try { parent.postMessage({ duel: "tick", sum: sumHex(), frames: lastView[0], score: [lastView[3], lastView[4]] }, "*"); } catch (e) {} }, 250);
+    return;
+  }
+  if (!ONLINE) return;
+  // Context de turneu: meciul și codul vin din adresă.
+  const mid = Number(Q.get("match")) || 0, code = (Q.get("code") || "").toUpperCase();
+  if (mid) {
+    ctx = { match: mid, code, token: Q.get("token") || "", sent: false };
+    try {
+      const st = await api("/api/state"), m = st.matches.find(x => x.id === mid);
+      if (m) { $("nameA").value = m.a; $("nameB").value = m.b; if (st.best_of) $("bo").value = String(Math.min(3, Math.floor(st.best_of / 2) + 1)); status("Meciul M" + mid + ": " + m.a + " – " + m.b + ". Replay-ul se trimite singur la turneu la final."); }
+      // Cu cod personal, numele meu merge în ambele câmpuri: sunt A dacă găzduiesc și B dacă intru.
+      if (code) { const me = await api("/api/me?code=" + encodeURIComponent(code)); $("nameA").value = $("nameB").value = me.name; ctx.me = me.name; }
+      if (st.shadow && ctx.me) { ctx.shadow = {}; $("netbox").classList.add("hide"); await shadowRefresh(); }
+      else if (m && m.ghost != null) await ghostOfficial();
+      else if (m && m.auction) {
+        // Regulile ieșite din licitație sunt în ordinea meciului; gazda ține partea A a jocului.
+        forcedRules = ctx.me && ctx.me === m.b ? m.auction.ba : m.auction.ab;
+        $("hcap").disabled = true; $("draft").disabled = true; for (const c of document.querySelectorAll(".mut")) c.disabled = true;
+        status($("status").textContent + "\nLicitația de handicap a hotărât regulile: " + m.auction.text + " (A = " + m.a + ").");
+      } else if (m && (m.bid[0] || m.bid[1])) status($("status").textContent + "\nMeciul are o licitație de handicap neîncheiată: întâi dezvăluiți ofertele, pe pagina participantului.", true);
+    } catch (e) {}
+  }
+  if (Q.get("watch")) startWatch(Number(Q.get("watch")));
+  else if (Q.get("attest")) attest(Number(Q.get("attest")), code);
+  else if (Q.get("screen")) { $("menu").classList.add("hide"); screenLoop(); }
+})();
+</script>
+</body>
+</html>

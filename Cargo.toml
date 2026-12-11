@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = ["crates/turnir-core", "crates/turnir-cli", "crates/duel-core", "crates/duel-cli", "crates/duel-web", "crates/semn"]
+
+[workspace.package]
+version = "0.10.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["Alexio <alexio@trom.tf>"]
+repository = "https://github.com/chiuta/TURNIR"
+
+# Profil pentru WebAssembly: mic, fără derulare la panică.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Antrenarea rețelelor din teste ar dura zeci de secunde fără optimizări.
+[profile.dev.package.duel-core]
+opt-level = 2

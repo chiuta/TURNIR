@@ -1,0 +1,12 @@
+[package]
+name = "turnir-core"
+description = "Motor clean-room de turnee e-sports: tablouri, sistem elvețian, grupe, Elo, Glicko-2"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+semn = { path = "../semn" }
+serde = { version = "1", features = ["derive"] }

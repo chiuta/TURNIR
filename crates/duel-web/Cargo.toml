@@ -1,0 +1,16 @@
+[package]
+name = "duel-web"
+description = "DUEL pentru browser: motorul compilat în WebAssembly, fără wasm-bindgen"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+semn = { path = "../semn" }
+duel-core = { path = "../duel-core" }

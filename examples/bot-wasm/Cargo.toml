@@ -1,0 +1,25 @@
+# Exemplu de bot DUEL compilat în WebAssembly. Nu face parte din spațiul de lucru:
+# se construiește separat, cu scripts/build-bot.sh.
+[package]
+name = "bot-exemplu"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+# Variantă care nu răspunde niciodată, pentru a proba oprirea de către pagină.
+hang = []
+# Variantă de probă pentru interpretorul din duel-core.
+selftest = []
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+strip = true
+
+[workspace]

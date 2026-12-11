@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TURNIR — meciurile mele</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1c1b19;--card:#fff;--line:#d9d6cd;--mute:#6d6a62;--acc:#0b6e4f;--acc-fg:#fff;--warn:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#141412;--fg:#ecebe6;--card:#1f1e1b;--line:#3a3833;--mute:#a09c92;--acc:#5fd3a6;--acc-fg:#0c1f17;--warn:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;padding:1rem;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,sans-serif;max-width:34rem}
+h1{margin:0;font-size:1.4rem}
+h2{font-size:.85rem;color:var(--mute);margin:1.4rem 0 .5rem;text-transform:uppercase;letter-spacing:.05em}
+.meta{color:var(--mute);margin:.2rem 0 1rem}
+button{font:inherit;padding:.6rem 1rem;border-radius:.5rem;border:1px solid var(--acc);background:var(--acc);color:var(--acc-fg);cursor:pointer}
+button.sec{background:var(--card);color:var(--fg);border-color:var(--line)}
+input{font:inherit;padding:.55rem .6rem;border-radius:.5rem;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+input.n{width:4.2rem;text-align:center;font-size:1.3rem}
+input.code{letter-spacing:.2em;text-transform:uppercase;width:11rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.75rem;margin:.6rem 0}
+.card.disp{border-color:var(--warn)}
+.top{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mute)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.3rem 0}
+.row.win{font-weight:700;color:var(--acc)}
+.me{text-decoration:underline}
+.note{font-size:.9rem;color:var(--mute);margin:.4rem 0}
+.note.warn{color:var(--warn);font-weight:600}
+.act{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+#msg{color:var(--warn);min-height:1.4rem;margin:.5rem 0}
+</style>
+</head>
+<body>
+<h1 id="title">TURNIR</h1>
+<p class="meta" id="meta"></p>
+<div id="login">
+  <label for="code">Codul tău personal</label>
+  <div class="act"><input id="code" class="code" maxlength="6" autocomplete="off" autocapitalize="characters"><button id="go">Intră</button></div>
+</div>
+<p id="msg" role="status"></p>
+<p id="witness" class="note warn" role="alert" style="display:none"></p>
+<div id="app"></div>
+<script src="/i18n.js"></script>
+<script src="/lib.js"></script>
+<script>
+"use strict";
+let code = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+try { if (code) { sessionStorage.setItem("turnir-code", code); history.replaceState(null, "", location.pathname); } else code = sessionStorage.getItem("turnir-code") || ""; } catch (e) {}
+let me = null, state = null;
+const drafts = {};
+const $ = id => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in (props || {})) {
+    if (k === "class") n.className = props[k];
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), props[k]);
+    else if (props[k] !== false && props[k] != null) n.setAttribute(k, props[k] === true ? "" : props[k]);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+const msg = t => $("msg").textContent = t || "";
+async function login() {
+  msg("");
+  if (!code) return;
+  const r = await fetch("/api/me?code=" + encodeURIComponent(code));
+  if (!r.ok) { me = null; msg("Cod necunoscut. Verifică-l cu arbitrul."); $("login").style.display = ""; return; }
+  me = await r.json();
+  try { sessionStorage.setItem("turnir-code", code); localStorage.setItem("turnir-code", code); } catch (e) {}
+  $("login").style.display = "none";
+  await load();
+}
+async function report(m) {
+  const d = drafts[m.id] || {};
+  if (d.a == null || d.b == null || d.a === "" || d.b === "") { msg("Completează ambele scoruri."); return; }
+  const r = await fetch("/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ match: m.id, score: [Number(d.a), Number(d.b)], code }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { msg(j.error || "Eroare " + r.status); return; }
+  delete drafts[m.id]; msg(""); await load();
+}
+const L = window.turnirLib;
+async function send(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ code }, body)) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Eroare " + r.status);
+}
+// Tragerea la sorți: telefonul depune singur un cuvânt secret ca amprentă și îl dezvăluie
+// după ce arbitrul închide depunerile. Ordinea iese din cuvintele tuturor, nu din mâna arbitrului.
+let drawBusy = false;
+async function drawStep() {
+  if (!me || !state || state.started || drawBusy || state.draw.seed) return;
+  const d = state.draw, nonce = () => L.secret("turnir-tragere-" + state.name + "-" + me.id);
+  drawBusy = true;
+  try {
+    if (!d.closed && !d.committed.includes(me.id)) await send("/api/draw/commit", { commit: L.draw(me.name, nonce()) });
+    else if (d.closed && d.committed.includes(me.id) && !d.revealed.includes(me.id)) await send("/api/draw/reveal", { nonce: nonce() });
+  } catch (e) { msg("Tragerea la sorți: " + e.message); }
+  drawBusy = false;
+}
+function drawNote() {
+  const d = state.draw, n = d.committed.length;
+  if (!n) return null;
+  const mineIn = me && d.committed.includes(me.id);
+  if (d.seed) return "Capii de serie au ieșit din tragerea la sorți făcută cu cuvintele secrete a " + d.revealed.length + " participanți" + (me && d.revealed.includes(me.id) ? ", printre care și al tău." : ".");
+  if (d.closed) return "Tragerea la sorți: " + d.revealed.length + " din " + n + " cuvinte dezvăluite." + (mineIn ? " Telefonul tău l-a dezvăluit pe al lui." : "");
+  return "Tragerea la sorți: " + n + " participanți au depus un cuvânt secret" + (mineIn ? ", printre care și telefonul tău." : ".") + " Ordinea va ieși din toate, deci nimeni nu o poate aranja singur.";
+}
+// Licitația de handicap a unui meci: oferta pleacă întâi ca amprentă, apoi telefonul o dezvăluie singur.
+const bidKey = m => "turnir-oferta-" + state.name + "-" + m.id + "-" + me.id;
+function myBid(m) { try { return JSON.parse(localStorage.getItem(bidKey(m)) || "null"); } catch (e) { return null; } }
+async function bid(m, n) {
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, "0")).join("");
+  try { localStorage.setItem(bidKey(m), JSON.stringify({ bid: n, nonce })); } catch (e) {}
+  try { await send("/api/bid", { match: m.id, commit: L.bid(n, nonce) }); msg(""); } catch (e) { try { localStorage.removeItem(bidKey(m)); } catch (x) {} msg(e.message); }
+  load();
+}
+let bidBusy = false;
+async function bidStep() {
+  if (!me || !state || bidBusy) return;
+  bidBusy = true;
+  for (const m of state.matches) {
+    if (!m.open || !(m.bid[0] && m.bid[1])) continue;
+    const side = m.a_id === me.id ? 0 : m.b_id === me.id ? 1 : -1, b = side < 0 ? null : myBid(m);
+    if (!b || m.bids[side] != null) continue;
+    try { await send("/api/bid", { match: m.id, bid: b.bid, nonce: b.nonce }); } catch (e) { msg("Licitație M" + m.id + ": " + e.message); }
+  }
+  bidBusy = false;
+}
+function auctionBox(m) {
+  const side = m.a_id === me.id ? 0 : 1, box = el("div", null);
+  if (m.auction) { box.append(el("p", { class: "note" }, "Licitația de handicap: ofertele au fost " + m.bids[0] + " și " + m.bids[1] + " vieți cedate. Meciul se joacă cu: " + m.auction.text + " (A = " + m.a + ").")); return box; }
+  if (m.bid[side]) { box.append(el("p", { class: "note" }, m.bid[1 - side] ? "Licitația de handicap: ambele oferte sunt depuse; telefoanele le dezvăluie acum." : "Licitația de handicap: oferta ta este depusă ca amprentă. Se așteaptă oferta adversarului.")); return box; }
+  if (!m.tiebreak && !m.bid[1 - side] && !auctionOpen[m.id]) { box.append(el("p", { class: "note" }, el("a", { href: "#", onclick: e => { e.preventDefault(); auctionOpen[m.id] = true; render(); } }, "Propune o licitație de handicap pentru acest meci"))); return box; }
+  box.append(el("p", { class: "note" }, "Licitație de handicap: câte vieți accepți să cedezi? Cine cedează mai mult joacă așa, dar rundele încheiate la egalitate sunt ale lui. Oferta rămâne secretă până depune și adversarul."),
+    el("div", { class: "act" }, [0, 1, 2].map(n => el("button", { class: "sec", onclick: () => bid(m, n) }, n === 0 ? "Nu cedez nimic" : n === 1 ? "Cedez o viață" : "Cedez două vieți"))));
+  return box;
+}
+const auctionOpen = {};
+function card(m) {
+  const mineA = m.a_id === me.id;
+  const myRep = mineA ? m.report_a : m.report_b, theirRep = mineA ? m.report_b : m.report_a;
+  const c = el("div", { class: "card" + (m.status === "Disputed" ? " disp" : "") }, el("div", { class: "top" }, el("span", null, "M" + m.id + " · " + m.label), el("span", null, m.status_label)));
+  const d = drafts[m.id] || (drafts[m.id] = { a: "", b: "" });
+  const line = (side, name, mine) => {
+    const win = m.win === side;
+    const right = m.open
+      ? el("input", { class: "n", type: "number", min: "0", inputmode: "numeric", value: d[side], "aria-label": "Scor " + name, oninput: e => d[side] = e.target.value })
+      : el("span", null, m.score ? m.score[side === "a" ? 0 : 1] : "");
+    return el("div", { class: "row" + (win ? " win" : "") }, el("span", { class: mine ? "me" : "" }, name + (mine ? " (tu)" : "")), right);
+  };
+  if (m.when || m.station) c.append(el("p", { class: "note" }, [m.when, m.station].filter(Boolean).join(" · ")));
+  c.append(line("a", m.a, mineA), line("b", m.b, !mineA));
+  if (m.open) {
+    if (m.status === "Disputed") c.append(el("p", { class: "note warn" }, "Rapoartele diferă: tu " + myRep.join("–") + ", adversarul " + theirRep.join("–") + ". Corectează raportul sau cheamă arbitrul."));
+    else if (myRep) c.append(el("p", { class: "note" }, "Ai raportat " + myRep.join("–") + ". Se așteaptă confirmarea adversarului."));
+    else if (theirRep) c.append(el("p", { class: "note" }, "Adversarul a raportat " + theirRep.join("–") + ". Introdu același scor pentru a confirma."));
+    const act = el("div", { class: "act" }, el("button", { onclick: () => report(m) }, myRep ? "Trimite din nou" : "Raportează scorul"));
+    if (theirRep && !myRep) act.append(el("button", { class: "sec", onclick: () => { d.a = String(theirRep[0]); d.b = String(theirRep[1]); report(m); } }, "Confirmă " + theirRep.join("–")));
+    c.append(act);
+    if (state.game === "DUEL" && !state.shadow && m.ghost == null && !m.has_replay) c.append(auctionBox(m));
+    if (m.ghost != null) {
+      const absentMe = (m.ghost === 0) === mineA;
+      c.append(el("p", { class: "note" }, absentMe ? "Ai fost declarat absent: meciul îl joacă adversarul contra fantomei tale." : el("a", { href: "/duel?match=" + m.id + "&code=" + encodeURIComponent(code) }, "Adversarul lipsește: joacă meciul contra fantomei lui")));
+    }
+  }
+  return c;
+}
+function render() {
+  if (!state) return;
+  $("title").textContent = state.name;
+  $("meta").textContent = me ? "Salut, " + me.name + " · " + state.game : state.game + " · " + state.format_label;
+  const app = $("app"); app.replaceChildren();
+  if (!me) return;
+  const mine = state.matches.filter(m => m.a_id === me.id || m.b_id === me.id);
+  const open = mine.filter(m => m.open).sort((a, b) => (a.when || "9999").localeCompare(b.when || "9999") || a.id - b.id), done = mine.filter(m => !m.open && m.status === "Confirmed");
+  const dn = drawNote(); if (dn) app.append(el("p", { class: "note" }, dn));
+  app.append(el("h2", null, "De jucat"));
+  if (!state.started) app.append(el("p", { class: "note" }, "Turneul nu a început încă."));
+  else if (!open.length) app.append(el("p", { class: "note" }, state.complete ? "Turneul s-a încheiat." : "Niciun meci deocamdată. Pagina se actualizează singură."));
+  open.forEach(m => app.append(card(m)));
+  if (state.shadow && open.length) {
+    for (const m of open) {
+      const side = m.a_id === me.id ? 0 : 1, st = m.leg[side] ? "manșa ta este depusă" : m.tape[side] ? (m.tape[1 - side] ? "poți juca manșa" : "aștepți banda adversarului") : "înregistrează-ți banda";
+      app.append(el("p", { class: "note" }, el("a", { href: "/duel?match=" + m.id + "&code=" + encodeURIComponent(code) }, "Duelul cu umbra, M" + m.id), " — " + st + ". Nu trebuie să fiți conectați în același timp."));
+    }
+  } else if (state.game === "DUEL" && open.length) {
+    const first = open[0];
+    app.append(el("p", { class: "note" }, el("a", { href: "/duel?match=" + first.id + "&code=" + encodeURIComponent(code) }, "Joacă meciul M" + first.id + " în DUEL"), " — replay-ul se trimite singur la turneu. Pe ecranul mare: ", el("a", { href: "/pad?code=" + encodeURIComponent(code) }, "Manetă"), "."));
+  }
+  // Juriu: meciuri ale altora, care așteaptă să fie resimulate independent.
+  const jury = state.matches.filter(m => m.jury_wait && m.a_id !== me.id && m.b_id !== me.id);
+  if (jury.length) {
+    app.append(el("h2", null, "Juriu"));
+    for (const m of jury) app.append(el("div", { class: "card" }, el("div", { class: "top" }, el("span", null, "M" + m.id + " · " + m.label), el("span", null, m.attest + " din " + state.jury + " atestări")), el("div", null, m.a + " – " + m.b),
+      el("p", { class: "note" }, el("a", { href: "/duel?attest=" + m.id + "&code=" + encodeURIComponent(code) }, "Resimulează pe telefonul tău și atestă rezultatul"))));
+  }
+  if (open.length) app.append(el("p", { class: "note" }, "Scorul se scrie în dreptul fiecărui nume" + (state.best_of ? " (cel mai bun din " + state.best_of + ")" : "") + "."));
+  if (done.length) { app.append(el("h2", null, "Jucate")); done.reverse().forEach(m => app.append(card(m))); }
+}
+// Fiecare participant e martor: pagina ține minte amprenta jurnalului și verifică,
+// la fiecare actualizare, că istoria văzută mai devreme există încă neschimbată.
+let buzzed = 0;
+async function witness() {
+  if (!state || !state.log_len) return;
+  const key = "turnir-martor-" + state.name;
+  let old = null; try { old = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+  let ok = true;
+  if (old && old.len) {
+    if (state.log_len < old.len) ok = false;
+    else { try { const r = await fetch("/api/log/at?seq=" + old.len); ok = r.ok && (await r.json()).hash === old.head; } catch (e) { return; } }
+  }
+  const w = $("witness");
+  // Cheia de semnare a organizatorului se ține minte la fel: nu are voie să se schimbe sau să dispară.
+  const kkey = "turnir-cheie-" + state.name;
+  let seenKey = null; try { seenKey = localStorage.getItem(kkey); } catch (e) {}
+  if (seenKey && seenKey !== (state.pubkey || "")) { w.style.display = ""; w.textContent = "ATENȚIE: cheia cu care organizatorul semnează jurnalul s-a schimbat față de cea văzută de acest telefon. Anunță arbitrul și ceilalți participanți."; return; }
+  if (state.pubkey) { try { localStorage.setItem(kkey, state.pubkey); } catch (e) {} }
+  if (!ok) { w.style.display = ""; w.textContent = "ATENȚIE: jurnalul turneului a fost rescris față de ce a văzut acest telefon (intrarea " + old.len + "). Anunță arbitrul și ceilalți participanți."; return; }
+  try { localStorage.setItem(key, JSON.stringify({ len: state.log_len, head: state.log_head })); } catch (e) {}
+}
+async function load() {
+  try {
+    state = await (await fetch("/api/state")).json();
+    witness(); drawStep(); bidStep();
+    // Telefonul vibrează când meciul tău ajunge pe ecranul mare sau în transmisie.
+    if (me && state.featured && buzzed !== state.featured && state.matches.some(m => m.id === state.featured && m.open && (m.a_id === me.id || m.b_id === me.id))) { buzzed = state.featured; if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
+    if (!(document.activeElement && document.activeElement.classList.contains("n"))) render();
+  } catch (e) { msg("Nu pot contacta serverul."); }
+}
+$("go").addEventListener("click", () => { code = $("code").value.trim().toUpperCase(); login(); });
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+(async () => {
+  await load(); render();
+  if (code) await login();
+  new EventSource("/api/events").onmessage = () => load();
+  document.addEventListener("focusout", () => setTimeout(() => { if (!(document.activeElement && document.activeElement.classList.contains("n"))) render(); }, 50));
+})();
+</script>
+</body>
+</html>

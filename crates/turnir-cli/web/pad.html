@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>DUEL — manetă</title>
+<style>
+:root{--bg:#141412;--fg:#ecebe6;--card:#1f1e1b;--line:#3a3833;--mute:#a09c92;--a:#4fd1b0;--b:#ffb454}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
+header{padding:.6rem .8rem;display:flex;justify-content:space-between;gap:1rem;align-items:center}
+#who{font-weight:700}
+#st{color:var(--mute);font-size:.9rem;text-align:right}
+main{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem;height:calc(100% - 3.2rem)}
+#pad{display:grid;grid-template-columns:repeat(3,min(18vw,5.2rem));grid-template-rows:repeat(3,min(18vw,5.2rem));gap:.3rem}
+#pad div,#acts div{background:var(--card);border:1px solid var(--line);border-radius:.6rem;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+#pad div.on,#acts div.on{background:#3a3833}
+#acts{display:flex;gap:.8rem;align-items:center}
+#acts div{width:min(24vw,7rem);height:min(24vw,7rem);border-radius:50%;font-size:1rem;font-weight:600}
+#login{padding:1rem}
+input{font:inherit;padding:.6rem;border-radius:.5rem;border:1px solid var(--line);background:var(--card);color:var(--fg);letter-spacing:.2em;text-transform:uppercase;width:10rem}
+button{font:inherit;padding:.6rem 1rem;border-radius:.5rem;border:0;background:var(--a);color:#0c1f17}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><span id="who">Manetă</span><span id="st" role="status">Se încarcă…</span></header>
+<div id="login" class="hide"><label for="code">Codul tău personal</label><br><input id="code" maxlength="6" autocomplete="off"> <button id="go">Intră</button></div>
+<main id="ui">
+  <div id="pad"></div>
+  <div id="acts"><div data-bits="32">Eschivă</div><div data-bits="16">Foc</div></div>
+</main>
+<script src="/i18n.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let code = (new URLSearchParams(location.search).get("code") || "").toUpperCase();
+try { if (!code) code = localStorage.getItem("turnir-code") || ""; } catch (e) {}
+let pc = null, dc = null, room = "", bits = 0;
+const held = new Map();
+[5, 1, 9, 4, 0, 8, 6, 2, 10].forEach((b, i) => { const d = document.createElement("div"); d.textContent = ["↖", "↑", "↗", "←", "", "→", "↙", "↓", "↘"][i]; d.dataset.bits = b; if (!b) d.style.visibility = "hidden"; $("pad").append(d); });
+function refresh() {
+  bits = 0; for (const b of held.values()) bits |= b;
+  for (const d of document.querySelectorAll("[data-bits]")) d.classList.toggle("on", Number(d.dataset.bits) !== 0 && [...held.values()].includes(Number(d.dataset.bits)));
+  send();
+}
+// Fiecare deget are propria apăsare; alunecarea pe cruce schimbă direcția.
+function touch(e) { const t = document.elementFromPoint(e.clientX, e.clientY); const b = t && t.dataset && t.dataset.bits ? Number(t.dataset.bits) : 0; held.set(e.pointerId, b); refresh(); }
+addEventListener("pointerdown", e => { if (e.target.closest("#ui")) { e.preventDefault(); touch(e); } });
+addEventListener("pointermove", e => { if (held.has(e.pointerId)) touch(e); });
+for (const ev of ["pointerup", "pointercancel"]) addEventListener(ev, e => { held.delete(e.pointerId); refresh(); });
+function send() { if (dc && dc.readyState === "open") dc.send(new Uint8Array([bits])); }
+setInterval(send, 100);
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Eroare " + r.status);
+  return j;
+}
+function gathered(p) { return new Promise(res => { if (p.iceGatheringState === "complete") return res(); const t = setTimeout(res, 3000); p.addEventListener("icegatheringstatechange", () => { if (p.iceGatheringState === "complete") { clearTimeout(t); res(); } }); }); }
+async function connect(info) {
+  room = info.room;
+  if (pc) { try { pc.close(); } catch (e) {} }
+  dc = null; pc = new RTCPeerConnection({ iceServers: [] });
+  pc.ondatachannel = e => { dc = e.channel; dc.onopen = () => { $("st").textContent = "Conectat. Joci!"; send(); }; dc.onclose = () => { $("st").textContent = "Deconectat."; }; };
+  $("who").textContent = "Ești " + (info.side ? "B · " + info.b : "A · " + info.a);
+  $("who").style.color = info.side ? "var(--b)" : "var(--a)";
+  $("st").textContent = "Meciul M" + info.match + " · mă conectez…";
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  try {
+    const o = await api("/api/duel/offer?room=" + room);
+    await pc.setRemoteDescription({ type: "offer", sdp: o.sdp });
+    await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
+    await api("/api/duel/answer", { room, sdp: pc.localDescription.sdp });
+  } catch (e) { $("st").textContent = e.message; room = ""; }
+}
+async function poll() {
+  if (!code) { $("login").classList.remove("hide"); $("ui").classList.add("hide"); $("st").textContent = ""; return; }
+  try {
+    const info = await api("/api/pads?code=" + encodeURIComponent(code));
+    try { localStorage.setItem("turnir-code", code); } catch (e) {}
+    $("login").classList.add("hide"); $("ui").classList.remove("hide");
+    if (info.match && info.room !== room) await connect(info);
+    else if (!info.match) { room = ""; $("who").textContent = "Manetă"; $("who").style.color = ""; $("st").textContent = "Aștept să-ți vină rândul pe ecranul mare…"; }
+  } catch (e) { $("st").textContent = e.message; if (/necunoscut/.test(e.message)) { code = ""; } }
+  setTimeout(poll, 1500);
+}
+$("go").onclick = () => { code = $("code").value.trim().toUpperCase(); poll(); };
+poll();
+</script>
+</body>
+</html>

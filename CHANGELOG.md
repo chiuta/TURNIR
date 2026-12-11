@@ -1,0 +1,20 @@
+# Jurnalul versiunilor
+
+Detaliile și măsurătorile fiecărei versiuni sunt în README.
+
+## 0.10.0 — 2026-12-11
+- Turneul ca replay al operațiilor; tragere la sorți cu toți participanții; absent reprezentat de fantomă; licitație de handicap; pronosticuri angajate cu scor Brier; șanse de titlu și meciul care contează; program echitabil; tronul; turneul de buzunar (prototip).
+- DUEL: preia controlul dintr-un replay, crainic, joc tactil, imn MIDI, amprentă de stil, ligă reproductibilă, dificultate prin buget pentru boții WebAssembly.
+- Pagină de prezentare în 8 limbi, ghidul organizatorului, documentația jocului și a verificărilor.
+
+## 0.9.0
+- Releu de meci pe server, interpretor WebAssembly propriu pentru boți în linia de comandă, umbra vie, fantoma neurală prudentă, `keygen` pe Windows, traduceri pentru arbitru, overlay-uri și meniul jocului.
+
+## 0.8.0
+- Jurnal semnat Ed25519, cititor de coduri QR în pagină, boți WebAssembly în pagină, fantoma neurală, baraj în 3–6, benzi în arhivă, traduceri EN/HU pentru participanți.
+
+## 0.7.0
+- Duelul cu umbra ca format de turneu, meci de baraj, memoria boților, momentul meciului pe overlay, pauze între etape, verificări de program.
+
+## 0.6.0 și mai vechi
+- Motorul de turnee (cinci formate), serverul web, overlay-urile, DUEL cu netcode rollback, replay-uri verificabile, juriu, arhiva într-un singur fișier, manete pe telefon.

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TURNIR — arbitru</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1c1b19;--card:#fff;--line:#d9d6cd;--mute:#6d6a62;--acc:#0b6e4f;--acc-fg:#fff;--warn:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#141412;--fg:#ecebe6;--card:#1f1e1b;--line:#3a3833;--mute:#a09c92;--acc:#5fd3a6;--acc-fg:#0c1f17;--warn:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+header{padding:1rem 1rem .4rem}
+h1{margin:0;font-size:1.45rem}
+h2{font-size:.85rem;color:var(--mute);margin:1.4rem 0 .5rem;text-transform:uppercase;letter-spacing:.05em}
+.meta{color:var(--mute);margin:.2rem 0 0;font-size:.9rem}
+nav{display:flex;gap:.4rem;padding:.6rem 1rem;overflow-x:auto;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+nav button{white-space:nowrap}
+main{padding:0 1rem 4rem;max-width:60rem}
+button{font:inherit;padding:.45rem .8rem;border-radius:.5rem;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button.on,button.pri{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+input{font:inherit;padding:.4rem .5rem;border-radius:.5rem;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+input.n{width:3.6rem;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .75rem;margin:.5rem 0}
+.card.disp{border-color:var(--warn)}
+.card.feat{border-color:var(--acc);border-width:2px}
+.top{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mute)}
+.st-disp{color:var(--warn);font-weight:700}
+.side{display:flex;justify-content:space-between;gap:.6rem;padding:.12rem 0}
+.side.win{font-weight:700;color:var(--acc)}
+.act{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.5rem}
+.small{font-size:.82rem;color:var(--mute)}
+table{border-collapse:collapse;width:100%;background:var(--card)}
+th,td{padding:.4rem .5rem;border-bottom:1px solid var(--line);text-align:right}
+th:nth-child(2),td:nth-child(2){text-align:left}
+th{font-size:.78rem;color:var(--mute)}
+code{background:var(--card);border:1px solid var(--line);border-radius:.3rem;padding:.1rem .3rem;word-break:break-all}
+#toast{position:fixed;left:1rem;right:1rem;bottom:1rem;padding:.7rem 1rem;border-radius:.6rem;background:var(--warn);color:#fff;display:none;z-index:5}
+#toast.ok{background:var(--acc);color:var(--acc-fg)}
+.banner{background:var(--card);border:1px solid var(--warn);border-radius:.6rem;padding:.7rem;margin-top:1rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1 id="title">TURNIR</h1><p class="meta" id="meta"></p></header>
+<nav id="nav"></nav>
+<main>
+<div id="noauth" class="banner hide">Ești în mod doar-citire. Deschide linkul de arbitru afișat în terminal la pornirea serverului pentru a modifica turneul.</div>
+<section id="v-matches"></section>
+<section id="v-standings" class="hide"></section>
+<section id="v-people" class="hide"></section>
+<section id="v-sched" class="hide"></section>
+<section id="v-cast" class="hide"></section>
+<section id="v-log" class="hide"></section>
+</main>
+<div id="toast" role="status"></div>
+<script src="/i18n.js"></script>
+<script>
+"use strict";
+let token = new URLSearchParams(location.search).get("token") || "";
+try {
+  if (token) { sessionStorage.setItem("turnir-token", token); localStorage.setItem("turnir-token", token); history.replaceState(null, "", location.pathname); }
+  else token = sessionStorage.getItem("turnir-token") || "";
+} catch (e) {}
+let state = null, admin = false, tab = "matches", codes = [], logData = null;
+const drafts = {};
+const $ = id => document.getElementById(id);
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in (props || {})) {
+    if (k === "class") n.className = props[k];
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), props[k]);
+    else if (props[k] !== false && props[k] != null) n.setAttribute(k, props[k] === true ? "" : props[k]);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+function toast(msg, ok) {
+  const t = $("toast"); t.textContent = msg; t.className = ok ? "ok" : ""; t.style.display = "block";
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", ok ? 1800 : 5000);
+}
+async function get(path) {
+  const r = await fetch(path, { headers: { "X-Turnir-Token": token } });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Eroare " + r.status);
+  return r.json();
+}
+async function post(path, body, okMsg) {
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Turnir-Token": token }, body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Eroare " + r.status);
+    if (okMsg) toast(okMsg, true);
+    await load();
+    return true;
+  } catch (e) { toast(e.message); return false; }
+}
+const TABS = [["matches", "Meciuri"], ["standings", "Clasament"], ["people", "Participanți"], ["sched", "Program"], ["cast", "Regie"], ["log", "Jurnal"]];
+function renderNav() {
+  $("nav").replaceChildren(...TABS.map(([k, label]) => el("button", { class: tab === k ? "on" : "", onclick: () => { tab = k; render(); if (k === "log") loadLog(); if (k === "people") loadCodes(); } }, label)));
+  for (const [k] of TABS) $("v-" + k).classList.toggle("hide", tab !== k);
+}
+function scoreInputs(m, key) {
+  const d = drafts[key] || (drafts[key] = { a: "", b: "" });
+  const mk = side => el("input", { class: "n", type: "number", min: "0", inputmode: "numeric", value: d[side], "aria-label": "Scor " + (side === "a" ? m.a : m.b), oninput: e => d[side] = e.target.value });
+  return [mk("a"), "–", mk("b")];
+}
+function draftScore(key) {
+  const d = drafts[key] || {};
+  if (d.a === "" || d.b === "" || d.a == null || d.b == null) { toast("Completează ambele scoruri."); return null; }
+  return [Number(d.a), Number(d.b)];
+}
+function matchCard(m) {
+  const feat = state.featured === m.id;
+  const rep = r => r ? r[0] + "–" + r[1] : "—";
+  const side = (name, sc, win) => el("div", { class: "side" + (win ? " win" : "") }, el("span", null, name), el("span", null, sc == null ? "" : sc));
+  const card = el("div", { class: "card" + (m.status === "Disputed" ? " disp" : "") + (feat ? " feat" : "") },
+    el("div", { class: "top" }, el("span", null, "M" + m.id + (feat ? " · în direct" : "")), el("span", { class: m.status === "Disputed" ? "st-disp" : "" }, m.status_label)),
+    side(m.a, m.score ? m.score[0] : null, m.win === "a"),
+    side(m.b, m.score ? m.score[1] : null, m.win === "b"));
+  if (m.when || m.station) card.append(el("div", { class: "small" }, [m.when, m.station].filter(Boolean).join(" · ")));
+  if (m.has_replay) card.append(el("div", { class: "small" }, m.jury_wait ? "Replay depus · " + m.attest + " din " + state.jury + " atestări ale juraților" : "Scor recalculat din replay"));
+  if (m.status === "Reported" || m.status === "Disputed")
+    card.append(el("div", { class: "small" }, "Raport " + m.a + ": " + rep(m.report_a) + " · raport " + m.b + ": " + rep(m.report_b)));
+  if (m.ghost != null) card.append(el("div", { class: "small" }, (m.ghost ? m.b : m.a) + " lipsește și este reprezentat de fantoma lui"));
+  if (m.auction) card.append(el("div", { class: "small" }, "Licitație de handicap " + m.bids[0] + "–" + m.bids[1] + ": " + m.auction.text));
+  else if (m.bid[0] || m.bid[1]) card.append(el("div", { class: "small" }, "Licitație de handicap în curs: " + (m.bid[0] && m.bid[1] ? "se dezvăluie ofertele" : "o ofertă depusă")));
+  if (!admin) return card;
+  const act = el("div", { class: "act" });
+  if (m.open) {
+    const key = "r" + m.id;
+    act.append(...scoreInputs(m, key), el("button", { class: "pri", onclick: async () => { const s = draftScore(key); if (s && await post("/api/resolve", { match: m.id, score: s }, "Scor stabilit.")) delete drafts[key]; } }, "Stabilește scorul"));
+    if (!feat) act.append(el("button", { onclick: () => post("/api/featured", { match: m.id }, "Meci trimis în direct.") }, "În direct"));
+    if (state.game === "DUEL" && !state.shadow && m.ghost == null && (m.section === "Group" || m.section === "Swiss") && !m.tiebreak)
+      for (const side of [0, 1]) act.append(el("button", { onclick: () => { if (confirm((side ? m.b : m.a) + " lipsește? Meciul va fi jucat de adversar contra fantomei lui.")) post("/api/represent", { match: m.id, side }, "Absentul este reprezentat de fantoma lui."); } }, (side ? m.b : m.a) + " lipsește"));
+    if (m.bid[0] || m.bid[1]) act.append(el("button", { onclick: () => post("/api/bid", { match: m.id, reset: true }, "Licitație anulată.") }, "Anulează licitația"));
+  }
+  if (m.status === "Confirmed") act.append(el("button", { onclick: () => { if (confirm("Redeschizi M" + m.id + "? Scorul confirmat se șterge.")) post("/api/reopen", { match: m.id }, "Meci redeschis."); } }, "Redeschide"));
+  if (act.children.length) card.append(act);
+  return card;
+}
+function renderMatches() {
+  const v = $("v-matches"); v.replaceChildren();
+  if (!state.started) { v.append(el("p", { class: "small" }, "Turneul nu a început. Înscrie participanții și pornește-l din fila Participanți.")); return; }
+  if (state.can_next && admin) v.append(el("div", { class: "act" }, el("button", { class: "pri", onclick: () => post("/api/next-round", {}, "Etapă generată.") }, state.next_label)));
+  if (state.complete) v.append(el("p", null, el("b", null, "Turneu încheiat.")));
+  let last = "";
+  for (const m of state.matches) {
+    if (m.label !== last) { v.append(el("h2", null, m.label)); last = m.label; }
+    v.append(matchCard(m));
+  }
+}
+function standingsTable(s) {
+  if (s.kind === "groups") {
+    const out = [];
+    if (s.playoff.length) out.push(el("h2", null, "Eliminatorii"), standingsTable({ kind: "placement", rows: s.playoff }));
+    for (const g of s.tables) out.push(el("h2", null, g.name), standingsTable({ kind: "table", rows: g.rows }));
+    return el("div", null, out);
+  }
+  if (s.kind === "table") {
+    const swiss = state.format === "Swiss";
+    const head = ["Loc", "Participant", "J", "V", "E", "Î", "Scor", "Pct"].concat(swiss ? ["Buch."] : []);
+    return el("table", null, el("tr", null, head.map(h => el("th", null, h))),
+      s.rows.map(r => el("tr", null, [r.place, r.name, r.played, r.w, r.d, r.l, r.gf + "–" + r.ga, r.points].concat(swiss ? [r.buchholz] : []).map(c => el("td", null, c)))));
+  }
+  return el("table", null, el("tr", null, ["Loc", "Participant", "Cap de serie"].map(h => el("th", null, h))),
+    s.rows.map(r => el("tr", null, [r.place == null ? "în joc" : r.place, r.name, r.seed].map(c => el("td", null, c)))));
+}
+function renderStandings() { $("v-standings").replaceChildren(state.standings.kind === "groups" ? "" : el("h2", null, "Clasament"), standingsTable(state.standings)); }
+let newName = "";
+function renderPeople() {
+  const v = $("v-people"); v.replaceChildren();
+  if (!state.started && admin) {
+    const inp = el("input", { type: "text", placeholder: "Nume participant sau echipă", maxlength: "60", value: newName, "aria-label": "Nume participant", oninput: e => newName = e.target.value });
+    const add = async () => { if (!newName.trim()) return; if (await post("/api/add", { name: newName })) { newName = ""; loadCodes(); } };
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") add(); });
+    v.append(el("h2", null, "Înscriere"), el("div", { class: "act" }, inp, el("button", { onclick: add }, "Adaugă")),
+      el("div", { class: "act" }, el("button", { class: "pri", disabled: state.participants.length < 2, onclick: () => { if (confirm("Pornești turneul cu " + state.participants.length + " participanți? După start nu se mai pot face înscrieri.")) post("/api/start", {}, "Turneul a început."); } }, "Pornește turneul")));
+  }
+  const dr = state.draw;
+  if (dr.committed.length || dr.seed) {
+    v.append(el("h2", null, "Tragere la sorți"));
+    v.append(el("p", { class: "small" }, dr.seed ? "Capii de serie au ieșit din cuvintele secrete a " + dr.revealed.length + " participanți. Sămânța: " + dr.seed
+      : dr.closed ? dr.revealed.length + " din " + dr.committed.length + " cuvinte dezvăluite. Telefoanele participanților le dezvăluie singure când deschid pagina."
+      : dr.committed.length + " din " + state.participants.length + " participanți au depus un cuvânt secret (telefonul o face singur la intrarea pe pagina lor)."));
+    if (admin && !state.started && !dr.seed) v.append(el("div", { class: "act" },
+      !dr.closed ? el("button", { onclick: () => { if (confirm("Închizi depunerile? Cine nu a depus până acum nu mai ia parte la tragere.")) post("/api/draw/close", {}, "Depuneri închise."); } }, "Închide depunerile") : null,
+      dr.closed ? el("button", { class: "pri", onclick: () => post("/api/draw/apply", {}, "Tragerea a fost aplicată.") }, "Aplică tragerea") : null,
+      dr.closed && dr.revealed.length < dr.committed.length ? el("button", { onclick: () => { if (confirm("Aplici tragerea fără cuvintele celor care nu le-au dezvăluit?")) post("/api/draw/apply", { drop: true }, "Tragerea a fost aplicată."); } }, "Aplică fără cei care lipsesc") : null));
+  }
+  v.append(el("h2", null, "Participanți (" + state.participants.length + ")"));
+  const byName = Object.fromEntries(codes.map(c => [c.name, c.code]));
+  const head = ["Serie", "Nume"].concat(admin ? ["Cod personal"] : []);
+  v.append(el("table", null, el("tr", null, head.map(h => el("th", null, h))),
+    state.participants.slice().sort((a, b) => a.seed - b.seed || a.id - b.id).map(p => el("tr", null, el("td", null, p.seed > 100000 ? "—" : p.seed), el("td", null, p.name), admin ? el("td", null, el("code", null, byName[p.name] || "…")) : null))));
+  const withRoster = state.participants.filter(p => admin || p.roster.length);
+  if (withRoster.length) v.append(el("h2", null, "Loturi"));
+  for (const p of withRoster) {
+    const key = "ros" + p.id;
+    if (!admin) { v.append(el("div", { class: "card" }, el("b", null, p.name), el("div", { class: "small" }, p.roster.join(", ")))); continue; }
+    if (drafts[key] == null) drafts[key] = p.roster.join(", ");
+    const inp = el("input", { type: "text", style: "flex:1;min-width:10rem", placeholder: "Jucători, separați prin virgulă", value: drafts[key], "aria-label": "Lotul " + p.name, oninput: e => drafts[key] = e.target.value });
+    v.append(el("div", { class: "card" }, el("b", null, p.name + (p.group ? " · grupa " + String.fromCharCode(64 + p.group) : "")),
+      el("div", { class: "act" }, inp, el("button", { onclick: async () => { const r = drafts[key].split(",").map(x => x.trim()).filter(Boolean); if (await post("/api/roster", { name: p.name, roster: r }, "Lot salvat.")) delete drafts[key]; } }, "Salvează"))));
+  }
+  if (admin) v.append(el("p", { class: "small" }, "Fiecare participant își raportează scorurile la ", el("code", null, location.origin + "/joc"), " cu codul personal. Scorul devine oficial când ambele părți raportează același rezultat."));
+}
+const auto = { start: "", slot: "45", stations: "2", pause: "0" };
+function renderSched() {
+  const v = $("v-sched"); v.replaceChildren();
+  if (!state.started) { v.append(el("p", { class: "small" }, "Programul se face după pornirea turneului.")); return; }
+  if (admin) {
+    const f = (k, type, label, extra) => el("label", { class: "small" }, label, el("br"), el("input", Object.assign({ type, value: auto[k], oninput: e => auto[k] = e.target.value }, extra || {})));
+    v.append(el("h2", null, "Programare automată"),
+      el("div", { class: "act" }, f("start", "datetime-local", "Început"), f("slot", "number", "Minute pe meci", { class: "n", min: "1" }), f("stations", "number", "Stații", { class: "n", min: "1" }), f("pause", "number", "Pauză între etape (min)", { class: "n", min: "0" })),
+      el("div", { class: "act" }, el("button", { class: "pri", onclick: () => { if (!auto.start) { toast("Alege ora de început."); return; } post("/api/schedule-auto", { start: auto.start, slot: Number(auto.slot), stations: Number(auto.stations), pause: Number(auto.pause || 0) }, "Meciuri programate."); } }, "Programează meciurile nejucate")),
+      el("p", { class: "small" }, "Meciurile se așază etapă cu etapă; niciunul nu ajunge înaintea meciurilor din care îi vin adversarii. Orele sunt în ora locală a organizatorului."));
+  }
+  if ((state.conflicts || []).length) {
+    v.append(el("h2", null, "Nepotriviri în program (" + state.conflicts.length + ")"));
+    for (const c of state.conflicts) v.append(el("p", { class: "small", style: "color:#ffb400" }, "⚠ " + c));
+  }
+  const open = state.matches.filter(m => m.status !== "Auto" && m.status !== "Skipped" && m.status !== "Confirmed");
+  open.sort((a, b) => (a.when || "9999").localeCompare(b.when || "9999") || a.id - b.id);
+  v.append(el("h2", null, "Meciuri de jucat (" + open.length + ")"));
+  for (const m of open) {
+    const key = "s" + m.id;
+    const d = drafts[key] || (drafts[key] = { when: m.when ? m.when.replace(" ", "T") : "", station: m.station || "" });
+    const card = el("div", { class: "card" }, el("div", { class: "top" }, el("span", null, "M" + m.id + " · " + m.label), el("span", null, [m.when, m.station].filter(Boolean).join(" · ") || "neprogramat")), el("div", null, m.a + " – " + m.b));
+    if (admin) card.append(el("div", { class: "act" },
+      el("input", { type: "datetime-local", value: d.when, "aria-label": "Ora meciului M" + m.id, oninput: e => d.when = e.target.value }),
+      el("input", { type: "text", style: "width:8rem", placeholder: "Stație", maxlength: "40", value: d.station, "aria-label": "Stația meciului M" + m.id, oninput: e => d.station = e.target.value }),
+      el("button", { onclick: async () => { if (await post("/api/schedule", { match: m.id, when: d.when || null, station: d.station || null }, "Program salvat.")) delete drafts[key]; } }, "Salvează")));
+    v.append(card);
+  }
+}
+function renderCast() {
+  const v = $("v-cast"); v.replaceChildren();
+  const fm = state.matches.find(m => m.id === state.featured);
+  v.append(el("h2", null, "Meciul din transmisie"));
+  if (fm) {
+    v.append(el("p", null, "M" + fm.id + " · " + fm.label + " · ", el("b", null, fm.a + " – " + fm.b)));
+    if (admin && fm.open) {
+      const key = "live";
+      if (!drafts[key] && state.live) drafts[key] = { a: String(state.live[0]), b: String(state.live[1]) };
+      v.append(el("div", { class: "act" }, ...scoreInputs(fm, key), el("button", { onclick: () => { const s = draftScore(key); if (s) post("/api/live", { match: fm.id, score: s }, "Scor în direct actualizat."); } }, "Afișează scorul în direct")),
+        el("p", { class: "small" }, "Scorul în direct apare doar pe overlay; nu modifică rezultatul oficial."));
+    }
+    if (admin) v.append(el("div", { class: "act" }, el("button", { onclick: () => { delete drafts.live; post("/api/featured", {}, "Alegere automată."); } }, "Alege automat următorul meci"),
+      el("button", { onclick: () => { delete drafts.live; post("/api/featured/hot", {}, "În transmisie: meciul care mută cel mai mult șansele de titlu."); } }, "Arată meciul care contează cel mai mult")));
+  } else v.append(el("p", { class: "small" }, "Niciun meci disponibil."));
+  if (state.game === "DUEL") {
+    v.append(el("h2", null, "DUEL"));
+    const link = (label, href, note) => v.append(el("div", { class: "card" }, el("div", { class: "top" }, el("span", null, label), el("span", null, note)), el("code", null, location.origin + href)));
+    link("Ecran mare, telefoanele sunt manete", "/duel?screen=1" + (admin ? "&token=" + encodeURIComponent(token) : ""), "proiector");
+    if (fm) link("Spectator pentru meciul din transmisie", "/duel?watch=" + fm.id, "circa 1 kbit/s");
+  }
+  v.append(el("h2", null, "Arhivă"), el("div", { class: "card" }, el("div", { class: "top" }, el("span", null, "Turneul-fișier"), el("span", null, "un singur HTML")), el("code", null, location.origin + "/arhiva"), el("div", { class: "small" }, "Deschide adresa și salvează pagina la finalul turneului: conține tabloul, jocul, replay-urile și jurnalul.")));
+  v.append(el("h2", null, "Surse de browser pentru OBS"));
+  for (const [view, label, size] of [["scoreboard", "Tabelă de scor", "1920×1080"], ["standings", "Clasament", "1920×1080"], ["bracket", "Tablou", "1920×1080"], ["schedule", "Program", "1920×1080"], ["moment", "Momentul meciului (DUEL)", "1920×1080"], ["odds", "Șanse de titlu", "1920×1080"], ["predictions", "Clasamentul pronosticurilor", "1920×1080"], ["ticker", "Bandă cu rezultate", "1920×120"]])
+    v.append(el("div", { class: "card" }, el("div", { class: "top" }, el("span", null, label), el("span", null, size)), el("code", null, location.origin + "/overlay?view=" + view)));
+  v.append(el("p", { class: "small" }, "Fundalul este transparent. Tabela de scor acceptă ", el("code", null, "&match=N"), " pentru un meci anume. Pagina publică pentru spectatori: ", el("code", null, location.origin + "/pagina"), ". Pronosticuri angajate ale spectatorilor: ", el("code", null, location.origin + "/pronostic")));
+}
+function renderLog() {
+  const v = $("v-log"); v.replaceChildren(el("h2", null, "Jurnal de arbitraj"));
+  if (!logData) { v.append(el("p", { class: "small" }, "Se încarcă…")); return; }
+  v.append(el("p", { class: logData.ok ? "small" : "st-disp" }, logData.ok ? "Lanț intact. Amprentă finală: " : "JURNAL ALTERAT. Amprentă: ", el("code", null, logData.head)));
+  for (const e of logData.entries) v.append(el("div", { class: "card" }, el("div", { class: "top" }, el("span", null, "#" + e.seq + " · " + e.actor), el("span", null, e.time)), el("div", null, e.action)));
+}
+function render() {
+  if (!state) return;
+  document.title = state.name + " — arbitru";
+  $("title").textContent = state.name;
+  $("meta").textContent = [state.game, state.format_label, state.team_size + "v" + state.team_size, state.best_of ? "cel mai bun din " + state.best_of : "scor liber", state.participants.length + " participanți"].join(" · ");
+  $("noauth").classList.toggle("hide", admin);
+  renderNav(); renderMatches(); renderStandings(); renderPeople(); renderSched(); renderCast(); renderLog();
+}
+async function loadCodes() { if (!admin) return; try { codes = await get("/api/codes"); renderPeople(); } catch (e) {} }
+async function loadLog() { try { logData = await get("/api/log"); renderLog(); } catch (e) {} }
+async function load() {
+  try {
+    state = await get("/api/state");
+    const focused = document.activeElement && document.activeElement.tagName === "INPUT";
+    if (!focused) render();
+    if (tab === "log") loadLog();
+  } catch (e) { toast("Nu pot contacta serverul."); }
+}
+(async () => {
+  try { admin = (await get("/api/auth")).admin; } catch (e) {}
+  await load(); render(); loadCodes();
+  const es = new EventSource("/api/events");
+  es.onmessage = () => load();
+  document.addEventListener("focusout", () => setTimeout(() => { if (!(document.activeElement && document.activeElement.tagName === "INPUT")) render(); }, 50));
+})();
+</script>
+</body>
+</html>

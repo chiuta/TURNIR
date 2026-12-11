@@ -1,0 +1,57 @@
+name: Versiune
+# Pornit de mână: construiește binarele pentru Linux, Windows și macOS și le pune
+# într-o versiune-ciornă (pre-release), pe care o publici tu după ce o verifici.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Eticheta versiunii, de exemplu v0.10.0-alpha.1"
+        required: true
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-26.04, name: linux-x86_64, ext: "" }
+          - { os: windows-latest, name: windows-x86_64, ext: ".exe" }
+          - { os: macos-latest, name: macos-arm64, ext: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo test --workspace
+      - run: cargo build --release -p turnir -p duel
+      - name: Pachet
+        shell: bash
+        run: |
+          d="turnir-${{ inputs.tag }}-${{ matrix.name }}"
+          mkdir "$d"
+          cp "target/release/turnir${{ matrix.ext }}" "target/release/duel${{ matrix.ext }}" "$d/"
+          cp README.md LICENSE PROVENANCE.md CHANGELOG.md "$d/"
+          cp -r docs "$d/docs"
+          cp crates/turnir-cli/web/duel.html "$d/DUEL.html"
+          cp crates/turnir-cli/web/buzunar.html "$d/buzunar.html"
+          if [ "${{ runner.os }}" = "Windows" ]; then 7z a "$d.zip" "$d"; else tar czf "$d.tar.gz" "$d"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            turnir-*.zip
+            turnir-*.tar.gz
+  release:
+    needs: build
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.tag }}" turnir-* --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" --draft --prerelease \
+            --title "TURNIR ${{ inputs.tag }}" \
+            --notes "Binare pentru Linux, Windows și macOS. Vezi CHANGELOG.md și README.md pentru ce aduce versiunea și ce nu a fost încă verificat."

@@ -1,0 +1,4 @@
+target/
+*.turnir.json
+*.key
+__pycache__/

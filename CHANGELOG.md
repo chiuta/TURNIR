@@ -2,6 +2,15 @@
 
 Detaliile și măsurătorile fiecărei versiuni sunt în README.
 
+## 0.11.2 — al doilea audit adversarial
+
+- **Reparat (grav):** un jucător își putea face singur scorul oficial: înregistra un meci între doi boți sub numele lui și al adversarului (`duel demo --names …`) și îl depunea cu propriul cod. Replay-ul dovedește că intrările dau scorul, nu și că adversarul le-a apăsat. Acum replay-ul depus de un singur jucător valorează cât raportul lui de scor; devine oficial când și adversarul depune același replay (cum fac deja cele două pagini la finalul unui meci în rețea) ori raportează același scor, sau când decide arbitrul. Cu codul de arbitru, din linia de comandă și cu juriu, nimic nu se schimbă.
+- **Reparat:** atestările nu mai sunt primite într-un turneu fără juriu (un al treilea participant putea oficializa replay-ul).
+- **Reparat:** limita de încercări greșite ocolea rutele `GET /api/me`, `GET /api/pads`, `POST /api/leg/start` și `POST /api/live/push`, care spun la fel de bine dacă un cod e bun (măsurat: peste 500 de încercări pe secundă, fără blocare). Toate trec acum prin aceeași numărătoare, la fel și codul de arbitru greșit.
+- **Reparat:** cererile `POST` venite din pagina altui site deschisă în browserul cuiva din rețea (antet `Origin` străin) sunt refuzate; paginile serverului nu mai pot fi puse într-un cadru pe alt site.
+- Pagina de prezentare: politică de conținut cu amprente, mesajele către pagină sunt primite doar de la cadrul jocului, date pentru motoarele de căutare (adresă canonică, Open Graph, JSON-LD, `robots.txt`, `sitemap.xml`). Fluxurile GitHub sunt fixate pe SHA și au drepturi minime.
+- Rămâne valabil: pagina `/r` (scanare QR) spune „scorul a fost înregistrat” și când replay-ul a venit doar cu codul unui jucător și așteaptă confirmarea.
+
 ## 0.11.1 — audit adversarial
 
 - **Reparat (grav):** orice participant cu cod putea depune un replay pentru meciul altora și îl decidea. Acum îl depun doar cei doi jucători ai meciului sau arbitrul.

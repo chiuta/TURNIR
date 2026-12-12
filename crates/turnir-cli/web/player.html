@@ -187,7 +187,7 @@ function render() {
     app.append(el("p", { class: "note" }, el("a", { href: "/duel?match=" + first.id + "&code=" + encodeURIComponent(code) }, "Joacă meciul M" + first.id + " în DUEL"), " — replay-ul se trimite singur la turneu. Pe ecranul mare: ", el("a", { href: "/pad?code=" + encodeURIComponent(code) }, "Manetă"), "."));
   }
   // Juriu: meciuri ale altora, care așteaptă să fie resimulate independent.
-  const jury = state.matches.filter(m => m.jury_wait && m.a_id !== me.id && m.b_id !== me.id);
+  const jury = state.matches.filter(m => state.jury > 0 && m.jury_wait && m.a_id !== me.id && m.b_id !== me.id);
   if (jury.length) {
     app.append(el("h2", null, "Juriu"));
     for (const m of jury) app.append(el("div", { class: "card" }, el("div", { class: "top" }, el("span", null, "M" + m.id + " · " + m.label), el("span", null, m.attest + " din " + state.jury + " atestări")), el("div", null, m.a + " – " + m.b),

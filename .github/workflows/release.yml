@@ -8,7 +8,7 @@ on:
         description: "Eticheta versiunii, de exemplu v0.10.0-alpha.1"
         required: true
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     strategy:
@@ -20,22 +20,30 @@ jobs:
           - { os: macos-latest, name: macos-arm64, ext: "" }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
       - run: cargo test --workspace
       - run: cargo build --release -p turnir -p duel
       - name: Pachet
         shell: bash
+        # Eticheta vine dintr-un câmp scris de mână: ajunge în script ca variabilă, nu ca text de script.
+        env:
+          TAG: ${{ inputs.tag }}
+          NAME: ${{ matrix.name }}
+          EXT: ${{ matrix.ext }}
         run: |
-          d="turnir-${{ inputs.tag }}-${{ matrix.name }}"
+          case "$TAG" in *[!A-Za-z0-9._-]*|"") echo "Etichetă nepermisă."; exit 1;; esac
+          d="turnir-$TAG-$NAME"
           mkdir "$d"
-          cp "target/release/turnir${{ matrix.ext }}" "target/release/duel${{ matrix.ext }}" "$d/"
+          cp "target/release/turnir$EXT" "target/release/duel$EXT" "$d/"
           cp README.md LICENSE PROVENANCE.md CHANGELOG.md "$d/"
           cp -r docs "$d/docs"
           cp crates/turnir-cli/web/duel.html "$d/DUEL.html"
           cp crates/turnir-cli/web/buzunar.html "$d/buzunar.html"
-          if [ "${{ runner.os }}" = "Windows" ]; then 7z a "$d.zip" "$d"; else tar czf "$d.tar.gz" "$d"; fi
-      - uses: actions/upload-artifact@v4
+          if [ "$RUNNER_OS" = "Windows" ]; then 7z a "$d.zip" "$d"; else tar czf "$d.tar.gz" "$d"; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ matrix.name }}
           path: |
@@ -44,14 +52,17 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-26.04
+    permissions:
+      contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
         run: |
-          gh release create "${{ inputs.tag }}" turnir-* --repo "${{ github.repository }}" \
-            --target "${{ github.sha }}" --draft --prerelease \
-            --title "TURNIR ${{ inputs.tag }}" \
+          gh release create "$TAG" turnir-* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --draft --prerelease \
+            --title "TURNIR $TAG" \
             --notes "Binare pentru Linux, Windows și macOS. Vezi CHANGELOG.md și README.md pentru ce aduce versiunea și ce nu a fost încă verificat."

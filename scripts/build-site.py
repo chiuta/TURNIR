@@ -36,6 +36,7 @@ HTML = f'''<!DOCTYPE html>
 <meta property="og:title" content="{S["title"][0]}">
 <meta property="og:description" content="{S["lead"][0]}">
 <meta property="og:image" content="https://turnir.chiuta.ro/site/img/duel.png">
+<!--CSP-->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1116'/%3E%3Ccircle cx='10' cy='16' r='5' fill='%234fd1b0'/%3E%3Ccircle cx='22' cy='16' r='5' fill='%23ffb454'/%3E%3C/svg%3E">
 <style>
 :root{{--paper:#efede6;--sheet:#f8f7f2;--ink:#14171c;--mute:#5b6068;--rule:#cfccc2;--arena:#0e1116;--a:#0a6b55;--b:#9a5300;--a-lit:#4fd1b0;--b-lit:#ffb454;
@@ -98,7 +99,7 @@ ol.night pre{{font-size:12px;white-space:pre-wrap;word-break:break-all}}
 .two h3{{margin-bottom:.8rem}}.two ul{{margin:0;padding-left:1.1rem}}.two li{{margin:.5rem 0}}
 .two .ok h3{{color:var(--a)}}.two .no h3{{color:var(--b)}}
 .start{{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:2.5rem;align-items:start}}
-.start pre{{margin:0}}.start p{{margin:0 0 1rem}}
+.start pre{{margin:0}}.start p{{margin:0 0 1rem}}.start p.big{{font-size:1.1rem}}
 .links{{display:flex;flex-direction:column;gap:.5rem;font-weight:600}}
 footer{{border-top:2px solid var(--ink);padding:1.5rem 0 3rem;color:var(--mute);font-size:.95rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}}
 dialog{{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh}}
@@ -193,7 +194,7 @@ turnir verify cupa.json</code></pre>
 
 <section id="curat">
   <h2 {t("h_clean")}</h2>
-  <div class="start"><p style="font-size:1.1rem" {t("clean_p")}</p>
+  <div class="start"><p class="big" {t("clean_p")}</p>
     <div class="links"><a href="{REPO}/blob/main/PROVENANCE.md" {t("prov")}</a><a href="{REPO}/blob/main/LICENSE">Apache-2.0</a><a href="{REPO}" {t("nav_src")}</a></div></div>
 </section>
 
@@ -227,8 +228,11 @@ const pick = document.getElementById("lang"); pick.value = lang;
 pick.onchange = () => {{ lang = pick.value; try {{ localStorage.setItem("turnir-site-lang", lang); }} catch (e) {{}} apply(); }};
 apply();
 // Arena din capul paginii este jocul adevărat; el trimite cadrul, scorul și suma de control a stării.
+const arena = document.querySelector(".arena iframe, iframe");
 addEventListener("message", e => {{
-  const d = e.data; if (!d || !d.duel || !d.sum) return;
+  // Doar jocul din cadrul paginii poate schimba cifrele afișate, nu o altă fereastră care a deschis pagina.
+  if (!arena || e.source !== arena.contentWindow) return;
+  const d = e.data; if (!d || !d.duel || !d.sum || !Array.isArray(d.score)) return;
   document.getElementById("fr").textContent = d.frames; document.getElementById("cs").textContent = d.sum;
   document.getElementById("sx").textContent = d.score[0]; document.getElementById("sy").textContent = d.score[1];
 }});
@@ -246,7 +250,14 @@ lb.addEventListener("keydown", e => {{ if (e.key === "ArrowLeft") showShot(cur -
 </body>
 </html>
 '''
+# Politica de conținut: doar stilul și scriptul din pagină (după amprentă), imagini proprii și cadrul cu jocul.
+import base64, hashlib, re
+def _h(block):
+    return "'sha256-" + base64.b64encode(hashlib.sha256(block.encode("utf-8")).digest()).decode() + "'"
+_styles = re.findall(r"<style>(.*?)</style>", HTML, re.S)
+_scripts = re.findall(r"<script>(.*?)</script>", HTML, re.S)
+assert len(_styles) == 1 and len(_scripts) == 1 and 'style="' not in HTML and "<!--CSP-->" in HTML
+CSP = ("default-src 'none'; script-src " + " ".join(map(_h, _scripts)) + "; style-src " + " ".join(map(_h, _styles))
+       + "; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'")
+HTML = HTML.replace("<!--CSP-->", f'<meta http-equiv="Content-Security-Policy" content="{CSP}">')
 open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(HTML)
-# Adresa veche a paginii trimite la rădăcină.
-open(os.path.join(ROOT, "site", "index.html"), "w", encoding="utf-8").write('<!DOCTYPE html><meta charset="utf-8"><title>TURNIR</title><link rel="canonical" href="../"><meta http-equiv="refresh" content="0;url=../"><a href="../">TURNIR</a>\n')
-print("index.html:", len(HTML) // 1024, "KB,", len(S), "texte ×", len(LANGS), "limbi")

@@ -118,7 +118,7 @@ function matchCard(m) {
     side(m.a, m.score ? m.score[0] : null, m.win === "a"),
     side(m.b, m.score ? m.score[1] : null, m.win === "b"));
   if (m.when || m.station) card.append(el("div", { class: "small" }, [m.when, m.station].filter(Boolean).join(" · ")));
-  if (m.has_replay) card.append(el("div", { class: "small" }, m.jury_wait ? "Replay depus · " + m.attest + " din " + state.jury + " atestări ale juraților" : "Scor recalculat din replay"));
+  if (m.has_replay) card.append(el("div", { class: "small" }, m.jury_wait ? (state.jury > 0 ? "Replay depus · " + m.attest + " din " + state.jury + " atestări ale juraților" : "Replay depus de un jucător · așteaptă confirmarea adversarului sau decizia ta") : "Scor recalculat din replay"));
   if (m.status === "Reported" || m.status === "Disputed")
     card.append(el("div", { class: "small" }, "Raport " + m.a + ": " + rep(m.report_a) + " · raport " + m.b + ": " + rep(m.report_b)));
   if (m.ghost != null) card.append(el("div", { class: "small" }, (m.ghost ? m.b : m.a) + " lipsește și este reprezentat de fantoma lui"));

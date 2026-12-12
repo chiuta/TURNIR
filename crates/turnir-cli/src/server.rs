@@ -256,6 +256,26 @@ struct Req {
     query: Vec<(String, String)>,
     token: Option<String>,
     body: Vec<u8>,
+    /// `Origin` trimis de browser și gazdele sub care se știe serverul (`Host`, `X-Forwarded-Host`).
+    origin: Option<String>,
+    hosts: Vec<String>,
+}
+
+impl Req {
+    /// Cerere pornită de o pagină a altui site (sau dintr-un fișier local) deschisă în browserul
+    /// cuiva din rețea. Paginile proprii trimit `Origin` egal cu gazda; `curl` nu trimite deloc.
+    fn cross_site(&self) -> bool {
+        match self.origin.as_deref() {
+            None => false,
+            Some(o) => {
+                let host = o
+                    .strip_prefix("http://")
+                    .or_else(|| o.strip_prefix("https://"))
+                    .unwrap_or("");
+                host.is_empty() || !self.hosts.iter().any(|h| h.eq_ignore_ascii_case(host))
+            }
+        }
+    }
 }
 
 fn pct_decode(s: &str) -> String {
@@ -378,6 +398,8 @@ fn read_req(stream: &TcpStream) -> Option<Req> {
         })
         .collect();
     let mut len = 0usize;
+    let mut origin = None;
+    let mut hosts = Vec::new();
     let mut token = query
         .iter()
         .find(|(k, _)| k == "token")
@@ -393,6 +415,10 @@ fn read_req(stream: &TcpStream) -> Option<Req> {
                 len = v.trim().parse().ok()?;
             } else if k == "x-turnir-token" {
                 token = Some(v.trim().to_string());
+            } else if k == "origin" {
+                origin = Some(v.trim().to_string());
+            } else if k == "host" || k == "x-forwarded-host" {
+                hosts.push(v.trim().to_string());
             }
         }
     }
@@ -407,13 +433,16 @@ fn read_req(stream: &TcpStream) -> Option<Req> {
         query,
         token,
         body,
+        origin,
+        hosts,
     })
 }
 
 fn respond(mut stream: &TcpStream, status: &str, ctype: &str, body: &[u8]) {
     let head = format!(
         "HTTP/1.1 {status}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: no-store\r\n\
-X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n",
+X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nX-Frame-Options: SAMEORIGIN\r\n\
+Content-Security-Policy: frame-ancestors 'self'\r\nConnection: close\r\n\r\n",
         body.len()
     );
     let _ = stream.set_write_timeout(Some(Duration::from_secs(3)));
@@ -624,7 +653,16 @@ fn action(
                     ))
                 }
             };
-            let acc = crate::gate::submit(t, mid, &bytes).map_err(bad)?;
+            // Arbitrul (sau juriul, dacă turneul are) hotărăște din replay; un jucător singur doar
+            // își declară scorul prin el, iar oficial devine când îl confirmă și adversarul.
+            let acc = match who.filter(|_| plays && !admin && t.jury == 0) {
+                Some(w) => crate::gate::submit_by_player(t, mid, w, &bytes),
+                None => crate::gate::submit(t, mid, &bytes),
+            }
+            .map_err(bad)?;
+            if acc.official && t.live.map(|l| l.0) == Some(mid) {
+                t.live = None;
+            }
             Ok((actor, acc.log))
         }
         "/api/tape" | "/api/leg" => {
@@ -917,11 +955,18 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
     };
     let html = "text/html; charset=utf-8";
     let peer = stream.peer_addr().ok().map(|a| a.ip());
-    if req.method == "POST" && req.path.starts_with("/api/") && peer.map(blocked).unwrap_or(false) {
+    // Rutele care spun dacă un cod (de participant sau de arbitru) este bun: toate trec prin
+    // aceeași numărătoare de încercări greșite, altfel una singură rămasă liberă ajunge pentru ghicit.
+    let probes = (req.method == "POST" && req.path.starts_with("/api/"))
+        || matches!(
+            req.path.as_str(),
+            "/api/me" | "/api/pads" | "/api/auth" | "/api/codes"
+        );
+    if req.method == "POST" && req.cross_site() {
         respond_json(
             &stream,
-            "429 Too Many Requests",
-            &json!({"error": "Prea multe încercări greșite. Așteaptă un minut."}),
+            "403 Forbidden",
+            &json!({"error": "Cerere venită din altă pagină decât a turneului."}),
         );
         return;
     }
@@ -934,6 +979,25 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
         .as_deref()
         .map(|t| same(t, &sh.token))
         .unwrap_or(false);
+    // Cine vine cu codul bun de arbitru nu rămâne pe dinafară din cauza unei file vechi de pe același calculator.
+    if probes && !admin && peer.map(blocked).unwrap_or(false) {
+        drop(sh);
+        respond_json(
+            &stream,
+            "429 Too Many Requests",
+            &json!({"error": "Prea multe încercări greșite. Așteaptă un minut."}),
+        );
+        return;
+    }
+    let fail = || {
+        if let Some(ip) = peer {
+            note_fail(ip);
+        }
+    };
+    if probes && req.token.as_deref().is_some_and(|t| !t.is_empty()) && !admin {
+        // Un cod de arbitru greșit se numără oriunde ar fi încercat.
+        fail();
+    }
     match (req.method.as_str(), req.path.as_str()) {
         ("GET", "/") => respond(&stream, "200 OK", html, ADMIN_HTML.as_bytes()),
         ("GET", "/joc") => respond(&stream, "200 OK", html, PLAYER_HTML.as_bytes()),
@@ -977,6 +1041,9 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
                 }
             }
             if me.is_none() {
+                if !code.is_empty() {
+                    fail();
+                }
                 respond_json(
                     &stream,
                     "403 Forbidden",
@@ -1144,6 +1211,9 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
                     .find(|p| !p.code.is_empty() && same(&p.code, &code))
                     .map(|p| (p.id, p.name.clone()));
             let Some((pid, name)) = who else {
+                if !code.is_empty() {
+                    fail();
+                }
                 respond_json(
                     &stream,
                     "403 Forbidden",
@@ -1286,6 +1356,10 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
                 e(&m.a) || e(&m.b)
             });
             if plays.is_none() || !(admin || plays == Some(true)) {
+                // Se numără doar un cod greșit, nu lipsa lui (pagina jocului transmite și fără cod).
+                if !code.is_empty() && who.is_none() {
+                    fail();
+                }
                 respond_json(
                     &stream,
                     "403 Forbidden",
@@ -1499,11 +1573,16 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
                 .find(|p| !p.code.is_empty() && same(&p.code, &code))
             {
                 Some(p) => respond_json(&stream, "200 OK", &json!({"id": p.id, "name": p.name})),
-                None => respond_json(
-                    &stream,
-                    "403 Forbidden",
-                    &json!({"error": "Cod de participant necunoscut."}),
-                ),
+                None => {
+                    if !code.is_empty() {
+                        fail();
+                    }
+                    respond_json(
+                        &stream,
+                        "403 Forbidden",
+                        &json!({"error": "Cod de participant necunoscut."}),
+                    )
+                }
             }
         }
         ("GET", "/api/events") => {
@@ -1558,9 +1637,7 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
                 }
                 Err((code, e)) => {
                     sh.t = backup;
-                    if let Some(ip) = peer {
-                        note_fail(ip);
-                    }
+                    fail();
                     let status = match code {
                         403 => "403 Forbidden",
                         404 => "404 Not Found",

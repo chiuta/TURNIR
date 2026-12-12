@@ -311,7 +311,7 @@ Meciuri prin internet: `turnir serve --stun stun:gazdă:port` dă paginii un ser
 
 ### Limite de proiectare
 
-- **Juriul** îi apără pe participanți de un organizator care ar declara alt scor; nu apără de un replay fabricat cu numele altcuiva.
+- **Juriul** îi apără pe participanți de un organizator care ar declara alt scor; nu apără de un replay fabricat cu numele altcuiva. Fără juriu, replay-ul depus de un singur jucător așteaptă confirmarea adversarului (același replay sau același scor) ori decizia arbitrului.
 - **Martorii** observă doar rescrierea istoriei pe care telefonul lor a apucat să o vadă.
 - **Codul QR** cere ca telefonul care scanează să ajungă la serverul turneului; calculatoarele de joc pot rămâne fără rețea.
 - **Fantoma** este un tabel de frecvențe, nu o rețea neurală; în situații nevăzute joacă botul standard.

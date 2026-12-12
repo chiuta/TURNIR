@@ -8,6 +8,7 @@
 <meta property="og:title" content="TURNIR — turnee e-sports în care nimic nu se ia pe cuvânt">
 <meta property="og:description" content="TURNIR organizează turnee e-sports pentru jocurile pe care le joci deja. Cu DUEL, jocul lui propriu, merge mai departe: fiecare scor se recalculează din replay, pe orice telefon.">
 <meta property="og:image" content="https://turnir.chiuta.ro/site/img/duel.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2RCqDZ9c1KMH/9g9RtFfmNIljtFdpgLDL5KDJ+Z0CKg='; style-src 'sha256-0z7ToKUP8htSvRqXhDB8bDGqWTW7FxHLBGppD///tCg='; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1116'/%3E%3Ccircle cx='10' cy='16' r='5' fill='%234fd1b0'/%3E%3Ccircle cx='22' cy='16' r='5' fill='%23ffb454'/%3E%3C/svg%3E">
 <style>
 :root{--paper:#efede6;--sheet:#f8f7f2;--ink:#14171c;--mute:#5b6068;--rule:#cfccc2;--arena:#0e1116;--a:#0a6b55;--b:#9a5300;--a-lit:#4fd1b0;--b-lit:#ffb454;
@@ -70,7 +71,7 @@ ol.night pre{font-size:12px;white-space:pre-wrap;word-break:break-all}
 .two h3{margin-bottom:.8rem}.two ul{margin:0;padding-left:1.1rem}.two li{margin:.5rem 0}
 .two .ok h3{color:var(--a)}.two .no h3{color:var(--b)}
 .start{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:2.5rem;align-items:start}
-.start pre{margin:0}.start p{margin:0 0 1rem}
+.start pre{margin:0}.start p{margin:0 0 1rem}.start p.big{font-size:1.1rem}
 .links{display:flex;flex-direction:column;gap:.5rem;font-weight:600}
 footer{border-top:2px solid var(--ink);padding:1.5rem 0 3rem;color:var(--mute);font-size:.95rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:96vh}
@@ -205,7 +206,7 @@ turnir verify cupa.json</code></pre>
 
 <section id="curat">
   <h2 data-t="h_clean">Scris de la zero, fără nimic ascuns</h2>
-  <div class="start"><p style="font-size:1.1rem" data-t="clean_p">TURNIR este o implementare clean-room în Rust, făcută doar din standarde și lucrări publicate; fiecare algoritm își are sursa notată. Licența este Apache-2.0. Nu are conturi, reclame sau urmărire, iar singurele dependențe externe sunt două biblioteci de serializare.</p>
+  <div class="start"><p class="big" data-t="clean_p">TURNIR este o implementare clean-room în Rust, făcută doar din standarde și lucrări publicate; fiecare algoritm își are sursa notată. Licența este Apache-2.0. Nu are conturi, reclame sau urmărire, iar singurele dependențe externe sunt două biblioteci de serializare.</p>
     <div class="links"><a href="https://github.com/chiuta/TURNIR/blob/main/PROVENANCE.md" data-t="prov">Sursa fiecărui algoritm</a><a href="https://github.com/chiuta/TURNIR/blob/main/LICENSE">Apache-2.0</a><a href="https://github.com/chiuta/TURNIR" data-t="nav_src">Cod sursă</a></div></div>
 </section>
 
@@ -239,8 +240,11 @@ const pick = document.getElementById("lang"); pick.value = lang;
 pick.onchange = () => { lang = pick.value; try { localStorage.setItem("turnir-site-lang", lang); } catch (e) {} apply(); };
 apply();
 // Arena din capul paginii este jocul adevărat; el trimite cadrul, scorul și suma de control a stării.
+const arena = document.querySelector(".arena iframe, iframe");
 addEventListener("message", e => {
-  const d = e.data; if (!d || !d.duel || !d.sum) return;
+  // Doar jocul din cadrul paginii poate schimba cifrele afișate, nu o altă fereastră care a deschis pagina.
+  if (!arena || e.source !== arena.contentWindow) return;
+  const d = e.data; if (!d || !d.duel || !d.sum || !Array.isArray(d.score)) return;
   document.getElementById("fr").textContent = d.frames; document.getElementById("cs").textContent = d.sum;
   document.getElementById("sx").textContent = d.score[0]; document.getElementById("sy").textContent = d.score[1];
 });

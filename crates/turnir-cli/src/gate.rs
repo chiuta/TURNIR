@@ -8,6 +8,7 @@ use duel_core::replay::{Replay, Verified};
 use duel_core::shadow;
 use turnir_core::{b64, Entrant, Mid, Pid, Tournament};
 
+#[derive(Debug)]
 pub struct Accepted {
     pub score: (u32, u32),
     pub official: bool,
@@ -287,6 +288,76 @@ pub fn submit(t: &mut Tournament, mid: Mid, bytes: &[u8]) -> Result<Accepted, St
     }
 }
 
+/// Depune un replay cu codul unui jucător al meciului, fără arbitru și fără juriu.
+///
+/// Un replay dovedește că intrările dau scorul, nu și că adversarul le-a apăsat: oricine poate
+/// înregistra un meci între doi boți sub numele celor doi. De aceea depunerea unei singure
+/// părți valorează cât raportul ei de scor. Scorul devine oficial abia când și cealaltă parte
+/// depune același replay ori raportează același scor (sau când decide arbitrul).
+pub fn submit_by_player(
+    t: &mut Tournament,
+    mid: Mid,
+    pid: Pid,
+    bytes: &[u8],
+) -> Result<Accepted, String> {
+    if t.shadow > 0 {
+        return Err(
+            "În duelul cu umbra, scorul vine din cele două manșe, nu dintr-un replay obișnuit."
+                .into(),
+        );
+    }
+    let (rep, v, score) = check(t, mid, bytes)?;
+    let (x, y) = entrants(t, mid)?;
+    if pid != x && pid != y {
+        return Err(format!("„{}” nu joacă în meciul M{mid}.", t.name_of(pid)));
+    }
+    let encoded = b64::encode(bytes);
+    let idx = mid as usize - 1;
+    let mine = if pid == x {
+        t.matches[idx].report_a
+    } else {
+        t.matches[idx].report_b
+    };
+    if let Some(old) = &t.matches[idx].replay {
+        if *old != encoded {
+            return Err("Pentru acest meci există deja un alt replay; decide arbitrul.".into());
+        }
+        if mine == Some(score) {
+            return Err("Acest replay a fost deja depus.".into());
+        }
+    }
+    let what = format!(
+        "{} cadre, sumă {:016x}, {}",
+        v.frames,
+        v.sum,
+        rep.rules.describe()
+    );
+    let status = t.report(mid, pid, score)?;
+    // Confirmarea șterge replay-ul; în toate cazurile el rămâne păstrat lângă meci.
+    t.matches[idx].replay = Some(encoded);
+    t.matches[idx].attest.clear();
+    let official = status == turnir_core::Status::Confirmed;
+    let log = match status {
+        turnir_core::Status::Confirmed => format!(
+            "decizie M{mid} {}-{} din replay confirmat de ambii jucători, {what}",
+            score.0, score.1
+        ),
+        turnir_core::Status::Disputed => format!(
+            "replay depus M{mid} {}-{}, {what}; adversarul a raportat alt scor, decide arbitrul",
+            score.0, score.1
+        ),
+        _ => format!(
+            "replay depus M{mid} {}-{}, {what}; așteaptă confirmarea adversarului (același replay sau același scor) ori decizia arbitrului",
+            score.0, score.1
+        ),
+    };
+    Ok(Accepted {
+        score,
+        official,
+        log,
+    })
+}
+
 /// Replay-ul păstrat al unui meci.
 pub fn stored(t: &Tournament, mid: Mid) -> Option<Vec<u8>> {
     t.get(mid)
@@ -302,6 +373,11 @@ pub fn attest(
     juror: Pid,
     sum_hex: &str,
 ) -> Result<(String, bool), String> {
+    if t.jury == 0 {
+        return Err(
+            "Turneul nu folosește juriu; scorul îl confirmă adversarul sau arbitrul.".into(),
+        );
+    }
     let (x, y) = entrants(t, mid)?;
     if juror == x || juror == y {
         return Err("Jucătorii meciului nu pot fi jurați în propriul meci.".into());
@@ -576,6 +652,66 @@ mod tests {
         t.add("Bogdan", None, None).unwrap();
         t.start().unwrap();
         t
+    }
+
+    fn bot_match(seed: u64, names: [&str; 2]) -> Vec<u8> {
+        let mut g = Duel::new(seed, 2);
+        let mut log = Vec::new();
+        while !g.over {
+            let inp = [bot_input(&g, 0, 1), bot_input(&g, 1, 4)];
+            log.push(inp);
+            g.step(inp);
+        }
+        Replay::record(seed, 2, names.map(String::from), log).to_bytes()
+    }
+
+    /// Un jucător nu-și poate face singur scorul oficial dintr-un replay înregistrat de el.
+    #[test]
+    fn one_player_replay_needs_the_opponent() {
+        let mut t = Tournament::new("Dovadă", "DUEL", 1, Format::SingleElim);
+        t.best_of = Some(3);
+        t.add("Ana", None, None).unwrap();
+        t.add("Bogdan", None, None).unwrap();
+        t.start().unwrap();
+        let r = bot_match(1, ["Ana", "Bogdan"]);
+        let acc = submit_by_player(&mut t, 1, 1, &r).unwrap();
+        assert!(!acc.official);
+        assert_eq!(t.matches[0].status, Status::Reported);
+        assert!(t.matches[0].replay.is_some());
+        assert!(t.matches[0].score.is_none());
+        // Aceeași parte nu îl poate „confirma” a doua oară, iar un terț nu îl poate atesta.
+        assert!(submit_by_player(&mut t, 1, 1, &r)
+            .unwrap_err()
+            .contains("deja depus"));
+        assert!(attest(&mut t, 1, 1, "0").is_err());
+        // Alt replay de la adversar: rămâne la arbitru.
+        let other = bot_match(2, ["Ana", "Bogdan"]);
+        assert!(submit_by_player(&mut t, 1, 2, &other).is_err());
+        assert_eq!(t.matches[0].status, Status::Reported);
+        // Același replay de la adversar: scor oficial, replay păstrat.
+        let acc = submit_by_player(&mut t, 1, 2, &r).unwrap();
+        assert!(acc.official);
+        assert_eq!(t.matches[0].status, Status::Confirmed);
+        assert_eq!(t.matches[0].score, Some(acc.score));
+        assert!(t.matches[0].replay.is_some());
+
+        // Adversarul poate confirma și raportând același scor; alt scor duce la dispută.
+        let mut t = Tournament::new("Dovadă", "DUEL", 1, Format::SingleElim);
+        t.best_of = Some(3);
+        t.add("Ana", None, None).unwrap();
+        t.add("Bogdan", None, None).unwrap();
+        t.start().unwrap();
+        let acc = submit_by_player(&mut t, 1, 1, &r).unwrap();
+        let wrong = (acc.score.1, acc.score.0);
+        assert_eq!(t.report(1, 2, wrong).unwrap(), Status::Disputed);
+        assert_eq!(t.report(1, 2, acc.score).unwrap(), Status::Confirmed);
+        // Arbitrul (linia de comandă, codul de arbitru) decide în continuare singur.
+        let mut t = Tournament::new("Dovadă", "DUEL", 1, Format::SingleElim);
+        t.best_of = Some(3);
+        t.add("Ana", None, None).unwrap();
+        t.add("Bogdan", None, None).unwrap();
+        t.start().unwrap();
+        assert!(submit(&mut t, 1, &r).unwrap().official);
     }
 
     #[test]

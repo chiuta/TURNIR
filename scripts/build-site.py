@@ -26,6 +26,16 @@ steps = "".join(f'<li><p {t(f"s{i}")}</p>{"<pre><code>turnir serve cupa.json --t
 shots = [("duel", "wide"), ("arbitru", "wide"), ("participant", "tall"), ("tabela", "wide"), ("sanse", "wide"), ("pronostic", "tall"), ("clasament", "wide"), ("buzunar", "tall"), ("arhiva", "wide")]
 gallery = "".join(f'<button class="shot {kind}" data-i="{i}"><img src="site/img/{name}.png" alt="" loading="lazy"><span {t("c_" + name)}</span></button>' for i, (name, kind) in enumerate(shots))
 
+LD = json.dumps({
+    "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "TURNIR",
+    "description": S["lead"][0], "url": "https://turnir.chiuta.ro/",
+    "applicationCategory": "GameApplication", "operatingSystem": "Linux, Windows, macOS, Web",
+    "inLanguage": LANGS, "isAccessibleForFree": True,
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+    "license": REPO + "/blob/main/LICENSE", "image": "https://turnir.chiuta.ro/site/img/duel.png",
+    "author": {"@type": "Person", "name": "Alexandru-Ionuț Chiuță", "alternateName": "Alexio", "url": "https://chiuta.ro/"},
+}, ensure_ascii=False).replace("<", "\\u003c")
+
 HTML = f'''<!DOCTYPE html>
 <html lang="ro">
 <head>
@@ -36,7 +46,17 @@ HTML = f'''<!DOCTYPE html>
 <meta property="og:title" content="{S["title"][0]}">
 <meta property="og:description" content="{S["lead"][0]}">
 <meta property="og:image" content="https://turnir.chiuta.ro/site/img/duel.png">
+<meta property="og:image:width" content="1000">
+<meta property="og:image:height" content="700">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://turnir.chiuta.ro/">
+<meta property="og:site_name" content="TURNIR">
+<meta property="og:locale" content="ro_RO">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://turnir.chiuta.ro/">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <!--CSP-->
+<script type="application/ld+json">{LD}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1116'/%3E%3Ccircle cx='10' cy='16' r='5' fill='%234fd1b0'/%3E%3Ccircle cx='22' cy='16' r='5' fill='%23ffb454'/%3E%3C/svg%3E">
 <style>
 :root{{--paper:#efede6;--sheet:#f8f7f2;--ink:#14171c;--mute:#5b6068;--rule:#cfccc2;--arena:#0e1116;--a:#0a6b55;--b:#9a5300;--a-lit:#4fd1b0;--b-lit:#ffb454;
@@ -261,3 +281,9 @@ CSP = ("default-src 'none'; script-src " + " ".join(map(_h, _scripts)) + "; styl
        + "; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'")
 HTML = HTML.replace("<!--CSP-->", f'<meta http-equiv="Content-Security-Policy" content="{CSP}">')
 open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(HTML)
+for name, text in (("robots.txt", "User-agent: *\nAllow: /\nSitemap: https://turnir.chiuta.ro/sitemap.xml\n"),
+                   ("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://turnir.chiuta.ro/</loc></url>\n</urlset>\n')):
+    open(os.path.join(ROOT, name), "w", encoding="utf-8").write(text)
+# Adresa veche a paginii trimite la rădăcină.
+open(os.path.join(ROOT, "site", "index.html"), "w", encoding="utf-8").write('<!DOCTYPE html><meta charset="utf-8"><title>TURNIR</title><link rel="canonical" href="../"><meta http-equiv="refresh" content="0;url=../"><a href="../">TURNIR</a>\n')
+print("index.html:", len(HTML) // 1024, "KB,", len(S), "texte ×", len(LANGS), "limbi")

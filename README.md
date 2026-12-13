@@ -330,7 +330,7 @@ Meciuri prin internet: `turnir serve --stun stun:gazdă:port` dă paginii un ser
 - `crates/duel-cli` — binarul `duel`.
 - `crates/duel-web` — puntea WebAssembly și sursele paginilor (`web/duel.src.html`, `web/buzunar.src.html`).
 - `crates/turnir-cli` — pe lângă comenzi și server: `gate.rs` (replay → scor, juriu) și `archive.rs` (turneul-fișier, trofeul), `throne.rs` (tronul); paginile `predict.html` (pronosticuri), `pad.html` (manetă) și `scan.html` (cod QR).
-- `crates/semn` — SHA-512 și Ed25519, fără dependențe, pentru semnarea jurnalului.
+- `crates/semn` — SHA-512 și Ed25519 pentru semnarea jurnalului, ca înveliș peste crate-urile RustCrypto `sha2` și `ed25519-dalek` (ramura `p0/rustcrypto`; pe `main` implementarea scrisă de mână).
 - `index.html` și `site/` — pagina de prezentare în 8 limbi, servită la turnir.chiuta.ro (`scripts/build-site.py` o generează din `site/strings.py`), cu jocul, turneul de buzunar și o arhivă-exemplu.
 - `examples/bot-wasm` — bot-exemplu în WebAssembly; `docs/BOT-WASM.md` descrie contractul.
 - `crates/turnir-cli` — binarul `turnir` (comenzi + `server.rs`); paginile web sunt în `web/` și se includ în binar. Starea turneului este un fișier JSON.

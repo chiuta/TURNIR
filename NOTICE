@@ -2,3 +2,5 @@ TURNIR
 Copyright 2026 Alexandru-Ionuț Chiuță (Alexio) <alexio@trom.tf>
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Dependențe terțe (ramura p0/rustcrypto, crate-ul semn): sha2 (MIT OR Apache-2.0), ed25519-dalek (BSD-3-Clause) și dependențele lor tranzitive (curve25519-dalek, BSD-3-Clause etc.).

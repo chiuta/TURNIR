@@ -203,7 +203,7 @@ dialog button{{font:inherit;font-weight:700;padding:.55rem 1rem;border-radius:.4
 <section id="start">
   <h2 {t("h_start")}</h2>
   <div class="start">
-    <pre><code>turnir new cupa.json --name "Cupa clubului" --game duel --format groups --groups 2 --bo 3
+    <pre tabindex="0"><code>turnir new cupa.json --name "Cupa clubului" --game duel --format groups --groups 2 --bo 3
 turnir add cupa.json "Ana"      # … și ceilalți
 turnir serve cupa.json --bind 0.0.0.0 --token &lt;cod-de-arbitru&gt;
 turnir verify cupa.json</code></pre>

@@ -81,18 +81,18 @@ dependencies = [
 
 [[package]]
 name = "duel"
-version = "0.11.2"
+version = "0.11.3"
 dependencies = [
  "duel-core",
 ]
 
 [[package]]
 name = "duel-core"
-version = "0.11.2"
+version = "0.11.3"
 
 [[package]]
 name = "duel-web"
-version = "0.11.2"
+version = "0.11.3"
 dependencies = [
  "duel-core",
  "semn",
@@ -182,7 +182,7 @@ dependencies = [
 
 [[package]]
 name = "semn"
-version = "0.11.2"
+version = "0.11.3"
 dependencies = [
  "ed25519-dalek",
  "sha2",
@@ -284,7 +284,7 @@ dependencies = [
 
 [[package]]
 name = "turnir"
-version = "0.11.2"
+version = "0.11.3"
 dependencies = [
  "duel-core",
  "semn",
@@ -295,7 +295,7 @@ dependencies = [
 
 [[package]]
 name = "turnir-core"
-version = "0.11.2"
+version = "0.11.3"
 dependencies = [
  "semn",
  "serde",

@@ -2,6 +2,9 @@
 
 Detaliile și măsurătorile fiecărei versiuni sunt în README.
 
+## 0.11.3 — 2026-12-26
+- `turnir check-update`: la cererea ta, întreabă GitHub (`api.github.com`, care vede adresa ta IP) dacă există o versiune mai nouă (numără și pre-lansările, sare peste ciorne) și arată legătura spre versiunile publicate. Nu descarcă și nu instalează nimic și nu rulează niciodată singur. Folosește programul `curl` al sistemului; nicio dependență nouă.
+
 ## 0.11.2 — al doilea audit adversarial
 
 - **Reparat (grav):** un jucător își putea face singur scorul oficial: înregistra un meci între doi boți sub numele lui și al adversarului (`duel demo --names …`) și îl depunea cu propriul cod. Replay-ul dovedește că intrările dau scorul, nu și că adversarul le-a apăsat. Acum replay-ul depus de un singur jucător valorează cât raportul lui de scor; devine oficial când și adversarul depune același replay (cum fac deja cele două pagini la finalul unui meci în rețea) ori raportează același scor, sau când decide arbitrul. Cu codul de arbitru, din linia de comandă și cu juriu, nimic nu se schimbă.

@@ -9,6 +9,7 @@ mod season;
 mod server;
 mod study;
 mod throne;
+mod update;
 
 use std::fs;
 use std::process::ExitCode;
@@ -60,6 +61,8 @@ Utilizare:
   turnir trophy <fișier> <trofeu.json>                trofeul verificabil al campionului
   turnir reopen <fișier> <meci>                       redeschide un scor confirmat
   turnir doctor [--port 7878]                         verifică înainte de turneu: port, rețea, ceas, cheie
+  turnir check-update                                 caută o versiune nouă pe GitHub, doar la cerere; nu descarcă nimic
+                                                      (singura comandă turnir care iese pe internet; are nevoie de programul curl)
   turnir diff <fișierA> <fișierB>                     ce diferă între două stări ale turneului
   turnir season [--registry reg.json] <fișier>...     clasamentul unui sezon: turnee verificate, rating Glicko-2 care trece mai departe
   turnir audit <fișier>                               indicii de abandon sau meci aranjat, din replay-urile păstrate
@@ -313,6 +316,7 @@ fn run(mut args: Vec<String>) -> Result<(), String> {
     let _ = KEY.set(key);
     match cmd.as_str() {
         "help" | "--help" | "-h" => println!("{HELP}"),
+        "check-update" => update::run()?,
         "keygen" => {
             let path = arg(&args, 0, "fișierul cheii")?;
             if fs::metadata(path).is_ok() {

@@ -25,6 +25,7 @@ turnir new cup.json --name "Club Cup" --game duel --format groups --groups 2 --b
 turnir add cup.json "Ana"
 turnir serve cup.json --bind 0.0.0.0 --token <referee-code>
 turnir verify cup.json
+turnir check-update   # only when you want: asks GitHub for a newer version
 ```
 
 ## Meze

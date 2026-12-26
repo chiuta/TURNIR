@@ -117,6 +117,14 @@ Pagina se reconstruiește cu `scripts/build-web.sh` (cere `rustup target add was
 
 Limite: binarul nativ `duel` nu are fereastră grafică — acolo jucătorii sunt boți, iar redarea este ASCII; jocul cu tastatura este în browser. Comenzile tactile sunt verificate doar ca așezare în pagină, nu pe un telefon real. UDP-ul nativ nu este criptat și nu autentifică adversarul. Un replay dovedește ce rezultat dau intrările, nu cine le-a produs: numele sunt declarate de jucători, deci arbitrul ar trebui să ceară replay-ul de la ambele părți (sunt identice bit cu bit).
 
+## Versiune nouă
+
+```sh
+turnir check-update
+```
+
+Numai când o rulezi tu, comanda întreabă `api.github.com` (care vede adresa ta IP) dacă există o versiune mai nouă și arată legătura spre [versiunile publicate](https://github.com/chiuta/TURNIR/releases). Nu descarcă și nu instalează nimic, iar TURNIR nu verifică niciodată singur. Folosește programul `curl` al sistemului (inclus în Windows 10 și 11, macOS și majoritatea distribuțiilor Linux). Este singura comandă `turnir` care iese pe internet: turneul, serverul din rețeaua locală și pagina DUEL deschisă direct merg la fel fără el.
+
 ## Limbi
 
 Interfața paginilor (arbitru, participant, pronosticuri, overlay-uri, meniul jocului), pagina de prezentare, README-ul și documentația (`docs/<cod>/`) sunt în cele 27 de limbi ale portofoliului „fără frontiere”: cele 8 de bază (română, engleză, franceză, italiană, spaniolă, portugheză, germană, maghiară), limbile minorităților naționale din România (ucraineană, romani, turcă, tătară crimeeană, rusă, sârbă, slovacă, bulgară, croată, greacă, idiș, cehă, poloneză, armeană, ruteană, albaneză, macedoneană), plus esperanto și latină.

@@ -449,13 +449,13 @@ impl Script {
             let cond = if head == "altfel" {
                 None
             } else if let Some(c) = head.strip_prefix("cand ") {
-                let toks = tokenize(c).map_err(&err)?;
+                let toks = tokenize(c).map_err(err)?;
                 let mut p = Parser {
                     t: &toks,
                     i: 0,
                     nodes: &mut nodes,
                 };
-                let e = p.or().map_err(&err)?;
+                let e = p.or().map_err(err)?;
                 if p.i != toks.len() {
                     return Err(err("condiție cu resturi neînțelese".into()));
                 }
@@ -476,13 +476,13 @@ impl Script {
                 }
                 let k = mem_cell(cell.trim())
                     .ok_or_else(|| err("se pot schimba doar celulele m0, m1, m2 și m3".into()))?;
-                let toks = tokenize(expr).map_err(&err)?;
+                let toks = tokenize(expr).map_err(err)?;
                 let mut p = Parser {
                     t: &toks,
                     i: 0,
                     nodes: &mut nodes,
                 };
-                let e = p.or().map_err(&err)?;
+                let e = p.or().map_err(err)?;
                 if p.i != toks.len() {
                     return Err(err("atribuire cu resturi neînțelese".into()));
                 }

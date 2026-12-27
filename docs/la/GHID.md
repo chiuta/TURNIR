@@ -90,6 +90,7 @@ Archivum est unus fasciculus HTML cum tabula, commentario, ludo et omnibus repet
 
 ## 9. Recessus, indicia et tempora
 
+- **Dum `turnir serve` currit:** mandata terminalis quae in fasciculum certaminis scribunt recusant; servatorem siste vel pagina arbitri utere. Si fasciculus nihilominus in disco mutatur (exemplar, recensio), servator eum iterum legit et actionem recusat, ut eam repetere possis.
 - **Ante eventum:** `turnir doctor` portam, inscriptionem in rete locali (eam quam telephona scribunt), horologium, scripturam in discum et num clavem subsignandi habeas inspicit. `turnir serve` nunc etiam veram computatri inscriptionem ostendit.
 - **Lusor abit vel excluditur:** `turnir withdraw turneu.turnir „Nume”` (vel **Recede** iuxta nomen eius, in tabula Participantium). Certamina eius reliqua ex officio amittuntur: adversarius minimum punctum victoriae accipit, lusor recessus in indice manet cum eo quod ad id tempus lusit. Recessus in commentarium intrat et per `turnir verify` reficitur. In programmate revocari non potest; si error fuit, exemplar fasciculi ante factum adhibe (fac unum ante omnem recessum). Si ambo adversarii certaminis recesserunt, punctum arbiter ponit.
 - **Indicia desertionis vel certaminis compositi:** `turnir audit turneu.turnir` repetitiones servatas legit et certamina ostendit in quibus lusor nihil premit, omnino non iacit, eundem pressum tenet, aut in quibus ambo introitus identicos habent. Indicia sunt, non sententiae: certamina sine repetitione (punctum ab hominibus relatum) examinari non possunt.

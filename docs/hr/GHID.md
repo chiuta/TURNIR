@@ -90,6 +90,7 @@ Arhiva je jedna HTML datoteka s turnirskom tablicom, dnevnikom, igrom i svim sni
 
 ## 9. Povlačenja, naznake i sezone
 
+- **Dok radi `turnir serve`:** naredbe iz terminala koje pišu u datoteku turnira odbijaju se izvršiti; zaustavi poslužitelj ili koristi stranicu suca. Ako se datoteka ipak promijeni na disku (kopija, uređivanje), poslužitelj je ponovno učita i odbije radnju, kako bi je mogao ponoviti.
 - **Prije događaja:** `turnir doctor` provjerava port, adresu u lokalnoj mreži (onu koju telefoni upisuju), sat, pisanje na disk i imaš li ključ za potpisivanje. `turnir serve` sada ispisuje i stvarnu adresu računala.
 - **Igrač odlazi ili je diskvalificiran:** `turnir withdraw turneu.turnir „Nume”` (ili **Povuci** pored njegova imena, u kartici Sudionici). Njegovi preostali mečevi gube se službeno: protivnik dobiva najmanji pobjednički rezultat, a povučeni igrač ostaje na ljestvici s onim što je do tada odigrao. Povlačenje ulazi u dnevnik i ponovno se izgrađuje pri `turnir verify`. Ne može se poništiti iz programa; ako je bila greška, upotrijebi kopiju datoteke napravljenu prije (napravi je prije svakog povlačenja). Ako su oba protivnika u meču povučena, rezultat upisuje sudac.
 - **Naznake odustajanja ili namještenog meča:** `turnir audit turneu.turnir` čita sačuvane snimke i pokazuje mečeve u kojima igrač ne pritišće ništa, uopće ne puca, drži isti pritisak ili u kojima oba igrača imaju identične unose. To su naznake, a ne presude: mečevi bez snimke (rezultat koji su javili ljudi) ne mogu se pregledati.

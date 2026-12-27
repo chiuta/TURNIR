@@ -90,6 +90,7 @@ Arhiv cedvel, jurnal, oyun ve bütün replaylarnen bir tek HTML faylıdır; kim 
 
 ## 9. Çekilmeler, işaretler ve mevsimler
 
+- **`turnir serve` çalışqanda:** turnir faylına yazğan terminal emirleri red eteler; serverni toqtat yaki hakem sayfasını qullan. Fayl diskte yine de deñişse (nusqa, taqrirlev), server onı yañıdan oquy ve areketni red ete, sen onı tekrarlay bilesiñ diye.
 - **Tedbirden evel:** `turnir doctor` portnı, yerli tarmaqtaki adresni (telefonlar yazğanını), saatni, diskke yazuvnı ve imzalama açarıñ barmı-yoqmı tekşere. `turnir serve` endi kompyuterniñ aqiqiy adresini de kösterir.
 - **Bir oyuncı kete yaki diskvalifikasiya ola:** `turnir withdraw turneu.turnir „Nume”` (yaki İştirakçiler sekmesinde onıñ adı yanındaki **Çekil**). Qalğan oyunları qaraman yutqızıla: reqip eñ az yeñüv hesabını ala, çekilgen oyuncı şu vaqıtqa qadar oynağanı ile cedvelde qala. Çekilme jurnalğa kire ve `turnir verify` vaqtında yañıdan quruła. Programdan keri alına bilmey; yañlışlıq olsa, evelden alğan fayl nusqañnı qullan (er çekilmeden evel bir nusqa al). Oyunnıñ eki reqibi de çekilgen olsa, hesabnı hakem yaza.
 - **Terk yaki kelişilgen oyun işaretleri:** `turnir audit turneu.turnir` saqlanğan replaylarnı oquy ve oyuncınıñ hiç bir tuşqa basmağanı, hiç atmağanı, bir tuşnı basılı tutqanı yaki ekisiniñ kirişleri bir-birinen ayırılmağan oyunlarnı köstere. Bular işaretlerdir, hükümler degil: replaysız oyunlar (hesabnı insanlar bildirgen) tekşerilip olmay.

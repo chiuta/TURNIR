@@ -90,6 +90,7 @@ Arşiv; tabloyu, kayıt defterini, oyunu ve tüm tekrarları içeren tek bir HTM
 
 ## 9. Çekilmeler, ipuçları ve sezonlar
 
+- **`turnir serve` çalışırken:** turnuva dosyasına yazan terminal komutları çalışmayı reddeder; sunucuyu durdur veya hakem sayfasını kullan. Dosya diskte yine de değişirse (kopyalama, düzenleme), sunucu onu yeniden okur ve işlemi reddeder, böylece işlemi tekrarlayabilirsin.
 - **Etkinlikten önce:** `turnir doctor` portu, yerel ağdaki adresi (telefonların yazdığı adres), saati, diske yazmayı ve bir imza anahtarın olup olmadığını kontrol eder. `turnir serve` artık bilgisayarın gerçek adresini de gösterir.
 - **Bir oyuncu ayrılıyor veya diskalifiye ediliyor:** `turnir withdraw turneu.turnir „Nume”` (veya Katılımcılar sekmesinde adının yanındaki **Çekil**). Kalan maçları hükmen kaybedilir: rakip kazanmak için gereken en düşük skoru alır, çekilen oyuncu o ana kadar oynadıklarıyla sıralamada kalır. Çekilme kayda girer ve `turnir verify` sırasında yeniden kurulur. Programdan geri alınamaz; yanlışlık olduysa öncesinde aldığın dosya kopyasını kullan (her çekilmeden önce bir kopya al). Bir maçın iki rakibi de çekilmişse skoru hakem girer.
 - **Terk veya anlaşmalı maç ipuçları:** `turnir audit turneu.turnir` saklanan tekrarları okur ve bir oyuncunun hiçbir tuşa basmadığı, hiç ateş etmediği, aynı tuşu basılı tuttuğu veya ikisinin girdilerinin aynı olduğu maçları gösterir. Bunlar ipucudur, hüküm değil: tekrarı olmayan maçlar (skoru insanların bildirdiği) incelenemez.

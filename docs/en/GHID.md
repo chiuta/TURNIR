@@ -90,6 +90,7 @@ The archive is a single HTML file with the bracket, the log, the game and all th
 
 ## 9. Withdrawals, hints and seasons
 
+- **While `turnir serve` is running:** terminal commands that write to the tournament file refuse to run; stop the server or use the referee page. If the file changes on disk anyway (copy, edit), the server reads it again and refuses the action, so that you can repeat it.
 - **Before the event:** `turnir doctor` checks the port, the address on the local network (the one phones type in), the clock, writing to disk, and whether you have a signing key. `turnir serve` now also prints the computer's real address.
 - **A player leaves or is disqualified:** `turnir withdraw turneu.turnir „Nume”` (or **Withdraw** next to their name, in the Participants tab). Their remaining matches are forfeited: the opponent gets the minimum winning score, and the withdrawn player stays in the standings with what they played until then. The withdrawal goes into the log and is rebuilt at `turnir verify`. It cannot be undone from the app; if it was a mistake, use the copy of the file made beforehand (make one before every withdrawal). If both opponents in a match have withdrawn, the referee enters the score.
 - **Hints of abandonment or a fixed match:** `turnir audit turneu.turnir` reads the stored replays and shows the matches where a player presses nothing, never fires, holds the same press, or where the two have identical inputs. These are hints, not verdicts: matches without a replay (score reported by people) cannot be examined.

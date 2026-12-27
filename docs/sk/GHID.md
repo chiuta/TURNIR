@@ -90,6 +90,7 @@ Archív je jediný súbor HTML s pavúkom, denníkom, hrou a všetkými záznama
 
 ## 9. Odstúpenia, indície a sezóny
 
+- **Kým beží `turnir serve`:** príkazy z terminálu, ktoré zapisujú do súboru turnaja, sa odmietnu vykonať; zastav server alebo použi stránku rozhodcu. Ak sa súbor na disku napriek tomu zmení (kópia, úprava), server ho znova načíta a akciu odmietne, aby si ju mohol zopakovať.
 - **Pred podujatím:** `turnir doctor` skontroluje port, adresu v miestnej sieti (tú, ktorú zadávajú telefóny), hodiny, zápis na disk a či máš podpisový kľúč. `turnir serve` teraz vypisuje aj skutočnú adresu počítača.
 - **Hráč odchádza alebo je diskvalifikovaný:** `turnir withdraw turneu.turnir „Nume”` (alebo **Odstúpiť** vedľa jeho mena, na karte Účastníci). Jeho zostávajúce zápasy sa kontumujú: súper dostane minimálne víťazné skóre a odstúpivší hráč zostane v tabuľke s tým, čo dovtedy odohral. Odstúpenie sa zapíše do denníka a pri `turnir verify` sa znova odvodí. Z programu sa nedá vrátiť; ak išlo o omyl, použi kópiu súboru urobenú vopred (kópiu rob pred každým odstúpením). Ak odstúpili obaja súperi zápasu, skóre zadá rozhodca.
 - **Indície vzdania sa alebo dohodnutého zápasu:** `turnir audit turneu.turnir` prejde uložené záznamy a ukáže zápasy, v ktorých hráč nič nestláča, vôbec nestrieľa, drží stále ten istý stisk alebo v ktorých majú obaja zhodné vstupy. Sú to indície, nie verdikty: zápasy bez záznamu (skóre nahlásené ľuďmi) sa preveriť nedajú.

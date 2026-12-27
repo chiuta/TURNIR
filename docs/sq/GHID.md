@@ -90,6 +90,7 @@ Arkivi është një skedar i vetëm HTML me tabelën, regjistrin, lojën dhe të
 
 ## 9. Tërheqje, sinjale dhe sezone
 
+- **Sa kohë punon `turnir serve`:** komandat e terminalit që shkruajnë në skedarin e turneut refuzojnë të ekzekutohen; ndale serverin ose përdor faqen e gjyqtarit. Nëse skedari megjithatë ndryshon në disk (kopje, redaktim), serveri e lexon sërish dhe e refuzon veprimin, që ta përsëritësh.
 - **Para ngjarjes:** `turnir doctor` kontrollon portën, adresën në rrjetin lokal (atë që e shkruajnë telefonat), orën, shkrimin në disk dhe nëse ke çelës nënshkrimi. `turnir serve` tani shfaq edhe adresën e vërtetë të kompjuterit.
 - **Një lojtar largohet ose skualifikohet:** `turnir withdraw turneu.turnir „Nume”` (ose **Tërhiq** pranë emrit të tij, te skeda Pjesëmarrësit). Ndeshjet e tij të mbetura humbasin në tavolinë: kundërshtari merr rezultatin minimal fitues, ndërsa lojtari i tërhequr mbetet në klasifikim me atë që ka luajtur deri atëherë. Tërheqja hyn në regjistër dhe rindërtohet me `turnir verify`. Nuk mund të anulohet nga programi; nëse ka qenë gabim, përdor kopjen e skedarit të bërë më parë (bëje para çdo tërheqjeje). Nëse të dy kundërshtarët e një ndeshjeje janë tërhequr, rezultatin e vendos gjyqtari.
 - **Sinjale braktisjeje ose ndeshjeje të rregulluar:** `turnir audit turneu.turnir` lexon riprodhimet e ruajtura dhe tregon ndeshjet ku një lojtar nuk shtyp asgjë, nuk gjuan fare, mban të njëjtën shtypje ose ku të dy kanë hyrje identike. Janë sinjale, jo vendime: ndeshjet pa riprodhim (rezultat i raportuar nga njerëzit) nuk mund të shqyrtohen.

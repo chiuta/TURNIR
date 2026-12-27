@@ -90,6 +90,7 @@ Archiwum to jeden plik HTML z drabinką, dziennikiem, grą i wszystkimi powtórk
 
 ## 9. Wycofania, wskazówki i sezony
 
+- **Gdy działa `turnir serve`:** polecenia z terminala, które zapisują do pliku turnieju, odmawiają działania; zatrzymaj serwer albo użyj strony sędziego. Jeśli plik mimo to zmieni się na dysku (kopia, edycja), serwer wczytuje go ponownie i odrzuca działanie, żeby można było je powtórzyć.
 - **Przed wydarzeniem:** `turnir doctor` sprawdza port, adres w sieci lokalnej (ten, który wpisują telefony), zegar, zapis na dysk i to, czy masz klucz podpisu. `turnir serve` wyświetla teraz także prawdziwy adres komputera.
 - **Gracz odchodzi lub zostaje zdyskwalifikowany:** `turnir withdraw turneu.turnir „Nume”` (albo **Wycofaj** obok jego nazwiska, w zakładce Uczestnicy). Jego pozostałe mecze kończą się walkowerem: przeciwnik dostaje minimalny zwycięski wynik, a wycofany gracz zostaje w tabeli z tym, co do tej pory rozegrał. Wycofanie trafia do dziennika i jest odtwarzane przy `turnir verify`. Nie można go cofnąć z poziomu programu; jeśli to pomyłka, użyj kopii pliku zrobionej wcześniej (rób kopię przed każdym wycofaniem). Jeśli wycofani są obaj przeciwnicy meczu, wynik wpisuje sędzia.
 - **Wskazówki o poddaniu lub ustawionym meczu:** `turnir audit turneu.turnir` czyta zachowane powtórki i pokazuje mecze, w których gracz niczego nie naciska, w ogóle nie strzela, trzyma to samo wciśnięcie albo w których obaj mają identyczne wejścia. To wskazówki, nie wyroki: meczów bez powtórki (wynik zgłoszony przez ludzi) nie da się zbadać.

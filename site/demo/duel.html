@@ -1197,7 +1197,7 @@ function setupArchive() {
     let seal = "jurnal nesemnat", sealBad = false;
     if (st.pubkey) {
       const unhex = h => Uint8Array.from((h.match(/../g) || []).map(b => parseInt(b, 16))), e = ARCHIVE.log[(st.sealed || 0) - 1];
-      const msg = e ? enc.encode("TURNIR-JURNAL\n" + st.name + "\n" + e.seq + "\n" + e.hash) : null, key = unhex(st.pubkey), sig = unhex(st.seal || "");
+      const msg = e ? enc.encode("TURNIR-JURNAL\n" + st.name + "\n" + e.seq + "\n" + e.hash + (st.ops > 0 ? "\n" + st.ops_head : "")) : null, key = unhex(st.pubkey), sig = unhex(st.seal || "");
       let good = false;
       if (msg && key.length === 32 && sig.length === 64) { const all = new Uint8Array(96 + msg.length); all.set(key); all.set(sig, 32); all.set(msg, 96); put(all); good = ex.duel_ed25519_verify(msg.length) === 1; }
       sealBad = !good;

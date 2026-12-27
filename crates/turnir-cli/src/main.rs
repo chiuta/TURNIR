@@ -153,6 +153,11 @@ fn read_key(path: &str) -> Result<[u8; 32], String> {
 
 /// Salvează turneul; dacă există o cheie de semnare, semnează întâi starea jurnalului.
 pub(crate) fn save(path: &str, t: &mut Tournament) -> Result<(), String> {
+    if !server::serving() && server::is_served(path) {
+        return Err(format!(
+            "„{path}” este folosit de „turnir serve”: oprește serverul sau folosește pagina arbitrului."
+        ));
+    }
     if let Some(Some(key)) = KEY.get() {
         t.seal(key)?;
     }

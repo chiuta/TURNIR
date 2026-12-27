@@ -90,6 +90,7 @@ Arhiva este un singur fișier HTML cu tabloul, jurnalul, jocul și toate replay-
 
 ## 9. Retrageri, indicii și sezoane
 
+- **Cât rulează `turnir serve`:** comenzile din terminal care scriu în fișierul turneului refuză; oprește serverul sau folosește pagina arbitrului. Dacă fișierul se schimbă totuși pe disc (copie, editare), serverul îl recitește și refuză acțiunea, ca să o poți repeta.
 - **Înainte de eveniment:** `turnir doctor` verifică portul, adresa din rețeaua locală (cea pe care o tastează telefonii), ceasul, scrierea pe disc și dacă ai o cheie de semnare. `turnir serve` afișează acum și adresa reală a calculatorului.
 - **Un jucător pleacă sau este descalificat:** `turnir withdraw turneu.turnir „Nume”` (sau **Retrage** lângă numele lui, în fila Participanți). Meciurile lui rămase se pierd la masa verde: adversarul primește scorul minim câștigător, iar jucătorul retras rămâne în clasament cu ce a jucat până atunci. Retragerea intră în jurnal și se reface la `turnir verify`. Nu se poate anula din program; dacă a fost o greșeală, folosește copia fișierului făcută înainte (fă una înainte de fiecare retragere). Dacă ambii adversari ai unui meci sunt retrași, scorul îl pune arbitrul.
 - **Indicii de abandon sau meci aranjat:** `turnir audit turneu.turnir` citește replay-urile păstrate și arată meciurile în care un jucător nu apasă nimic, nu trage deloc, ține aceeași apăsare sau în care cei doi au intrări identice. Sunt indicii, nu verdicte: meciurile fără replay (scor raportat de oameni) nu se pot examina.

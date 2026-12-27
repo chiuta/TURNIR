@@ -233,8 +233,41 @@ pub fn view(t: &Tournament) -> Value {
     })
 }
 
+/// Devine adevărat în procesul care rulează serverul (el are voie să scrie).
+static SERVING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub(crate) fn serving() -> bool {
+    SERVING.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Ține alt proces un server pornit pe acest fișier? Blocajul cade singur odată cu procesul.
+pub(crate) fn is_served(path: &str) -> bool {
+    std::fs::File::open(format!("{path}.lock"))
+        .is_ok_and(|f| matches!(f.try_lock(), Err(std::fs::TryLockError::WouldBlock)))
+}
+
+/// Refuză acțiunea dacă fișierul a fost schimbat pe disc între timp și îl recitește.
+fn reload_if_changed(sh: &mut Shared) -> Result<(), String> {
+    let now_on_disk = std::fs::read_to_string(&sh.path).ok();
+    if now_on_disk == sh.disk {
+        return Ok(());
+    }
+    sh.t = crate::load(&sh.path)?;
+    sh.disk = now_on_disk;
+    notify(sh, "data: update");
+    Err("Fișierul turneului s-a schimbat pe disc; l-am reîncărcat. Verifică și repetă acțiunea.".into())
+}
+
+fn persist(sh: &mut Shared) -> Result<(), String> {
+    let p = sh.path.clone();
+    crate::save(&p, &mut sh.t)?;
+    sh.disk = std::fs::read_to_string(&p).ok();
+    Ok(())
+}
+
 struct Shared {
     path: String,
+    disk: Option<String>,
     t: Tournament,
     token: String,
     clients: Vec<TcpStream>,
@@ -1221,15 +1254,16 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
                 );
                 return;
             };
+            if let Err(e) = reload_if_changed(&mut sh) {
+                respond_json(&stream, "409 Conflict", &json!({"error": e}));
+                return;
+            }
             let backup = sh.t.clone();
             match crate::gate::leg_start(&mut sh.t, mid, pid, now()) {
                 Ok((tape, log)) => {
                     if !log.is_empty() {
                         sh.t.log_event(now(), &name, &log);
-                        if let Err(e) = {
-                            let p = sh.path.clone();
-                            crate::save(&p, &mut sh.t)
-                        } {
+                        if let Err(e) = persist(&mut sh) {
                             sh.t = backup;
                             respond_json(
                                 &stream,
@@ -1618,16 +1652,17 @@ fn handle(stream: TcpStream, shared: &Arc<Mutex<Shared>>) {
                     }
                 }
             };
+            if let Err(e) = reload_if_changed(&mut sh) {
+                respond_json(&stream, "409 Conflict", &json!({"error": e}));
+                return;
+            }
             let backup = sh.t.clone();
             match action(&mut sh, p, admin, &v) {
                 Ok((actor, what)) => {
                     if !what.is_empty() {
                         sh.t.log_event(now(), &actor, &what);
                     }
-                    if let Err(e) = {
-                        let p = sh.path.clone();
-                        crate::save(&p, &mut sh.t)
-                    } {
+                    if let Err(e) = persist(&mut sh) {
                         sh.t = backup;
                         respond_json(&stream, "500 Internal Server Error", &json!({"error": e}));
                         return;
@@ -1663,6 +1698,17 @@ pub fn serve(
     token: Option<String>,
     ice: Vec<String>,
 ) -> Result<(), String> {
+    let lock = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(format!("{path}.lock"))
+        .map_err(|e| format!("Nu pot crea „{path}.lock”: {e}"))?;
+    if lock.try_lock().is_err() {
+        return Err(format!("Alt „turnir serve” rulează deja pe „{path}”."));
+    }
+    SERVING.store(true, std::sync::atomic::Ordering::Relaxed);
+    let _lock = lock; // ținut până la oprirea serverului
     let mut t = crate::load(path)?;
     if ensure_codes(&mut t) {
         crate::save(path, &mut t)?;
@@ -1692,6 +1738,7 @@ pub fn serve(
     println!("Oprire: Ctrl+C.");
     let shared = Arc::new(Mutex::new(Shared {
         path: path.to_string(),
+        disk: std::fs::read_to_string(path).ok(),
         t,
         token,
         clients: Vec::new(),

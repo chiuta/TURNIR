@@ -255,7 +255,10 @@ fn reload_if_changed(sh: &mut Shared) -> Result<(), String> {
     sh.t = crate::load(&sh.path)?;
     sh.disk = now_on_disk;
     notify(sh, "data: update");
-    Err("Fișierul turneului s-a schimbat pe disc; l-am reîncărcat. Verifică și repetă acțiunea.".into())
+    Err(
+        "Fișierul turneului s-a schimbat pe disc; l-am reîncărcat. Verifică și repetă acțiunea."
+            .into(),
+    )
 }
 
 fn persist(sh: &mut Shared) -> Result<(), String> {
